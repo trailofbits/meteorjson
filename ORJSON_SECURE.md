@@ -2,9 +2,11 @@
 
 This is a research derivative of [ijl/orjson](https://github.com/ijl/orjson),
 based on upstream commit `6737895a1a4e3e26df0569a40147893a786f9a58` (3.12.0).
-The upstream README, package identity, copyright notices, and LICENSE-APACHE,
-LICENSE-MIT, and LICENSE-MPL-2.0 files are retained unchanged. Those licenses
-continue to govern the source; the repository name does not certify security.
+The distribution and Rust package are named `orjson-secure`; the Python import
+remains `orjson` for compatibility. The README identifies this fork, and upstream
+copyright notices and LICENSE-APACHE, LICENSE-MIT, and LICENSE-MPL-2.0 files are
+retained unchanged. Those licenses continue to govern the source; the repository
+name does not certify security. See [RELEASING.md](RELEASING.md) for publishing.
 
 ## Guarded changes
 

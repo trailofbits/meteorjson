@@ -1,20 +1,28 @@
-# orjson
+# orjson-secure
+
+`orjson-secure` is a research fork of [orjson](https://github.com/ijl/orjson)
+with a guarded-writer implementation. See [the fork overview](https://github.com/DarkaMaul/orjson-secure/blob/master/ORJSON_SECURE.md)
+for scope and validation limits. The name does not imply a security guarantee.
+The distribution is `orjson-secure`; Python code continues to use `import orjson`.
+
+The API reference and historical upstream benchmarks below are retained for
+compatibility; those benchmarks have not been remeasured for this fork.
 
 orjson is a fast, correct JSON library for Python. It
-[benchmarks](https://github.com/ijl/orjson?tab=readme-ov-file#performance) as the fastest Python
+[benchmarks](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#performance) as the fastest Python
 library for JSON and is more correct than the standard json library or other
 third-party libraries. It serializes
-[dataclass](https://github.com/ijl/orjson?tab=readme-ov-file#dataclass),
-[datetime](https://github.com/ijl/orjson?tab=readme-ov-file#datetime),
-[numpy](https://github.com/ijl/orjson?tab=readme-ov-file#numpy), and
-[UUID](https://github.com/ijl/orjson?tab=readme-ov-file#uuid) instances natively.
+[dataclass](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#dataclass),
+[datetime](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#datetime),
+[numpy](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#numpy), and
+[UUID](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#uuid) instances natively.
 
-[orjson.dumps()](https://github.com/ijl/orjson?tab=readme-ov-file#serialize) is
+[orjson.dumps()](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#serialize) is
 something like 10x as fast as `json`, serializes
 common types and subtypes, has a `default` parameter for the caller to specify
 how to serialize arbitrary types, and has a number of flags controlling output.
 
-[orjson.loads()](https://github.com/ijl/orjson?tab=readme-ov-file#deserialize)
+[orjson.loads()](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#deserialize)
 is something like 2x as fast as `json`, and is strictly compliant with UTF-8 and
 RFC 8259 ("The JavaScript Object Notation (JSON) Data Interchange Format").
 
@@ -23,7 +31,7 @@ not provided by the library.
 
 orjson supports CPython 3.10, 3.11, 3.12, 3.13, 3.14, and 3.15.
 
-It distributes amd64/x86_64/x64, i686/x86, aarch64/arm64/armv8, and armv7 wheels
+The release workflow targets amd64/x86_64/x64, i686/x86, aarch64/arm64/armv8, and armv7 wheels
 for Linux, amd64 and aarch64 wheels
 for macOS, and amd64, i686, and aarch64 wheels for Windows.
 
@@ -42,57 +50,70 @@ without an opt-in flag is considered a breaking change.
 
 orjson contains source code licensed under the Mozilla Public License 2.0,
 Apache 2.0, and MIT licenses. The repository from which PyPI artifacts are
-published is [github.com/ijl/orjson](https://github.com/ijl/orjson) and an
-alternative repository is [codeberg.org/ijl/orjson](https://codeberg.org/ijl/orjson).
-There is no open issue tracker or pull requests due to signal-to-noise ratio.
-There is a [CHANGELOG](https://github.com/ijl/orjson/blob/master/CHANGELOG.md)
+intended to be published is [DarkaMaul/orjson-secure](https://github.com/DarkaMaul/orjson-secure).
+Upstream attribution and license notices are preserved.
+There is a [CHANGELOG](https://github.com/DarkaMaul/orjson-secure/blob/master/CHANGELOG.md)
 available in the repository.
 
-1. [Usage](https://github.com/ijl/orjson?tab=readme-ov-file#usage)
-    1. [Install](https://github.com/ijl/orjson?tab=readme-ov-file#install)
-    2. [Quickstart](https://github.com/ijl/orjson?tab=readme-ov-file#quickstart)
-    3. [Migrating](https://github.com/ijl/orjson?tab=readme-ov-file#migrating)
-    4. [Serialize](https://github.com/ijl/orjson?tab=readme-ov-file#serialize)
-        1. [default](https://github.com/ijl/orjson?tab=readme-ov-file#default)
-        2. [option](https://github.com/ijl/orjson?tab=readme-ov-file#option)
-        3. [Fragment](https://github.com/ijl/orjson?tab=readme-ov-file#fragment)
-    5. [Deserialize](https://github.com/ijl/orjson?tab=readme-ov-file#deserialize)
-2. [Types](https://github.com/ijl/orjson?tab=readme-ov-file#types)
-    1. [dataclass](https://github.com/ijl/orjson?tab=readme-ov-file#dataclass)
-    2. [datetime](https://github.com/ijl/orjson?tab=readme-ov-file#datetime)
-    3. [enum](https://github.com/ijl/orjson?tab=readme-ov-file#enum)
-    4. [float](https://github.com/ijl/orjson?tab=readme-ov-file#float)
-    5. [int](https://github.com/ijl/orjson?tab=readme-ov-file#int)
-    6. [numpy](https://github.com/ijl/orjson?tab=readme-ov-file#numpy)
-    7. [str](https://github.com/ijl/orjson?tab=readme-ov-file#str)
-    8. [uuid](https://github.com/ijl/orjson?tab=readme-ov-file#uuid)
-3. [Testing](https://github.com/ijl/orjson?tab=readme-ov-file#testing)
-4. [Performance](https://github.com/ijl/orjson?tab=readme-ov-file#performance)
-    1. [Latency](https://github.com/ijl/orjson?tab=readme-ov-file#latency)
-    2. [Reproducing](https://github.com/ijl/orjson?tab=readme-ov-file#reproducing)
-5. [Questions](https://github.com/ijl/orjson?tab=readme-ov-file#questions)
-6. [Packaging](https://github.com/ijl/orjson?tab=readme-ov-file#packaging)
-7. [License](https://github.com/ijl/orjson?tab=readme-ov-file#license)
+1. [Usage](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#usage)
+    1. [Install](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#install)
+    2. [Quickstart](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#quickstart)
+    3. [Migrating](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#migrating)
+    4. [Serialize](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#serialize)
+        1. [default](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#default)
+        2. [option](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#option)
+        3. [Fragment](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#fragment)
+    5. [Deserialize](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#deserialize)
+2. [Types](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#types)
+    1. [dataclass](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#dataclass)
+    2. [datetime](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#datetime)
+    3. [enum](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#enum)
+    4. [float](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#float)
+    5. [int](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#int)
+    6. [numpy](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#numpy)
+    7. [str](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#str)
+    8. [uuid](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#uuid)
+3. [Testing](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#testing)
+4. [Performance](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#performance)
+    1. [Latency](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#latency)
+    2. [Reproducing](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#reproducing)
+5. [Questions](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#questions)
+6. [Packaging](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#packaging)
+7. [License](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#license)
 
 ## Usage
 
 ### Install
 
-To install a wheel from PyPI, install the `orjson` package.
+The package name for this fork is `orjson-secure`. Once a release has been
+published to PyPI, install it in a fresh virtual environment:
+
+```sh
+python -m pip install orjson-secure
+```
+
+Do not install `orjson` and `orjson-secure` in the same environment: both
+provide the `orjson` package, so installing or uninstalling either can replace
+or remove the other's files. When migrating, remove `orjson` first (or create
+a fresh environment) and replace the distribution requirement. A dependency on
+`orjson` is not satisfied by `orjson-secure`; update dependent project metadata
+or use a compatible fork rather than installing both. Existing Python imports
+and the public API remain `orjson`. No PyPI release is implied by this README.
 
 In `requirements.in` or `requirements.txt` format, specify:
 
 ```txt
-orjson >= 3.10,<4
+orjson-secure >= 3.12,<4
 ```
 
 In `pyproject.toml` format, specify:
 
 ```toml
-orjson = "^3.10"
+[project]
+dependencies = ["orjson-secure>=3.12,<4"]
 ```
 
-To build a wheel, see [packaging](https://github.com/ijl/orjson?tab=readme-ov-file#packaging).
+To build a wheel, see [packaging](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#packaging).
 
 ### Quickstart
 
@@ -167,7 +188,7 @@ The global interpreter lock (GIL) is held for the duration of the call.
 It raises `JSONEncodeError` on an unsupported type. This exception message
 describes the invalid object with the error message
 `Type is not JSON serializable: ...`. To fix this, specify
-[default](https://github.com/ijl/orjson?tab=readme-ov-file#default).
+[default](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#default).
 
 It raises `JSONEncodeError` on a `str` that contains invalid UTF-8.
 
@@ -494,18 +515,18 @@ OPT_NON_STR_KEYS.
 
 This is deprecated and has no effect in version 3. In version 2 this was
 required to serialize  `dataclasses.dataclass` instances. For more, see
-[dataclass](https://github.com/ijl/orjson?tab=readme-ov-file#dataclass).
+[dataclass](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#dataclass).
 
 ##### OPT_SERIALIZE_NUMPY
 
 Serialize `numpy.ndarray` instances. For more, see
-[numpy](https://github.com/ijl/orjson?tab=readme-ov-file#numpy).
+[numpy](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#numpy).
 
 ##### OPT_SERIALIZE_UUID
 
 This is deprecated and has no effect in version 3. In version 2 this was
 required to serialize `uuid.UUID` instances. For more, see
-[UUID](https://github.com/ijl/orjson?tab=readme-ov-file#UUID).
+[UUID](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#UUID).
 
 ##### OPT_SORT_KEYS
 
@@ -548,7 +569,7 @@ This is the same sorting behavior as the standard library.
 ##### OPT_STRICT_INTEGER
 
 Enforce 53-bit limit on integers. The limit is otherwise 64 bits, the same as
-the Python standard library. For more, see [int](https://github.com/ijl/orjson?tab=readme-ov-file#int).
+the Python standard library. For more, see [int](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#int).
 
 ##### OPT_UTC_Z
 
@@ -1064,12 +1085,12 @@ No, it supports RFC 8259.
 ### How do I depend on orjson in a Rust project?
 
 orjson is only shipped as a Python module. The project should depend on
-`orjson` in its own Python requirements and should obtain pointers to
+`orjson-secure` in its own Python requirements and should obtain pointers to
 functions and objects using the normal `PyImport_*` APIs.
 
 ## Packaging
 
-To package orjson requires at least [Rust](https://www.rust-lang.org/) 1.95,
+To package orjson-secure requires at least [Rust](https://www.rust-lang.org/) 1.95,
 a C compiler, and the [maturin](https://github.com/PyO3/maturin) build tool.
 The recommended build command is:
 
@@ -1090,9 +1111,11 @@ native hardware for amd64 and aarch64, and amd64 for i686.
 The library does not require any other host-level or Python package to be
 installed.
 
-The source distribution on PyPI contains all dependencies' source and can be
-built without network access. The file can be downloaded from
-`https://files.pythonhosted.org/packages/source/o/orjson/orjson-${version}.tar.gz`.
+The release workflow vendors Rust dependencies into the source distribution
+so it can be built without network access. Once a release is available, use
+`python -m pip download --no-deps --no-binary=:all: orjson-secure` to obtain it.
+Wheel and source archive filenames use the normalized `orjson_secure` prefix.
+See [RELEASING.md](https://github.com/DarkaMaul/orjson-secure/blob/master/RELEASING.md) for the release process and trusted-publisher setup.
 
 orjson's tests are included in the source distribution on PyPI. The tests
 require only `pytest`. There are optional packages such as `pytz` and `numpy`
