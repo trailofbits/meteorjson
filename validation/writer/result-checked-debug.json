@@ -1,0 +1,21 @@
+{
+  "returncode": 0,
+  "stdout": "........................................................................ [ 31%]\n........................................................................ [ 62%]\n........................................................................ [ 93%]\n..............                                                           [100%]\n230 passed in 5.23s\n",
+  "stderr": "",
+  "elapsed_seconds": 6.272115220999694,
+  "extension_sha256": "d64942f2cf43ab897d6c6971eeb29fdb7d8dddc230d67f18d3ae0d37f7221687",
+  "extension": "checked-debug",
+  "seeds": [
+    1729,
+    20260930,
+    8675309,
+    314159
+  ],
+  "randomized_documents": 3000,
+  "max_depth": 4,
+  "max_children": 5,
+  "max_string_characters": 12000,
+  "memory_limit_bytes": 2147483648,
+  "cpu_limit_seconds": 90,
+  "wall_limit_seconds": 120
+}

@@ -1,0 +1,88 @@
+import datetime
+import hashlib
+import importlib.util
+import json
+import lzma
+import pathlib
+import statistics
+import sys
+import timeit
+import uuid
+
+baseline_path, changed_path, root, output = map(pathlib.Path, sys.argv[1:])
+modules = []
+for label, path in [("baseline", baseline_path), ("changed", changed_path)]:
+    extension = next((path / "orjson").glob("*.so"))
+    spec = importlib.util.spec_from_file_location(label + ".orjson", extension)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    modules.append(module)
+baseline, changed = modules
+assert baseline.dumps is not changed.dumps
+cases = {
+    "small_dict": {"id": 42, "message": "hello world", "ok": True, "values": [1, 2, 3]},
+    "long_ascii": "abcdefghijklmnopqrstuvwxyz " * 10000,
+    "escaped_string": '"\\\n\t\x00 é😊' * 1000,
+    "integers": list(range(-5000, 5000)),
+    "floats": [i / 7 for i in range(10000)],
+    "datetimes": [datetime.datetime(2026, 9, 30, 12, 34, 56, 123456)] * 1000,
+    "uuids": [uuid.UUID(int=i) for i in range(1000)],
+    "small_objects": [{"x": i, "ok": True} for i in range(1000)],
+    "nested_arrays": [[[[i]]] for i in range(1000)],
+}
+for name in ("canada", "citm_catalog", "twitter", "github"):
+    cases[name] = baseline.loads(
+        lzma.decompress((root / "data" / f"{name}.json.xz").read_bytes())
+    )
+import numpy
+
+cases["numpy_f64"] = numpy.arange(10000, dtype=numpy.float64) / 7
+results = []
+for name, value in cases.items():
+    if name == "numpy_f64":
+        funcs = [
+            lambda module=module, value=value: module.dumps(
+                value, option=module.OPT_SERIALIZE_NUMPY
+            )
+            for module in modules
+        ]
+    else:
+        funcs = [
+            lambda module=module, value=value: module.dumps(value) for module in modules
+        ]
+    encoded = funcs[0]()
+    assert encoded == funcs[1](), name
+    timers = [timeit.Timer(fn) for fn in funcs]
+    number = 1
+    while min(timer.timeit(number) for timer in timers) < 0.05:
+        number *= 2
+    samples = [[], []]
+    ratios = []
+    for iteration in range(9):
+        order = (0, 1) if iteration % 2 == 0 else (1, 0)
+        for index in order:
+            samples[index].append(timers[index].timeit(number) / number * 1e9)
+        ratios.append(samples[1][-1] / samples[0][-1])
+    results.append(
+        {
+            "case": name,
+            "baseline_ns": statistics.median(samples[0]),
+            "changed_ns": statistics.median(samples[1]),
+            "median_paired_ratio": statistics.median(ratios),
+            "paired_ratios": ratios,
+            "samples_ns": samples,
+            "number": number,
+            "sha256": hashlib.sha256(encoded).hexdigest(),
+        }
+    )
+    print(name, round(statistics.median(ratios), 3), flush=True)
+output.write_text(
+    json.dumps(
+        {
+            "modules": [m.__file__ for m in modules],
+            "python": sys.version,
+            "cases": results,
+        },
+        indent=2,
+    )
+)
