@@ -285,7 +285,9 @@ impl<'a> NumpyF64Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<f64>());
+        // Budget the maximum formatted text width, not the eight-byte
+        // source element. reserve_array adds punctuation and scratch slack.
+        F::reserve_array(buf, self.data.len(), 24);
         F::array_open(buf);
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
