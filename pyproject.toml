@@ -30,7 +30,7 @@ license = "MPL-2.0 AND (Apache-2.0 OR MIT)"
 [project.urls]
 source = "https://github.com/DarkaMaul/metorjson"
 documentation = "https://github.com/DarkaMaul/metorjson"
-changelog = "https://github.com/DarkaMaul/metorjson/blob/master/CHANGELOG.md"
+changelog = "https://github.com/DarkaMaul/metorjson/blob/main/CHANGELOG.md"
 
 [build-system]
 build-backend = "maturin"

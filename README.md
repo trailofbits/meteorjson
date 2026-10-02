@@ -1,7 +1,7 @@
 # metorjson
 
 `metorjson` is a research fork of [orjson](https://github.com/ijl/orjson)
-with a guarded-writer implementation. See [the fork overview](https://github.com/DarkaMaul/metorjson/blob/master/METORJSON.md)
+with a guarded-writer implementation. See [the fork overview](https://github.com/DarkaMaul/metorjson/blob/main/METORJSON.md)
 for scope and validation limits. The name does not imply a security guarantee.
 The distribution and Python package are both `metorjson`; Python code uses
 `import metorjson`.
@@ -53,7 +53,7 @@ metorjson contains source code licensed under the Mozilla Public License 2.0,
 Apache 2.0, and MIT licenses. The repository from which PyPI artifacts are
 intended to be published is [DarkaMaul/metorjson](https://github.com/DarkaMaul/metorjson).
 Upstream attribution and license notices are preserved.
-There is a [CHANGELOG](https://github.com/DarkaMaul/metorjson/blob/master/CHANGELOG.md)
+There is a [CHANGELOG](https://github.com/DarkaMaul/metorjson/blob/main/CHANGELOG.md)
 available in the repository.
 
 1. [Usage](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#usage)
