@@ -605,6 +605,7 @@ jobs:
       name: PyPI
       url: https://pypi.org/p/metorjson
     permissions:
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v7
