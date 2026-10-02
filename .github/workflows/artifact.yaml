@@ -15,7 +15,7 @@ permissions:
   contents: read
 env:
   FORCE_COLOR: "1"
-  ORJSON_BUILD_FREETHREADED: "1"
+  METORJSON_BUILD_FREETHREADED: "1"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   RUST_TOOLCHAIN: "nightly-2026-08-01"
   RUST_TOOLCHAIN_STABLE: "1.95"
@@ -61,7 +61,7 @@ jobs:
 
     - run: maturin sdist --out=dist
 
-    - run: python3 -m pip install --user dist/orjson_secure-*.tar.gz
+    - run: python3 -m pip install --user dist/metorjson-*.tar.gz
       env:
         CARGO_NET_OFFLINE: "true"
 
@@ -90,7 +90,7 @@ jobs:
     - name: Store sdist
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: orjson_secure_sdist
+        name: metorjson_sdist
         path: dist
         overwrite: true
         retention-days: 1
@@ -123,7 +123,7 @@ jobs:
             runner: "ubuntu-26.04-arm"
             features: "generic_simd,optimize,no_panic"
     env:
-      CARGO_TARGET_DIR: "/tmp/orjson"
+      CARGO_TARGET_DIR: "/tmp/metorjson"
       CC: "clang"
       CFLAGS: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
       LDFLAGS: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
@@ -171,14 +171,14 @@ jobs:
         if: matrix.python.publish == true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: "orjson_secure_manylinux_${{ matrix.arch.arch }}_${{ matrix.python.interpreter }}_${{ matrix.python.compatibility }}"
+          name: "metorjson_manylinux_${{ matrix.arch.arch }}_${{ matrix.python.interpreter }}_${{ matrix.python.compatibility }}"
           path: dist
           overwrite: true
           retention-days: 1
 
       - name: Debug
         env:
-          CARGO_TARGET_DIR: "/tmp/orjson"
+          CARGO_TARGET_DIR: "/tmp/metorjson"
           PYTHON: "${{ matrix.python.interpreter }}"
           TARGET: "${{ matrix.arch.arch }}-unknown-linux-gnu"
         run: |
@@ -235,9 +235,9 @@ jobs:
           -e LDFLAGS="-Wl,--as-needed" \
           -e PYTHON="${{ matrix.python.interpreter }}" \
           -e RUST_TOOLCHAIN="${{ env.RUST_TOOLCHAIN }}" \
-          -e ORJSON_COMPATIBILITY="${{ matrix.python.compatibility }}" \
-          -e ORJSON_TAG="${{ matrix.python.compatibility }}_${{ matrix.platform.tag }}" \
-          -e ORJSON_FEATURES="${{ matrix.platform.features }}" \
+          -e METORJSON_COMPATIBILITY="${{ matrix.python.compatibility }}" \
+          -e METORJSON_TAG="${{ matrix.python.compatibility }}_${{ matrix.platform.tag }}" \
+          -e METORJSON_FEATURES="${{ matrix.platform.features }}" \
           -e RUSTFLAGS="${{ matrix.platform.rustflags }}" \
           -e TARGET="${{ matrix.platform.target }}" \
           --pull=newer \
@@ -248,7 +248,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: "orjson_secure_manylinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
+        name: "metorjson_manylinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
         path: target/wheels
         overwrite: true
         retention-days: 1
@@ -306,9 +306,9 @@ jobs:
           -e LDFLAGS="-Wl,--as-needed" \
           -e PYTHON="${{ matrix.python.interpreter }}" \
           -e RUST_TOOLCHAIN="${{ env.RUST_TOOLCHAIN }}" \
-          -e ORJSON_COMPATIBILITY="musllinux_1_2" \
-          -e ORJSON_TAG="${{ matrix.platform.tag }}" \
-          -e ORJSON_FEATURES="${{ matrix.platform.features }}" \
+          -e METORJSON_COMPATIBILITY="musllinux_1_2" \
+          -e METORJSON_TAG="${{ matrix.platform.tag }}" \
+          -e METORJSON_FEATURES="${{ matrix.platform.features }}" \
           -e RUSTFLAGS="${{ matrix.platform.rustflags }}" \
           -e TARGET="${{ matrix.platform.target }}" \
           --pull=newer \
@@ -319,7 +319,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: "orjson_secure_musllinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
+        name: "metorjson_musllinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
         path: target/wheels
         overwrite: true
         retention-days: 1
@@ -362,7 +362,7 @@ jobs:
         CFLAGS: "-O2 -fstrict-aliasing -fno-plt -mcpu=apple-m1 -mtune=generic"
         LDFLAGS: "-Wl,--as-needed"
         MACOSX_DEPLOYMENT_TARGET: "15.0"
-        ORJSON_FEATURES: "generic_simd,no_panic,optimize"
+        METORJSON_FEATURES: "generic_simd,no_panic,optimize"
         PATH: "${{ github.workspace }}/.venv/bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         PYTHON: "python${{ matrix.python.version }}"
         RUST_TOOLCHAIN: "${{ env.RUST_TOOLCHAIN }}"
@@ -374,7 +374,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: orjson_secure_macos_aarch64_${{ matrix.python.version }}
+        name: metorjson_macos_aarch64_${{ matrix.python.version }}
         path: target/wheels
         overwrite: true
         retention-days: 1
@@ -450,7 +450,7 @@ jobs:
           --features=generic_simd,no_panic,optimize \
           --interpreter python${{ matrix.python.version }} \
           --target=universal2-apple-darwin
-        uv pip install target/wheels/orjson_secure-*.whl
+        uv pip install target/wheels/metorjson-*.whl
 
     - run: pytest -vv test
       env:
@@ -464,7 +464,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: orjson_secure_universal2_aarch64_${{ matrix.python.version }}
+        name: metorjson_universal2_aarch64_${{ matrix.python.version }}
         path: target/wheels
         overwrite: true
         retention-days: 1
@@ -532,7 +532,7 @@ jobs:
     - name: maturin
       run: |
         maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        python.exe -m pip install orjson-secure --no-index --find-links target\wheels
+        python.exe -m pip install metorjson --no-index --find-links target\wheels
 
     - run: python.exe -m pytest -s -rxX -v test
       env:
@@ -542,7 +542,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: orjson_secure_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
+        name: metorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
         path: target\wheels
         overwrite: true
         retention-days: 1
@@ -605,7 +605,7 @@ jobs:
     - name: maturin
       run: |
         maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        python.exe -m pip install orjson-secure --no-index --find-links target\wheels
+        python.exe -m pip install metorjson --no-index --find-links target\wheels
 
     - run: python.exe -m pytest -s -rxX -v test
       env:
@@ -615,7 +615,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
-        name: orjson_secure_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
+        name: metorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
         path: target\wheels
         overwrite: true
         retention-days: 1

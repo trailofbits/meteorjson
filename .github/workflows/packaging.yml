@@ -28,15 +28,17 @@ jobs:
       - run: maturin build --release --locked --out dist
       - run: maturin sdist --out dist
       - run: python -m twine check --strict dist/*
-      - run: python -m pip install --no-deps dist/orjson_secure-*.whl
-      - name: Check installed distribution and import compatibility
+      - run: python -m pip install --no-deps dist/metorjson-*.whl
+      - name: Check installed distribution and public module identity
         run: |
           python - <<'PY'
           from importlib import metadata
-          import orjson
-          assert metadata.metadata("orjson-secure")["Name"] == "orjson-secure"
-          assert metadata.version("orjson-secure") == orjson.__version__
-          assert orjson.loads(orjson.dumps({"installed": True})) == {"installed": True}
+          import metorjson
+          assert metadata.metadata("metorjson")["Name"] == "metorjson"
+          assert metadata.version("metorjson") == metorjson.__version__
+          assert metorjson.dumps.__module__ == "metorjson"
+          assert metorjson.Fragment.__module__ == "metorjson"
+          assert metorjson.loads(metorjson.dumps({"installed": True})) == {"installed": True}
           PY
       - run: python -m pytest -q test
         env:

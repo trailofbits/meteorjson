@@ -2,7 +2,7 @@
 # Copyright ijl (2024-2026)
 
 name: manylinux
-description: Build and test an orjson-secure manylinux wheel
+description: Build and test a metorjson manylinux wheel
 
 inputs:
   arch:
@@ -53,6 +53,6 @@ runs:
           --interpreter="${PYTHON}" \
           --target="${TARGET}"
 
-        uv pip install ${CARGO_TARGET_DIR}/wheels/orjson_secure-*.whl
+        uv pip install ${CARGO_TARGET_DIR}/wheels/metorjson-*.whl
 
-        cp ${CARGO_TARGET_DIR}/wheels/orjson_secure-*.whl dist
+        cp ${CARGO_TARGET_DIR}/wheels/metorjson-*.whl dist

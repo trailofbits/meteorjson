@@ -11,9 +11,12 @@ import uuid
 
 baseline_path, changed_path, root, output = map(pathlib.Path, sys.argv[1:])
 modules = []
-for label, path in [("baseline", baseline_path), ("changed", changed_path)]:
-    extension = next((path / "orjson").glob("*.so"))
-    spec = importlib.util.spec_from_file_location(label + ".orjson", extension)
+for label, path, package in [
+    ("baseline", baseline_path, "orjson"),
+    ("changed", changed_path, "metorjson"),
+]:
+    extension = next((path / package).glob("*.so"))
+    spec = importlib.util.spec_from_file_location(f"{label}.{package}", extension)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     modules.append(module)

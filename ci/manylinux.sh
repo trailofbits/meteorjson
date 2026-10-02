@@ -17,16 +17,16 @@ ${PYTHON} -m pip install maturin auditwheel -r test/requirements.txt
 ${PYTHON} -m maturin build \
   --release \
   --strip \
-  --features="${ORJSON_FEATURES}" \
-  --compatibility="${ORJSON_COMPATIBILITY}" \
+  --features="${METORJSON_FEATURES}" \
+  --compatibility="${METORJSON_COMPATIBILITY}" \
   --interpreter="${PYTHON}" \
   --target="${TARGET}"
 
-${PYTHON} -m auditwheel repair --plat "${ORJSON_TAG}" --only-plat target/wheels/orjson_secure-*
+${PYTHON} -m auditwheel repair --plat "${METORJSON_TAG}" --only-plat target/wheels/metorjson-*
 rm -r target/wheels/*
 mv wheelhouse/* target/wheels
 
-if [[ "${ORJSON_TAG}" != *"manylinux_2_39"* ]]; then
-  ${PYTHON} -m pip install target/wheels/orjson_secure-*
+if [[ "${METORJSON_TAG}" != *"manylinux_2_39"* ]]; then
+  ${PYTHON} -m pip install target/wheels/metorjson-*
   PYTHONMALLOC="debug" ${PYTHON} -m pytest -vv test
 fi

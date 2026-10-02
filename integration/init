@@ -5,11 +5,11 @@
 import multiprocessing.pool
 import sys
 
-import orjson
+import metorjson
 
 NUM_PROC = 16
 
-TEST_MESSAGE = "parallel import of orjson running..."
+TEST_MESSAGE = "parallel import of metorjson running..."
 
 
 class Custom:
@@ -21,8 +21,8 @@ def default(_):
 
 
 def func(_):
-    orjson.dumps(Custom(), option=orjson.OPT_SERIALIZE_NUMPY, default=default)
-    orjson.loads(b'{"a":1,"b":2,"c":3}')
+    metorjson.dumps(Custom(), option=metorjson.OPT_SERIALIZE_NUMPY, default=default)
+    metorjson.loads(b'{"a":1,"b":2,"c":3}')
 
 
 def main():

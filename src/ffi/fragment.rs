@@ -48,7 +48,7 @@ pub(crate) struct Fragment {
 #[cfg_attr(feature = "optimize", optimize(size))]
 fn raise_args_exception() {
     unsafe {
-        let msg = "orjson.Fragment() takes exactly 1 positional argument";
+        let msg = "metorjson.Fragment() takes exactly 1 positional argument";
         let err_msg =
             PyUnicode_FromStringAndSize(msg.as_ptr().cast::<c_char>(), msg.len().cast_signed());
         PyErr_SetObject(PyExc_TypeError, err_msg);
@@ -59,7 +59,7 @@ fn raise_args_exception() {
 #[unsafe(no_mangle)]
 #[cold]
 #[cfg_attr(feature = "optimize", optimize(size))]
-pub(crate) unsafe extern "C" fn orjson_fragment_tp_new(
+pub(crate) unsafe extern "C" fn metorjson_fragment_tp_new(
     _subtype: *mut PyTypeObject,
     args: *mut PyObject,
     kwds: *mut PyObject,
@@ -102,7 +102,7 @@ pub(crate) unsafe extern "C" fn orjson_fragment_tp_new(
 #[unsafe(no_mangle)]
 #[cold]
 #[cfg_attr(feature = "optimize", optimize(size))]
-pub(crate) unsafe extern "C" fn orjson_fragment_dealloc(object: *mut PyObject) {
+pub(crate) unsafe extern "C" fn metorjson_fragment_dealloc(object: *mut PyObject) {
     unsafe {
         Py_DECREF((*object.cast::<Fragment>()).contents);
         crate::ffi::PyMem_Free(object.cast::<core::ffi::c_void>());
@@ -112,16 +112,16 @@ pub(crate) unsafe extern "C" fn orjson_fragment_dealloc(object: *mut PyObject) {
 #[unsafe(no_mangle)]
 #[cold]
 #[cfg_attr(feature = "optimize", optimize(size))]
-pub(crate) unsafe extern "C" fn orjson_fragmenttype_new() -> *mut PyTypeObject {
+pub(crate) unsafe extern "C" fn metorjson_fragmenttype_new() -> *mut PyTypeObject {
     unsafe {
         let mut slots = [
             PyType_Slot {
                 slot: Py_tp_new,
-                pfunc: orjson_fragment_tp_new as *mut c_void,
+                pfunc: metorjson_fragment_tp_new as *mut c_void,
             },
             PyType_Slot {
                 slot: Py_tp_dealloc,
-                pfunc: orjson_fragment_dealloc as *mut c_void,
+                pfunc: metorjson_fragment_dealloc as *mut c_void,
             },
             PyType_Slot {
                 slot: 0,
@@ -129,7 +129,7 @@ pub(crate) unsafe extern "C" fn orjson_fragmenttype_new() -> *mut PyTypeObject {
             },
         ];
         let mut spec = PyType_Spec {
-            name: c"orjson.Fragment".as_ptr(),
+            name: c"metorjson.Fragment".as_ptr(),
             basicsize: core::mem::size_of::<Fragment>().cast_signed() as i32,
             itemsize: 0,
             flags: (Py_TPFLAGS_DEFAULT | Py_TPFLAGS_IMMUTABLETYPE) as u32,

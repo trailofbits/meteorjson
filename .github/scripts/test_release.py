@@ -23,13 +23,15 @@ def test_metadata_identity():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
     cargo = tomllib.loads((ROOT / "Cargo.toml").read_text())
     lock = tomllib.loads((ROOT / "Cargo.lock").read_text())
-    assert project["project"]["name"] == cargo["package"]["name"] == "orjson-secure"
+    assert project["project"]["name"] == cargo["package"]["name"] == "metorjson"
     assert project["project"]["version"] == cargo["package"]["version"]
-    assert project["tool"]["maturin"]["module-name"] == "orjson.orjson"
-    assert cargo["lib"]["name"] == "orjson"
+    assert project["tool"]["maturin"]["module-name"] == "metorjson.metorjson"
+    assert cargo["lib"]["name"] == "metorjson"
     assert cargo["package"]["publish"] is False
-    assert any(p["name"] == "orjson-secure" for p in lock["package"])
+    assert any(p["name"] == "metorjson" for p in lock["package"])
     assert not any(p["name"] == "orjson" for p in lock["package"])
+    assert (ROOT / "pysrc" / "metorjson" / "__init__.py").is_file()
+    assert not (ROOT / "pysrc" / "orjson" / "__init__.py").exists()
 
 
 @pytest.mark.parametrize("tags", [[], ["v3.11.0"], ["not-a-version", "v3.11.9"]])
@@ -95,7 +97,7 @@ def test_release_permissions_and_gate():
     assert "github.event.pull_request.base.ref == 'master'" in gate
     assert "startsWith(github.event.pull_request.head.ref, 'release/')" in gate
     assert doc["jobs"]["publish"]["environment"]["name"] == "pypi"
-    assert doc["jobs"]["publish"]["environment"]["url"].endswith("/orjson-secure")
+    assert doc["jobs"]["publish"]["environment"]["url"].endswith("/metorjson")
     token_jobs = {
         name
         for name, job in doc["jobs"].items()
@@ -140,7 +142,7 @@ def test_expected_archive_set(tmp_path):
         if line.endswith((".whl", ".tar.gz"))
     ]
     assert len(expected) > 50
-    assert all(name.startswith("orjson_secure-") for name in expected)
+    assert all(name.startswith("metorjson-") for name in expected)
     for name in expected:
         (tmp_path / name).touch()
     assert check().returncode == 0

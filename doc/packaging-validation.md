@@ -1,23 +1,23 @@
 # Distribution rename validation
 
-This change renames the distribution and Rust package to `orjson-secure` while
-retaining the `orjson` import and native module. No production Rust/C/Python API
-source is changed relative to the guarded baseline. Version remains `3.12.0`.
+This change renames the distribution, Rust package, Python package, and native
+module to `metorjson`. Python callers use `import metorjson`; no `orjson`
+compatibility package is shipped. Serialization behavior remains unchanged
+relative to the guarded baseline. Version remains `3.12.0`.
 
-## Local checks (2026-09-30)
+## Local checks (2026-10-02)
 
-Environment: Linux x86_64, CPython 3.12.14, Rust 1.98.0, maturin 1.15.0,
-pytest 9.1.1. The native extension was built in release mode with the lockfile.
-The declared minimum Rust 1.95.0 was also tested: wheel build and the same
-1,981-test suite passed with 6 skips.
+Environment: Linux x86_64, CPython 3.12.14, Rust 1.95.0, maturin 1.15.0,
+pytest 9.1.1. The native extension was built in release mode with the lockfile;
+the 1,981-test suite passed with 6 skips.
 
 Passed:
 
-- Wheel build: `orjson_secure-3.12.0-cp312-cp312-manylinux_2_34_x86_64.whl`
-- Installed distribution metadata reports `Name: orjson-secure`, version 3.12.0;
-  `import orjson`, typed package files, native extension and round-trip work
+- Wheel build: `metorjson-3.12.0-cp312-cp312-manylinux_2_34_x86_64.whl`
+- Installed distribution metadata reports `Name: metorjson`, version 3.12.0;
+  `import metorjson`, typed package files, native extension and round-trip work
 - Wheel retains LICENSE-APACHE, LICENSE-MIT and LICENSE-MPL-2.0
-- Vendored source archive: `orjson_secure-3.12.0.tar.gz`
+- Vendored source archive: `metorjson-3.12.0.tar.gz`
 - Strict `twine check` for the wheel and source archive
 - Offline, no-build-isolation source-archive build/install with
   `CARGO_NET_OFFLINE=true`, followed by metadata/import checks

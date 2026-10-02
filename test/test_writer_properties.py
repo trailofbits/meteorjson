@@ -8,15 +8,15 @@ import uuid
 
 import pytest
 
-import orjson
+import metorjson
 
 SEEDS = (1729, 20260930, 8675309, 314159)
 OPTIONS = (
     0,
-    orjson.OPT_INDENT_2,
-    orjson.OPT_SORT_KEYS,
-    orjson.OPT_APPEND_NEWLINE,
-    orjson.OPT_INDENT_2 | orjson.OPT_SORT_KEYS | orjson.OPT_APPEND_NEWLINE,
+    metorjson.OPT_INDENT_2,
+    metorjson.OPT_SORT_KEYS,
+    metorjson.OPT_APPEND_NEWLINE,
+    metorjson.OPT_INDENT_2 | metorjson.OPT_SORT_KEYS | metorjson.OPT_APPEND_NEWLINE,
 )
 ALPHABET = ("a", "Z", " ", "é", "中", "🙂", "\n", "\r", "\t", '"', "\\", "\x00")
 
@@ -43,13 +43,13 @@ def value(rng, depth=0):
 
 
 def check(document, option):
-    encoded = orjson.dumps(document, option=option)
+    encoded = metorjson.dumps(document, option=option)
     # CPython json is an independent semantic oracle, not a float-text oracle.
     expected = json.loads(json.dumps(document, ensure_ascii=False))
     assert json.loads(encoded) == expected
-    assert orjson.loads(encoded) == expected
-    assert encoded.endswith(b"\n") == bool(option & orjson.OPT_APPEND_NEWLINE)
-    assert orjson.dumps(orjson.loads(encoded), option=option) == encoded
+    assert metorjson.loads(encoded) == expected
+    assert encoded.endswith(b"\n") == bool(option & metorjson.OPT_APPEND_NEWLINE)
+    assert metorjson.dumps(metorjson.loads(encoded), option=option) == encoded
 
 
 @pytest.mark.parametrize("seed", SEEDS)
@@ -95,7 +95,9 @@ class Record:
 @pytest.mark.parametrize("option", OPTIONS)
 def test_supported_scalar_and_dataclass_paths(option):
     record = Record("é🙂", [Record("child", [1, None, True]), 4.25])
-    assert json.loads(orjson.dumps(record, option=option)) == dataclasses.asdict(record)
+    assert json.loads(metorjson.dumps(record, option=option)) == dataclasses.asdict(
+        record
+    )
     document = [
         datetime.date(2026, 9, 30),
         datetime.time(12, 34, 56),
@@ -106,7 +108,7 @@ def test_supported_scalar_and_dataclass_paths(option):
         item.isoformat() if hasattr(item, "isoformat") else str(item)
         for item in document
     ]
-    assert orjson.dumps(document, option=option) == orjson.dumps(
+    assert metorjson.dumps(document, option=option) == metorjson.dumps(
         expected, option=option
     )
 
@@ -124,7 +126,7 @@ def test_default_callback_order_and_nested_results(option):
         return {"number": item.number, "text": "é🙂\\\n" * 1200}
 
     document = [Custom(1), {"inside": [Custom(2), Custom(3)]}, 42]
-    result = json.loads(orjson.dumps(document, option=option, default=default))
+    result = json.loads(metorjson.dumps(document, option=option, default=default))
     assert events == [1, 2, 3]
     assert result[0]["number"] == 1
     assert [item["number"] for item in result[1]["inside"]] == [2, 3]
@@ -142,8 +144,10 @@ def test_default_error_then_success(option):
         events.append("called")
         raise ValueError("ordinary callback error")
 
-    with pytest.raises(orjson.JSONEncodeError) as error:
-        orjson.dumps(["normal text" * 1100, Custom()], default=default, option=option)
+    with pytest.raises(metorjson.JSONEncodeError) as error:
+        metorjson.dumps(
+            ["normal text" * 1100, Custom()], default=default, option=option
+        )
     assert isinstance(error.value.__cause__, ValueError)
     assert events == ["called"]
     check({"next": [True, None, "é🙂"]}, option)
@@ -176,9 +180,9 @@ def test_numpy_supported_contiguous_arrays(dtype, shape, option):
     if dtype.startswith("float"):
         data = data / 4
     array = data.astype(dtype).reshape(shape)
-    assert orjson.dumps(
-        array, option=option | orjson.OPT_SERIALIZE_NUMPY
-    ) == orjson.dumps(array.tolist(), option=option)
-    assert orjson.dumps(
-        array.flat[0], option=option | orjson.OPT_SERIALIZE_NUMPY
-    ) == orjson.dumps(array.flat[0].item(), option=option)
+    assert metorjson.dumps(
+        array, option=option | metorjson.OPT_SERIALIZE_NUMPY
+    ) == metorjson.dumps(array.tolist(), option=option)
+    assert metorjson.dumps(
+        array.flat[0], option=option | metorjson.OPT_SERIALIZE_NUMPY
+    ) == metorjson.dumps(array.flat[0].item(), option=option)

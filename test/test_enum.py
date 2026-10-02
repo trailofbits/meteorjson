@@ -6,7 +6,7 @@ import enum
 
 import pytest
 
-import orjson
+import metorjson
 
 
 class StrEnum(str, enum.Enum):
@@ -70,40 +70,40 @@ class TestEnum:
                 B = "b"
 
     def test_arbitrary_enum(self):
-        assert orjson.dumps(UnspecifiedEnum.A) == b'"a"'
-        assert orjson.dumps(UnspecifiedEnum.B) == b"1"
-        assert orjson.dumps(UnspecifiedEnum.C) == b"1.1"
-        assert orjson.dumps(UnspecifiedEnum.D) == b'{"d":1}'
+        assert metorjson.dumps(UnspecifiedEnum.A) == b'"a"'
+        assert metorjson.dumps(UnspecifiedEnum.B) == b"1"
+        assert metorjson.dumps(UnspecifiedEnum.C) == b"1.1"
+        assert metorjson.dumps(UnspecifiedEnum.D) == b'{"d":1}'
 
     def test_custom_enum(self):
-        assert orjson.dumps(UnspecifiedEnum.E, default=default) == b'"c"'
+        assert metorjson.dumps(UnspecifiedEnum.E, default=default) == b'"c"'
 
     def test_enum_options(self):
         assert (
-            orjson.dumps(UnspecifiedEnum.F, option=orjson.OPT_NAIVE_UTC)
+            metorjson.dumps(UnspecifiedEnum.F, option=metorjson.OPT_NAIVE_UTC)
             == b'"1970-01-01T00:00:00+00:00"'
         )
 
     def test_int_enum(self):
-        assert orjson.dumps(IntEnum.ONE) == b"1"
+        assert metorjson.dumps(IntEnum.ONE) == b"1"
 
     def test_intenum_enum(self):
-        assert orjson.dumps(IntEnumEnum.ONE) == b"1"
+        assert metorjson.dumps(IntEnumEnum.ONE) == b"1"
 
     def test_intflag_enum(self):
-        assert orjson.dumps(IntFlagEnum.ONE) == b"1"
+        assert metorjson.dumps(IntFlagEnum.ONE) == b"1"
 
     def test_flag_enum(self):
-        assert orjson.dumps(FlagEnum.ONE) == b"1"
+        assert metorjson.dumps(FlagEnum.ONE) == b"1"
 
     def test_auto_enum(self):
-        assert orjson.dumps(AutoEnum.A) == b'"a"'
+        assert metorjson.dumps(AutoEnum.A) == b'"a"'
 
     def test_float_enum(self):
-        assert orjson.dumps(FloatEnum.ONE) == b"1.1"
+        assert metorjson.dumps(FloatEnum.ONE) == b"1.1"
 
     def test_str_enum(self):
-        assert orjson.dumps(StrEnum.AAA) == b'"aaa"'
+        assert metorjson.dumps(StrEnum.AAA) == b'"aaa"'
 
     def test_bool_enum(self):
         with pytest.raises(TypeError):
@@ -113,9 +113,10 @@ class TestEnum:
 
     def test_non_str_keys_enum(self):
         assert (
-            orjson.dumps({StrEnum.AAA: 1}, option=orjson.OPT_NON_STR_KEYS)
+            metorjson.dumps({StrEnum.AAA: 1}, option=metorjson.OPT_NON_STR_KEYS)
             == b'{"aaa":1}'
         )
         assert (
-            orjson.dumps({IntEnum.ONE: 1}, option=orjson.OPT_NON_STR_KEYS) == b'{"1":1}'
+            metorjson.dumps({IntEnum.ONE: 1}, option=metorjson.OPT_NON_STR_KEYS)
+            == b'{"1":1}'
         )

@@ -5,8 +5,8 @@
 Fast, correct Python JSON library supporting dataclasses, datetimes, and numpy
 """
 
-from .orjson import *
-from .orjson import __version__
+from .metorjson import *
+from .metorjson import __version__
 
 __all__ = (
     "__version__",

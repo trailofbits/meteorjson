@@ -16,7 +16,7 @@ parser.add_argument("output", type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parent
 module_dir = args.module_directory.resolve()
-extensions = list((module_dir / "orjson").glob("*.so"))
+extensions = list((module_dir / "metorjson").glob("*.so"))
 if len(extensions) != 1:
     raise SystemExit("Expected one explicitly selected patched extension")
 

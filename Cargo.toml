@@ -1,10 +1,10 @@
 [package]
-name = "orjson-secure"
+name = "metorjson"
 publish = false
 version = "3.12.0"
 authors = ["ijl <ijl@mailbox.org>"]
 description = "Guarded-writer research fork of orjson, a fast Python JSON library"
-repository = "https://github.com/DarkaMaul/orjson-secure"
+repository = "https://github.com/DarkaMaul/metorjson"
 edition = "2024"
 resolver = "3"
 rust-version = "1.95"
@@ -19,7 +19,7 @@ include = [
     "LICENSE-MPL-2.0",
     "pyproject.toml",
     "README.md",
-    "ORJSON_SECURE.md",
+    "METORJSON.md",
     "RELEASING.md",
     "src",
     "test/*.py",
@@ -27,7 +27,7 @@ include = [
 ]
 
 [lib]
-name = "orjson"
+name = "metorjson"
 crate-type = ["cdylib"]
 
 [features]

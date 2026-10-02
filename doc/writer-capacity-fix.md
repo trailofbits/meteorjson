@@ -4,7 +4,7 @@ Base: `ijl/orjson` revision `6737895a1a4e3e26df0569a40147893a786f9a58`
 (3.12.0).
 
 This note records the guarded starting candidate and its earlier validation.
-See `../ORJSON_SECURE.md` for the status of the current branch.
+See `../METORJSON.md` for the status of the current branch.
 
 The patch retains the direct Python bytes output,
 SIMD string paths, existing numeric routines, allocator and dependencies.

@@ -16,8 +16,6 @@ print(f"Cargo.toml version: {cargo_version}")
 print(f"pyproject.toml version: {pyproject_version}")
 
 assert cargo_version == pyproject_version
-assert (
-    cargo_doc["package"]["name"] == pyproject_doc["project"]["name"] == "orjson-secure"
-)
-assert cargo_doc["lib"]["name"] == "orjson"
-assert pyproject_doc["tool"]["maturin"]["module-name"] == "orjson.orjson"
+assert cargo_doc["package"]["name"] == pyproject_doc["project"]["name"] == "metorjson"
+assert cargo_doc["lib"]["name"] == "metorjson"
+assert pyproject_doc["tool"]["maturin"]["module-name"] == "metorjson.metorjson"

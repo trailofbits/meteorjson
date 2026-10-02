@@ -12,7 +12,7 @@ from timeit import timeit
 
 from tabulate import tabulate
 
-import orjson
+import metorjson
 
 if hasattr(os, "sched_setaffinity"):
     os.sched_setaffinity(os.getpid(), {0, 1})
@@ -28,18 +28,20 @@ for year in range(1920, 2020):
     random.shuffle(array)
     data_as_obj.append(dict(array))
 
-data_as_str = orjson.loads(orjson.dumps(data_as_obj, option=orjson.OPT_NON_STR_KEYS))
+data_as_str = metorjson.loads(
+    metorjson.dumps(data_as_obj, option=metorjson.OPT_NON_STR_KEYS)
+)
 
 headers = ("Library", "str keys (ms)", "int keys (ms)", "int keys sorted (ms)")
 
-LIBRARIES = ("orjson", "json")
+LIBRARIES = ("metorjson", "json")
 
 ITERATIONS = 500
 
 
-output_in_kib = len(orjson.dumps(data_as_str)) / 1024
+output_in_kib = len(metorjson.dumps(data_as_str)) / 1024
 
-print(f"{output_in_kib:,.0f}KiB output (orjson)")
+print(f"{output_in_kib:,.0f}KiB output (metorjson)")
 
 
 def per_iter_latency(val):
@@ -49,7 +51,7 @@ def per_iter_latency(val):
 
 
 def test_correctness(serialized):
-    return orjson.loads(serialized) == data_as_str
+    return metorjson.loads(serialized) == data_as_str
 
 
 table = []
@@ -68,28 +70,28 @@ for lib_name in LIBRARIES:
             None  # TypeError: '<' not supported between instances of 'str' and 'int'
         )
         correct = False
-    elif lib_name == "orjson":
+    elif lib_name == "metorjson":
         time_as_str = timeit(
-            lambda: orjson.dumps(data_as_str, None, orjson.OPT_NON_STR_KEYS),
+            lambda: metorjson.dumps(data_as_str, None, metorjson.OPT_NON_STR_KEYS),
             number=ITERATIONS,
         )
         time_as_obj = timeit(
-            lambda: orjson.dumps(data_as_obj, None, orjson.OPT_NON_STR_KEYS),
+            lambda: metorjson.dumps(data_as_obj, None, metorjson.OPT_NON_STR_KEYS),
             number=ITERATIONS,
         )
         time_as_obj_sorted = timeit(
-            lambda: orjson.dumps(
+            lambda: metorjson.dumps(
                 data_as_obj,
                 None,
-                orjson.OPT_NON_STR_KEYS | orjson.OPT_SORT_KEYS,
+                metorjson.OPT_NON_STR_KEYS | metorjson.OPT_SORT_KEYS,
             ),
             number=ITERATIONS,
         )
         correct = test_correctness(
-            orjson.dumps(
+            metorjson.dumps(
                 data_as_obj,
                 None,
-                orjson.OPT_NON_STR_KEYS | orjson.OPT_SORT_KEYS,
+                metorjson.OPT_NON_STR_KEYS | metorjson.OPT_SORT_KEYS,
             ),
         )
     else:

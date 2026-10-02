@@ -42,7 +42,7 @@ pub(crate) use compat::*;
 pub(crate) use {
     borrowed::BorrowedPyRef,
     bytes::{PyBytes_AS_STRING, PyBytes_GET_SIZE, PyBytesObject},
-    fragment::{Fragment, orjson_fragmenttype_new},
+    fragment::{Fragment, metorjson_fragmenttype_new},
     iterator::{PyDictIterator, PyListIterator, PyTupleIterator},
     pyboolref::PyBoolRef,
     pybytesref::{PyBytesRef, PyBytesRefError},

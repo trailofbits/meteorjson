@@ -1,7 +1,7 @@
-# Releasing orjson-secure
+# Releasing metorjson
 
-The distribution is **orjson-secure**, and archives use **orjson_secure**.
-The Python package, extension, public API and import remain **orjson**.
+The distribution is **metorjson**, and archives use **metorjson**.
+The Python package, extension, public API, and import are also **metorjson**.
 This is a research fork, not a security certification. Preserve upstream
 copyright and license notices. The Rust package is not published to crates.io.
 
@@ -11,11 +11,11 @@ The repository contains workflow configuration only. No PyPI publisher,
 GitHub environment protection rule, credential, release or package is created
 by adding these files. Before the first real release, a maintainer must:
 
-1. Confirm that the PyPI project name `orjson-secure` is available or controlled
+1. Confirm that the PyPI project name `metorjson` is available or controlled
    by the intended owner. Configure a pending or existing GitHub trusted publisher:
-   - PyPI project: `orjson-secure`
+   - PyPI project: `metorjson`
    - GitHub owner: `DarkaMaul`
-   - Repository: `orjson-secure`
+   - Repository: `metorjson`
    - Workflow filename: `release.yml`
    - Environment name: `pypi` (case-sensitive)
 2. Create and protect the GitHub `pypi` environment with required reviewers and

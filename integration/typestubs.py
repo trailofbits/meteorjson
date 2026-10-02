@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 # Copyright Eric Jolibois (2022), ijl (2023)
 
-import orjson
+import metorjson
 
-orjson.JSONDecodeError(msg="the_msg", doc="the_doc", pos=1)
+metorjson.JSONDecodeError(msg="the_msg", doc="the_doc", pos=1)
 
-orjson.dumps(orjson.Fragment(b"{}"))
+metorjson.dumps(metorjson.Fragment(b"{}"))

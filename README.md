@@ -1,35 +1,36 @@
-# orjson-secure
+# metorjson
 
-`orjson-secure` is a research fork of [orjson](https://github.com/ijl/orjson)
-with a guarded-writer implementation. See [the fork overview](https://github.com/DarkaMaul/orjson-secure/blob/master/ORJSON_SECURE.md)
+`metorjson` is a research fork of [orjson](https://github.com/ijl/orjson)
+with a guarded-writer implementation. See [the fork overview](https://github.com/DarkaMaul/metorjson/blob/master/METORJSON.md)
 for scope and validation limits. The name does not imply a security guarantee.
-The distribution is `orjson-secure`; Python code continues to use `import orjson`.
+The distribution and Python package are both `metorjson`; Python code uses
+`import metorjson`.
 
-The API reference and historical upstream benchmarks below are retained for
-compatibility; those benchmarks have not been remeasured for this fork.
+The API reference is derived from upstream. Historical benchmark numbers below
+have not been remeasured; their labels are updated only to identify this fork.
 
-orjson is a fast, correct JSON library for Python. It
-[benchmarks](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#performance) as the fastest Python
+metorjson is a fast, correct JSON library for Python. It
+[benchmarks](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#performance) as the fastest Python
 library for JSON and is more correct than the standard json library or other
 third-party libraries. It serializes
-[dataclass](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#dataclass),
-[datetime](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#datetime),
-[numpy](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#numpy), and
-[UUID](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#uuid) instances natively.
+[dataclass](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#dataclass),
+[datetime](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#datetime),
+[numpy](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#numpy), and
+[UUID](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#uuid) instances natively.
 
-[orjson.dumps()](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#serialize) is
+[metorjson.dumps()](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#serialize) is
 something like 10x as fast as `json`, serializes
 common types and subtypes, has a `default` parameter for the caller to specify
 how to serialize arbitrary types, and has a number of flags controlling output.
 
-[orjson.loads()](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#deserialize)
+[metorjson.loads()](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#deserialize)
 is something like 2x as fast as `json`, and is strictly compliant with UTF-8 and
 RFC 8259 ("The JavaScript Object Notation (JSON) Data Interchange Format").
 
 Reading from and writing to files, line-delimited JSON files, and so on is
 not provided by the library.
 
-orjson supports CPython 3.10, 3.11, 3.12, 3.13, 3.14, and 3.15.
+metorjson supports CPython 3.10, 3.11, 3.12, 3.13, 3.14, and 3.15.
 
 The release workflow targets amd64/x86_64/x64, i686/x86, aarch64/arm64/armv8, and armv7 wheels
 for Linux, amd64 and aarch64 wheels
@@ -40,120 +41,117 @@ or later, but will at runtime use AVX-512 if available for a
 significant performance benefit; aarch64 wheels run on ARMv8-A (2011) or
 later.
 
-orjson does not and will not support PyPy, embedded Python builds for
+metorjson does not and will not support PyPy, embedded Python builds for
 Android/iOS, or PEP 554 subinterpreters.
 
-orjson may support PEP 703 free-threading when it is stable.
+metorjson may support PEP 703 free-threading when it is stable.
 
 Releases follow semantic versioning and serializing a new object type
 without an opt-in flag is considered a breaking change.
 
-orjson contains source code licensed under the Mozilla Public License 2.0,
+metorjson contains source code licensed under the Mozilla Public License 2.0,
 Apache 2.0, and MIT licenses. The repository from which PyPI artifacts are
-intended to be published is [DarkaMaul/orjson-secure](https://github.com/DarkaMaul/orjson-secure).
+intended to be published is [DarkaMaul/metorjson](https://github.com/DarkaMaul/metorjson).
 Upstream attribution and license notices are preserved.
-There is a [CHANGELOG](https://github.com/DarkaMaul/orjson-secure/blob/master/CHANGELOG.md)
+There is a [CHANGELOG](https://github.com/DarkaMaul/metorjson/blob/master/CHANGELOG.md)
 available in the repository.
 
-1. [Usage](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#usage)
-    1. [Install](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#install)
-    2. [Quickstart](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#quickstart)
-    3. [Migrating](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#migrating)
-    4. [Serialize](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#serialize)
-        1. [default](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#default)
-        2. [option](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#option)
-        3. [Fragment](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#fragment)
-    5. [Deserialize](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#deserialize)
-2. [Types](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#types)
-    1. [dataclass](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#dataclass)
-    2. [datetime](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#datetime)
-    3. [enum](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#enum)
-    4. [float](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#float)
-    5. [int](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#int)
-    6. [numpy](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#numpy)
-    7. [str](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#str)
-    8. [uuid](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#uuid)
-3. [Testing](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#testing)
-4. [Performance](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#performance)
-    1. [Latency](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#latency)
-    2. [Reproducing](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#reproducing)
-5. [Questions](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#questions)
-6. [Packaging](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#packaging)
-7. [License](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#license)
+1. [Usage](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#usage)
+    1. [Install](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#install)
+    2. [Quickstart](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#quickstart)
+    3. [Migrating](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#migrating)
+    4. [Serialize](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#serialize)
+        1. [default](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#default)
+        2. [option](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#option)
+        3. [Fragment](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#fragment)
+    5. [Deserialize](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#deserialize)
+2. [Types](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#types)
+    1. [dataclass](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#dataclass)
+    2. [datetime](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#datetime)
+    3. [enum](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#enum)
+    4. [float](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#float)
+    5. [int](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#int)
+    6. [numpy](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#numpy)
+    7. [str](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#str)
+    8. [uuid](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#uuid)
+3. [Testing](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#testing)
+4. [Performance](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#performance)
+    1. [Latency](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#latency)
+    2. [Reproducing](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#reproducing)
+5. [Questions](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#questions)
+6. [Packaging](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#packaging)
+7. [License](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#license)
 
 ## Usage
 
 ### Install
 
-The package name for this fork is `orjson-secure`. Once a release has been
+The package name for this fork is `metorjson`. Once a release has been
 published to PyPI, install it in a fresh virtual environment:
 
 ```sh
-python -m pip install orjson-secure
+python -m pip install metorjson
 ```
 
-Do not install `orjson` and `orjson-secure` in the same environment: both
-provide the `orjson` package, so installing or uninstalling either can replace
-or remove the other's files. When migrating, remove `orjson` first (or create
-a fresh environment) and replace the distribution requirement. A dependency on
-`orjson` is not satisfied by `orjson-secure`; update dependent project metadata
-or use a compatible fork rather than installing both. Existing Python imports
-and the public API remain `orjson`. No PyPI release is implied by this README.
+`metorjson` and upstream `orjson` use different Python package names and can
+coexist in one environment. When migrating, replace both the distribution
+requirement and Python imports. A dependency on `orjson` is not satisfied by
+`metorjson`. No PyPI release is implied by this README.
 
 In `requirements.in` or `requirements.txt` format, specify:
 
 ```txt
-orjson-secure >= 3.12,<4
+metorjson >= 3.12,<4
 ```
 
 In `pyproject.toml` format, specify:
 
 ```toml
 [project]
-dependencies = ["orjson-secure>=3.12,<4"]
+dependencies = ["metorjson>=3.12,<4"]
 ```
 
-To build a wheel, see [packaging](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#packaging).
+To build a wheel, see [packaging](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#packaging).
 
 ### Quickstart
 
 This is an example of serializing, with options specified, and deserializing:
 
 ```python
->>> import orjson, datetime, numpy
+>>> import metorjson, datetime, numpy
 >>> data = {
     "type": "job",
     "created_at": datetime.datetime(1970, 1, 1),
     "status": "🆗",
     "payload": numpy.array([[1, 2], [3, 4]]),
 }
->>> orjson.dumps(data, option=orjson.OPT_NAIVE_UTC | orjson.OPT_SERIALIZE_NUMPY)
+>>> metorjson.dumps(data, option=metorjson.OPT_NAIVE_UTC | metorjson.OPT_SERIALIZE_NUMPY)
 b'{"type":"job","created_at":"1970-01-01T00:00:00+00:00","status":"\xf0\x9f\x86\x97","payload":[[1,2],[3,4]]}'
->>> orjson.loads(_)
+>>> metorjson.loads(_)
 {'type': 'job', 'created_at': '1970-01-01T00:00:00+00:00', 'status': '🆗', 'payload': [[1, 2], [3, 4]]}
 ```
 
 ### Migrating
 
-orjson version 3 serializes more types than version 2. Subclasses of `str`,
+metorjson version 3 serializes more types than version 2. Subclasses of `str`,
 `int`, `dict`, and `list` are now serialized. This is faster and more similar
 to the standard library. It can be disabled with
-`orjson.OPT_PASSTHROUGH_SUBCLASS`.`dataclasses.dataclass` instances
+`metorjson.OPT_PASSTHROUGH_SUBCLASS`.`dataclasses.dataclass` instances
 are now serialized by default and cannot be customized in a
-`default` function unless `option=orjson.OPT_PASSTHROUGH_DATACLASS` is
+`default` function unless `option=metorjson.OPT_PASSTHROUGH_DATACLASS` is
 specified. `uuid.UUID` instances are serialized by default.
 For any type that is now serialized,
 implementations in a `default` function and options enabling them can be
 removed but do not need to be. There was no change in deserialization.
 
 To migrate from the standard library, the largest difference is that
-`orjson.dumps` returns `bytes` and `json.dumps` returns a `str`.
+`metorjson.dumps` returns `bytes` and `json.dumps` returns a `str`.
 
-Users with `dict` objects using non-`str` keys should specify `option=orjson.OPT_NON_STR_KEYS`.
+Users with `dict` objects using non-`str` keys should specify `option=metorjson.OPT_NON_STR_KEYS`.
 
-`sort_keys` is replaced by `option=orjson.OPT_SORT_KEYS`.
+`sort_keys` is replaced by `option=metorjson.OPT_SORT_KEYS`.
 
-`indent` is replaced by `option=orjson.OPT_INDENT_2` and other levels of indentation are not
+`indent` is replaced by `option=metorjson.OPT_INDENT_2` and other levels of indentation are not
 supported.
 
 `ensure_ascii` is probably not relevant today and UTF-8 characters cannot be
@@ -175,11 +173,11 @@ It natively serializes
 `str`, `dict`, `list`, `tuple`, `int`, `float`, `bool`, `None`,
 `dataclasses.dataclass`, `typing.TypedDict`, `datetime.datetime`,
 `datetime.date`, `datetime.time`, `uuid.UUID`, `numpy.ndarray`, and
-`orjson.Fragment` instances. It supports arbitrary types through `default`. It
+`metorjson.Fragment` instances. It supports arbitrary types through `default`. It
 serializes subclasses of `str`, `int`, `dict`, `list`,
 `dataclasses.dataclass`, and `enum.Enum`. It does not serialize subclasses
 of `tuple` to avoid serializing `namedtuple` objects as arrays. To avoid
-serializing subclasses, specify the option `orjson.OPT_PASSTHROUGH_SUBCLASS`.
+serializing subclasses, specify the option `metorjson.OPT_PASSTHROUGH_SUBCLASS`.
 
 The output is a `bytes` object containing UTF-8.
 
@@ -188,7 +186,7 @@ The global interpreter lock (GIL) is held for the duration of the call.
 It raises `JSONEncodeError` on an unsupported type. This exception message
 describes the invalid object with the error message
 `Type is not JSON serializable: ...`. To fix this, specify
-[default](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#default).
+[default](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#default).
 
 It raises `JSONEncodeError` on a `str` that contains invalid UTF-8.
 
@@ -220,19 +218,19 @@ lambda, or callable class instance. To specify that a type was not
 handled by `default`, raise an exception such as `TypeError`.
 
 ```python
->>> import orjson, decimal
+>>> import metorjson, decimal
 >>>
 def default(obj):
     if isinstance(obj, decimal.Decimal):
         return str(obj)
     raise TypeError
 
->>> orjson.dumps(decimal.Decimal("0.0842389659712649442845"))
+>>> metorjson.dumps(decimal.Decimal("0.0842389659712649442845"))
 JSONEncodeError: Type is not JSON serializable: decimal.Decimal
->>> orjson.dumps(decimal.Decimal("0.0842389659712649442845"), default=default)
+>>> metorjson.dumps(decimal.Decimal("0.0842389659712649442845"), default=default)
 b'"0.0842389659712649442845"'
->>> orjson.dumps({1, 2}, default=default)
-orjson.JSONEncodeError: Type is not JSON serializable: set
+>>> metorjson.dumps({1, 2}, default=default)
+metorjson.JSONEncodeError: Type is not JSON serializable: set
 ```
 
 The `default` callable may return an object that itself
@@ -244,13 +242,13 @@ Python otherwise implicitly returns `None`, which appears to the caller
 like a legitimate value and is serialized:
 
 ```python
->>> import orjson, json
+>>> import metorjson, json
 >>>
 def default(obj):
     if isinstance(obj, decimal.Decimal):
         return str(obj)
 
->>> orjson.dumps({"set":{1, 2}}, default=default)
+>>> metorjson.dumps({"set":{1, 2}}, default=default)
 b'{"set":null}'
 >>> json.dumps({"set":{1, 2}}, default=default)
 '{"set":null}'
@@ -259,8 +257,8 @@ b'{"set":null}'
 #### option
 
 To modify how data is serialized, specify `option`. Each `option` is an integer
-constant in `orjson`. To specify multiple options, mask them together, e.g.,
-`option=orjson.OPT_STRICT_INTEGER | orjson.OPT_NAIVE_UTC`.
+constant in `metorjson`. To specify multiple options, mask them together, e.g.,
+`option=metorjson.OPT_STRICT_INTEGER | metorjson.OPT_NAIVE_UTC`.
 
 ##### OPT_APPEND_NEWLINE
 
@@ -269,10 +267,10 @@ pattern of `dumps(...) + "\n"`. `bytes` objects are immutable and this
 pattern copies the original contents.
 
 ```python
->>> import orjson
->>> orjson.dumps([])
+>>> import metorjson
+>>> metorjson.dumps([])
 b"[]"
->>> orjson.dumps([], option=orjson.OPT_APPEND_NEWLINE)
+>>> metorjson.dumps([], option=metorjson.OPT_APPEND_NEWLINE)
 b"[]\n"
 ```
 
@@ -283,12 +281,12 @@ Pretty-print output with an indent of two spaces. This is equivalent to
 larger. This option is compatible with all other options.
 
 ```python
->>> import orjson
->>> orjson.dumps({"a": "b", "c": {"d": True}, "e": [1, 2]})
+>>> import metorjson
+>>> metorjson.dumps({"a": "b", "c": {"d": True}, "e": [1, 2]})
 b'{"a":"b","c":{"d":true},"e":[1,2]}'
->>> orjson.dumps(
+>>> metorjson.dumps(
     {"a": "b", "c": {"d": True}, "e": [1, 2]},
-    option=orjson.OPT_INDENT_2
+    option=metorjson.OPT_INDENT_2
 )
 b'{\n  "a": "b",\n  "c": {\n    "d": true\n  },\n  "e": [\n    1,\n    2\n  ]\n}'
 ```
@@ -311,18 +309,18 @@ If displayed, the indentation and linebreaks appear like this:
 This measures serializing the github.json fixture as compact (52KiB) or
 pretty (64KiB):
 
-| Library   |   compact (ms) |   pretty (ms) |   vs. orjson |
+| Library   |   compact (ms) |   pretty (ms) |   vs. metorjson |
 |-----------|----------------|---------------|--------------|
-| orjson    |           0.01 |          0.02 |            1 |
+| metorjson    |           0.01 |          0.02 |            1 |
 | json      |           0.13 |          0.54 |           34 |
 
 This measures serializing the citm_catalog.json fixture, more of a worst
 case due to the amount of nesting and newlines, as compact (489KiB) or
 pretty (1.1MiB):
 
-| Library   |   compact (ms) |   pretty (ms) |   vs. orjson |
+| Library   |   compact (ms) |   pretty (ms) |   vs. metorjson |
 |-----------|----------------|---------------|--------------|
-| orjson    |           0.25 |          0.45 |          1   |
+| metorjson    |           0.25 |          0.45 |          1   |
 | json      |           3.01 |         24.42 |         54.4 |
 
 This can be reproduced using the `pyindent` script.
@@ -333,14 +331,14 @@ Serialize `datetime.datetime` objects without a `tzinfo` as UTC. This
 has no effect on `datetime.datetime` objects that have `tzinfo` set.
 
 ```python
->>> import orjson, datetime
->>> orjson.dumps(
+>>> import metorjson, datetime
+>>> metorjson.dumps(
         datetime.datetime(1970, 1, 1, 0, 0, 0),
     )
 b'"1970-01-01T00:00:00"'
->>> orjson.dumps(
+>>> metorjson.dumps(
         datetime.datetime(1970, 1, 1, 0, 0, 0),
-        option=orjson.OPT_NAIVE_UTC,
+        option=metorjson.OPT_NAIVE_UTC,
     )
 b'"1970-01-01T00:00:00+00:00"'
 ```
@@ -351,19 +349,19 @@ Serialize `dict` keys of type other than `str`. This allows `dict` keys
 to be one of `str`, `int`, `float`, `bool`, `None`, `datetime.datetime`,
 `datetime.date`, `datetime.time`, `enum.Enum`, and `uuid.UUID`. For comparison,
 the standard library serializes `str`, `int`, `float`, `bool` or `None` by
-default. orjson benchmarks as being faster at serializing non-`str` keys
+default. metorjson benchmarks as being faster at serializing non-`str` keys
 than other libraries. This option is slower for `str` keys than the default.
 
 ```python
->>> import orjson, datetime, uuid
->>> orjson.dumps(
+>>> import metorjson, datetime, uuid
+>>> metorjson.dumps(
         {uuid.UUID("7202d115-7ff3-4c81-a7c1-2a1f067b1ece"): [1, 2, 3]},
-        option=orjson.OPT_NON_STR_KEYS,
+        option=metorjson.OPT_NON_STR_KEYS,
     )
 b'{"7202d115-7ff3-4c81-a7c1-2a1f067b1ece":[1,2,3]}'
->>> orjson.dumps(
+>>> metorjson.dumps(
         {datetime.datetime(1970, 1, 1, 0, 0, 0): [1, 2, 3]},
-        option=orjson.OPT_NON_STR_KEYS | orjson.OPT_NAIVE_UTC,
+        option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_NAIVE_UTC,
     )
 b'{"1970-01-01T00:00:00+00:00":[1,2,3]}'
 ```
@@ -379,14 +377,14 @@ objects may serialize to the same `str` as an existing key, e.g.,
 serialized last and a JSON deserializer will presumably take the last
 occurrence of a key (in the above, `false`). The first value will be lost.
 
-This option is compatible with `orjson.OPT_SORT_KEYS`. If sorting is used,
+This option is compatible with `metorjson.OPT_SORT_KEYS`. If sorting is used,
 note the sort is unstable and will be unpredictable for duplicate keys.
 
 ```python
->>> import orjson, datetime
->>> orjson.dumps(
+>>> import metorjson, datetime
+>>> metorjson.dumps(
     {"other": 1, datetime.date(1970, 1, 5): 2, datetime.date(1970, 1, 3): 3},
-    option=orjson.OPT_NON_STR_KEYS | orjson.OPT_SORT_KEYS
+    option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_SORT_KEYS
 )
 b'{"1970-01-03":3,"1970-01-05":2,"other":1}'
 ```
@@ -395,12 +393,12 @@ This measures serializing 589KiB of JSON comprising a `list` of 100 `dict`
 in which each `dict` has both 365 randomly-sorted `int` keys representing epoch
 timestamps as well as one `str` key and the value for each key is a
 single integer. In "str keys", the keys were converted to `str` before
-serialization, and orjson still specifes `option=orjson.OPT_NON_STR_KEYS`
+serialization, and metorjson still specifes `option=metorjson.OPT_NON_STR_KEYS`
 (which is always somewhat slower).
 
 | Library   |   str keys (ms) |   int keys (ms) | int keys sorted (ms)   |
 |-----------|-----------------|-----------------|------------------------|
-| orjson    |            0.5  |            0.93 | 2.08                   |
+| metorjson    |            0.5  |            0.93 | 2.08                   |
 | json      |            2.72 |            3.59 |                        |
 
 json is blank because it
@@ -413,14 +411,14 @@ Do not serialize the `microsecond` field on `datetime.datetime` and
 `datetime.time` instances.
 
 ```python
->>> import orjson, datetime
->>> orjson.dumps(
+>>> import metorjson, datetime
+>>> metorjson.dumps(
         datetime.datetime(1970, 1, 1, 0, 0, 0, 1),
     )
 b'"1970-01-01T00:00:00.000001"'
->>> orjson.dumps(
+>>> metorjson.dumps(
         datetime.datetime(1970, 1, 1, 0, 0, 0, 1),
-        option=orjson.OPT_OMIT_MICROSECONDS,
+        option=metorjson.OPT_OMIT_MICROSECONDS,
     )
 b'"1970-01-01T00:00:00"'
 ```
@@ -432,7 +430,7 @@ customizing their output but is much slower.
 
 
 ```python
->>> import orjson, dataclasses
+>>> import metorjson, dataclasses
 >>>
 @dataclasses.dataclass
 class User:
@@ -445,13 +443,13 @@ def default(obj):
         return {"id": obj.id, "name": obj.name}
     raise TypeError
 
->>> orjson.dumps(User("3b1", "asd", "zxc"))
+>>> metorjson.dumps(User("3b1", "asd", "zxc"))
 b'{"id":"3b1","name":"asd","password":"zxc"}'
->>> orjson.dumps(User("3b1", "asd", "zxc"), option=orjson.OPT_PASSTHROUGH_DATACLASS)
+>>> metorjson.dumps(User("3b1", "asd", "zxc"), option=metorjson.OPT_PASSTHROUGH_DATACLASS)
 TypeError: Type is not JSON serializable: User
->>> orjson.dumps(
+>>> metorjson.dumps(
         User("3b1", "asd", "zxc"),
-        option=orjson.OPT_PASSTHROUGH_DATACLASS,
+        option=metorjson.OPT_PASSTHROUGH_DATACLASS,
         default=default,
     )
 b'{"id":"3b1","name":"asd"}'
@@ -464,20 +462,20 @@ to `default`. This allows serializing datetimes to a custom format, e.g.,
 HTTP dates:
 
 ```python
->>> import orjson, datetime
+>>> import metorjson, datetime
 >>>
 def default(obj):
     if isinstance(obj, datetime.datetime):
         return obj.strftime("%a, %d %b %Y %H:%M:%S GMT")
     raise TypeError
 
->>> orjson.dumps({"created_at": datetime.datetime(1970, 1, 1)})
+>>> metorjson.dumps({"created_at": datetime.datetime(1970, 1, 1)})
 b'{"created_at":"1970-01-01T00:00:00"}'
->>> orjson.dumps({"created_at": datetime.datetime(1970, 1, 1)}, option=orjson.OPT_PASSTHROUGH_DATETIME)
+>>> metorjson.dumps({"created_at": datetime.datetime(1970, 1, 1)}, option=metorjson.OPT_PASSTHROUGH_DATETIME)
 TypeError: Type is not JSON serializable: datetime.datetime
->>> orjson.dumps(
+>>> metorjson.dumps(
         {"created_at": datetime.datetime(1970, 1, 1)},
-        option=orjson.OPT_PASSTHROUGH_DATETIME,
+        option=metorjson.OPT_PASSTHROUGH_DATETIME,
         default=default,
     )
 b'{"created_at":"Thu, 01 Jan 1970 00:00:00 GMT"}'
@@ -490,7 +488,7 @@ This does not affect datetimes in `dict` keys if using OPT_NON_STR_KEYS.
 Passthrough subclasses of builtin types to `default`.
 
 ```python
->>> import orjson
+>>> import metorjson
 >>>
 class Secret(str):
     pass
@@ -500,11 +498,11 @@ def default(obj):
         return "******"
     raise TypeError
 
->>> orjson.dumps(Secret("zxc"))
+>>> metorjson.dumps(Secret("zxc"))
 b'"zxc"'
->>> orjson.dumps(Secret("zxc"), option=orjson.OPT_PASSTHROUGH_SUBCLASS)
+>>> metorjson.dumps(Secret("zxc"), option=metorjson.OPT_PASSTHROUGH_SUBCLASS)
 TypeError: Type is not JSON serializable: Secret
->>> orjson.dumps(Secret("zxc"), option=orjson.OPT_PASSTHROUGH_SUBCLASS, default=default)
+>>> metorjson.dumps(Secret("zxc"), option=metorjson.OPT_PASSTHROUGH_SUBCLASS, default=default)
 b'"******"'
 ```
 
@@ -515,18 +513,18 @@ OPT_NON_STR_KEYS.
 
 This is deprecated and has no effect in version 3. In version 2 this was
 required to serialize  `dataclasses.dataclass` instances. For more, see
-[dataclass](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#dataclass).
+[dataclass](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#dataclass).
 
 ##### OPT_SERIALIZE_NUMPY
 
 Serialize `numpy.ndarray` instances. For more, see
-[numpy](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#numpy).
+[numpy](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#numpy).
 
 ##### OPT_SERIALIZE_UUID
 
 This is deprecated and has no effect in version 3. In version 2 this was
 required to serialize `uuid.UUID` instances. For more, see
-[UUID](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#UUID).
+[UUID](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#UUID).
 
 ##### OPT_SORT_KEYS
 
@@ -538,18 +536,18 @@ This can be used to ensure the order is deterministic for hashing or tests.
 It has a substantial performance penalty and is not recommended in general.
 
 ```python
->>> import orjson
->>> orjson.dumps({"b": 1, "c": 2, "a": 3})
+>>> import metorjson
+>>> metorjson.dumps({"b": 1, "c": 2, "a": 3})
 b'{"b":1,"c":2,"a":3}'
->>> orjson.dumps({"b": 1, "c": 2, "a": 3}, option=orjson.OPT_SORT_KEYS)
+>>> metorjson.dumps({"b": 1, "c": 2, "a": 3}, option=metorjson.OPT_SORT_KEYS)
 b'{"a":3,"b":1,"c":2}'
 ```
 
 This measures serializing the twitter.json fixture unsorted and sorted:
 
-| Library   |   unsorted (ms) |   sorted (ms) |   vs. orjson |
+| Library   |   unsorted (ms) |   sorted (ms) |   vs. metorjson |
 |-----------|-----------------|---------------|--------------|
-| orjson    |            0.11 |          0.3  |          1   |
+| metorjson    |            0.11 |          0.3  |          1   |
 | json      |            1.36 |          1.93 |          6.4 |
 
 The benchmark can be reproduced using the `pysort` script.
@@ -557,8 +555,8 @@ The benchmark can be reproduced using the `pysort` script.
 The sorting is not collation/locale-aware:
 
 ```python
->>> import orjson
->>> orjson.dumps({"a": 1, "ä": 2, "A": 3}, option=orjson.OPT_SORT_KEYS)
+>>> import metorjson
+>>> metorjson.dumps({"a": 1, "ä": 2, "A": 3}, option=metorjson.OPT_SORT_KEYS)
 b'{"A":3,"a":1,"\xc3\xa4":2}'
 ```
 
@@ -569,7 +567,7 @@ This is the same sorting behavior as the standard library.
 ##### OPT_STRICT_INTEGER
 
 Enforce 53-bit limit on integers. The limit is otherwise 64 bits, the same as
-the Python standard library. For more, see [int](https://github.com/DarkaMaul/orjson-secure?tab=readme-ov-file#int).
+the Python standard library. For more, see [int](https://github.com/DarkaMaul/metorjson?tab=readme-ov-file#int).
 
 ##### OPT_UTC_Z
 
@@ -577,36 +575,36 @@ Serialize a UTC timezone on `datetime.datetime` instances as `Z` instead
 of `+00:00`.
 
 ```python
->>> import orjson, datetime, zoneinfo
->>> orjson.dumps(
+>>> import metorjson, datetime, zoneinfo
+>>> metorjson.dumps(
         datetime.datetime(1970, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo("UTC")),
     )
 b'"1970-01-01T00:00:00+00:00"'
->>> orjson.dumps(
+>>> metorjson.dumps(
         datetime.datetime(1970, 1, 1, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo("UTC")),
-        option=orjson.OPT_UTC_Z
+        option=metorjson.OPT_UTC_Z
     )
 b'"1970-01-01T00:00:00Z"'
 ```
 
 #### Fragment
 
-`orjson.Fragment` includes already-serialized JSON in a document. This is an
+`metorjson.Fragment` includes already-serialized JSON in a document. This is an
 efficient way to include JSON blobs from a cache, JSONB field, or separately
 serialized object without first deserializing to Python objects via `loads()`.
 
 ```python
->>> import orjson
->>> orjson.dumps({"key": "zxc", "data": orjson.Fragment(b'{"a": "b", "c": 1}')})
+>>> import metorjson
+>>> metorjson.dumps({"key": "zxc", "data": metorjson.Fragment(b'{"a": "b", "c": 1}')})
 b'{"key":"zxc","data":{"a": "b", "c": 1}}'
 ```
 
-It does no reformatting: `orjson.OPT_INDENT_2` will not affect a
+It does no reformatting: `metorjson.OPT_INDENT_2` will not affect a
 compact blob nor will a pretty-printed JSON blob be rewritten as compact.
 
 The input must be `bytes` or `str` and given as a positional argument.
 
-This raises `orjson.JSONEncodeError` if a `str` is given and the input is
+This raises `metorjson.JSONEncodeError` if a `str` is given and the input is
 not valid UTF-8. It otherwise does no validation and it is possible to
 write invalid JSON. This does not escape characters. The implementation is
 tested to not crash if given invalid strings or invalid JSON.
@@ -623,12 +621,12 @@ def loads(__obj: Union[bytes, bytearray, memoryview, str]) -> Any: ...
 `bytes`, `bytearray`, `memoryview`, and `str` input are accepted. If the input
 exists as a `memoryview`, `bytearray`, or `bytes` object, it is recommended to
 pass these directly rather than creating an unnecessary `str` object. That is,
-`orjson.loads(b"{}")` instead of `orjson.loads(b"{}".decode("utf-8"))`. This
+`metorjson.loads(b"{}")` instead of `metorjson.loads(b"{}".decode("utf-8"))`. This
 has lower memory usage and lower latency.
 
 The input must be valid UTF-8.
 
-orjson maintains a cache of map keys for the duration of the process. This
+metorjson maintains a cache of map keys for the duration of the process. This
 causes a net reduction in memory usage by avoiding duplicate strings. The
 keys must be at most 64 bytes to be cached and 2048 entries are stored.
 
@@ -651,7 +649,7 @@ This is for compatibility with the standard library.
 
 ### dataclass
 
-orjson serializes instances of `dataclasses.dataclass` natively. It serializes
+metorjson serializes instances of `dataclasses.dataclass` natively. It serializes
 instances 40-50x as fast as other libraries and avoids a severe slowdown seen
 in other libraries compared to serializing `dict`.
 
@@ -660,12 +658,12 @@ using `__slots__`, frozen dataclasses, those with optional or default
 attributes, and subclasses. There is a performance benefit to not
 using `__slots__`.
 
-| Library   |   dict (ms) |   dataclass (ms) |   vs. orjson |
+| Library   |   dict (ms) |   dataclass (ms) |   vs. metorjson |
 |-----------|-------------|------------------|--------------|
-| orjson    |        0.43 |             0.95 |            1 |
+| metorjson    |        0.43 |             0.95 |            1 |
 | json      |        5.81 |            38.32 |           40 |
 
-This measures serializing 555KiB of JSON, orjson natively and other libraries
+This measures serializing 555KiB of JSON, metorjson natively and other libraries
 using `default` to serialize the output of `dataclasses.asdict()`. This can be
 reproduced using the `pydataclass` script.
 
@@ -673,7 +671,7 @@ Dataclasses are serialized as maps, with every attribute serialized and in
 the order given on class definition:
 
 ```python
->>> import dataclasses, orjson, typing
+>>> import dataclasses, metorjson, typing
 
 @dataclasses.dataclass
 class Member:
@@ -686,28 +684,28 @@ class Object:
     name: str
     members: typing.List[Member]
 
->>> orjson.dumps(Object(1, "a", [Member(1, True), Member(2)]))
+>>> metorjson.dumps(Object(1, "a", [Member(1, True), Member(2)]))
 b'{"id":1,"name":"a","members":[{"id":1,"active":true},{"id":2,"active":false}]}'
 ```
 
 ### datetime
 
-orjson serializes `datetime.datetime` objects to
+metorjson serializes `datetime.datetime` objects to
 [RFC 3339](https://tools.ietf.org/html/rfc3339) format,
 e.g., "1970-01-01T00:00:00+00:00". This is a subset of ISO 8601 and is
 compatible with `isoformat()` in the standard library.
 
 ```python
->>> import orjson, datetime, zoneinfo
->>> orjson.dumps(
+>>> import metorjson, datetime, zoneinfo
+>>> metorjson.dumps(
     datetime.datetime(2018, 12, 1, 2, 3, 4, 9, tzinfo=zoneinfo.ZoneInfo("Australia/Adelaide"))
 )
 b'"2018-12-01T02:03:04.000009+10:30"'
->>> orjson.dumps(
+>>> metorjson.dumps(
     datetime.datetime(2100, 9, 1, 21, 55, 2).replace(tzinfo=zoneinfo.ZoneInfo("UTC"))
 )
 b'"2100-09-01T21:55:02+00:00"'
->>> orjson.dumps(
+>>> metorjson.dumps(
     datetime.datetime(2100, 9, 1, 21, 55, 2)
 )
 b'"2100-09-01T21:55:02"'
@@ -723,41 +721,41 @@ It is fastest to use the standard library's `zoneinfo.ZoneInfo` for timezones.
 `datetime.time` objects must not have a `tzinfo`.
 
 ```python
->>> import orjson, datetime
->>> orjson.dumps(datetime.time(12, 0, 15, 290))
+>>> import metorjson, datetime
+>>> metorjson.dumps(datetime.time(12, 0, 15, 290))
 b'"12:00:15.000290"'
 ```
 
 `datetime.date` objects will always serialize.
 
 ```python
->>> import orjson, datetime
->>> orjson.dumps(datetime.date(1900, 1, 2))
+>>> import metorjson, datetime
+>>> metorjson.dumps(datetime.date(1900, 1, 2))
 b'"1900-01-02"'
 ```
 
 Errors with `tzinfo` result in `JSONEncodeError` being raised.
 
 To disable serialization of `datetime` objects specify the option
-`orjson.OPT_PASSTHROUGH_DATETIME`.
+`metorjson.OPT_PASSTHROUGH_DATETIME`.
 
 To use "Z" suffix instead of "+00:00" to indicate UTC ("Zulu") time, use the option
-`orjson.OPT_UTC_Z`.
+`metorjson.OPT_UTC_Z`.
 
-To assume datetimes without timezone are UTC, use the option `orjson.OPT_NAIVE_UTC`.
+To assume datetimes without timezone are UTC, use the option `metorjson.OPT_NAIVE_UTC`.
 
 ### enum
 
-orjson serializes enums natively. Options apply to their values.
+metorjson serializes enums natively. Options apply to their values.
 
 ```python
->>> import enum, datetime, orjson
+>>> import enum, datetime, metorjson
 >>>
 class DatetimeEnum(enum.Enum):
     EPOCH = datetime.datetime(1970, 1, 1, 0, 0, 0)
->>> orjson.dumps(DatetimeEnum.EPOCH)
+>>> metorjson.dumps(DatetimeEnum.EPOCH)
 b'"1970-01-01T00:00:00"'
->>> orjson.dumps(DatetimeEnum.EPOCH, option=orjson.OPT_NAIVE_UTC)
+>>> metorjson.dumps(DatetimeEnum.EPOCH, option=metorjson.OPT_NAIVE_UTC)
 b'"1970-01-01T00:00:00+00:00"'
 ```
 
@@ -765,7 +763,7 @@ Enums with members that are not supported types can be serialized using
 `default`:
 
 ```python
->>> import enum, orjson
+>>> import enum, metorjson
 >>>
 class Custom:
     def __init__(self, val):
@@ -779,21 +777,21 @@ def default(obj):
 class CustomEnum(enum.Enum):
     ONE = Custom(1)
 
->>> orjson.dumps(CustomEnum.ONE, default=default)
+>>> metorjson.dumps(CustomEnum.ONE, default=default)
 b'1'
 ```
 
 ### float
 
-orjson serializes and deserializes double precision floats with no loss of
+metorjson serializes and deserializes double precision floats with no loss of
 precision and consistent rounding.
 
-`orjson.dumps()` serializes Nan, Infinity, and -Infinity, which are not
+`metorjson.dumps()` serializes Nan, Infinity, and -Infinity, which are not
 compliant JSON, as `null`:
 
 ```python
->>> import orjson, json
->>> orjson.dumps([float("NaN"), float("Infinity"), float("-Infinity")])
+>>> import metorjson, json
+>>> metorjson.dumps([float("NaN"), float("Infinity"), float("-Infinity")])
 b'[null,null,null]'
 >>> json.dumps([float("NaN"), float("Infinity"), float("-Infinity")])
 '[NaN, Infinity, -Infinity]'
@@ -801,7 +799,7 @@ b'[null,null,null]'
 
 ### int
 
-orjson serializes and deserializes 64-bit integers by default. The range
+metorjson serializes and deserializes 64-bit integers by default. The range
 supported is a signed 64-bit integer's minimum (-9223372036854775807) to
 an unsigned 64-bit integer's maximum (18446744073709551615). This
 is widely compatible, but there are implementations
@@ -810,35 +808,35 @@ web browsers. For those implementations, `dumps()` can be configured to
 raise a `JSONEncodeError` on values exceeding the 53-bit range.
 
 ```python
->>> import orjson
->>> orjson.dumps(9007199254740992)
+>>> import metorjson
+>>> metorjson.dumps(9007199254740992)
 b'9007199254740992'
->>> orjson.dumps(9007199254740992, option=orjson.OPT_STRICT_INTEGER)
+>>> metorjson.dumps(9007199254740992, option=metorjson.OPT_STRICT_INTEGER)
 JSONEncodeError: Integer exceeds 53-bit range
->>> orjson.dumps(-9007199254740992, option=orjson.OPT_STRICT_INTEGER)
+>>> metorjson.dumps(-9007199254740992, option=metorjson.OPT_STRICT_INTEGER)
 JSONEncodeError: Integer exceeds 53-bit range
 ```
 
 ### numpy
 
-orjson natively serializes `numpy.ndarray` and individual
+metorjson natively serializes `numpy.ndarray` and individual
 `numpy.float64`, `numpy.float32`, `numpy.float16` (`numpy.half`),
 `numpy.int64`, `numpy.int32`, `numpy.int16`, `numpy.int8`,
 `numpy.uint64`, `numpy.uint32`, `numpy.uint16`, `numpy.uint8`,
 `numpy.uintp`, `numpy.intp`, `numpy.datetime64`, and `numpy.bool`
 instances.
 
-orjson is compatible with both numpy v1 and v2.
+metorjson is compatible with both numpy v1 and v2.
 
-orjson is faster than all compared libraries at serializing
+metorjson is faster than all compared libraries at serializing
 numpy instances. Serializing numpy data requires specifying
-`option=orjson.OPT_SERIALIZE_NUMPY`.
+`option=metorjson.OPT_SERIALIZE_NUMPY`.
 
 ```python
->>> import orjson, numpy
->>> orjson.dumps(
+>>> import metorjson, numpy
+>>> metorjson.dumps(
         numpy.array([[1, 2, 3], [4, 5, 6]]),
-        option=orjson.OPT_SERIALIZE_NUMPY,
+        option=metorjson.OPT_SERIALIZE_NUMPY,
 )
 b'[[1,2,3],[4,5,6]]'
 ```
@@ -847,26 +845,26 @@ The array must be a contiguous C array (`C_CONTIGUOUS`) and one of the
 supported datatypes.
 
 Note a difference between serializing `numpy.float32` using `ndarray.tolist()`
-or `orjson.dumps(..., option=orjson.OPT_SERIALIZE_NUMPY)`: `tolist()` converts
-to a `double` before serializing and orjson's native path does not. This
+or `metorjson.dumps(..., option=metorjson.OPT_SERIALIZE_NUMPY)`: `tolist()` converts
+to a `double` before serializing and metorjson's native path does not. This
 can result in different rounding.
 
 `numpy.datetime64` instances are serialized as RFC 3339 strings and
 datetime options affect them.
 
 ```python
->>> import orjson, numpy
->>> orjson.dumps(
+>>> import metorjson, numpy
+>>> metorjson.dumps(
         numpy.datetime64("2021-01-01T00:00:00.172"),
-        option=orjson.OPT_SERIALIZE_NUMPY,
+        option=metorjson.OPT_SERIALIZE_NUMPY,
 )
 b'"2021-01-01T00:00:00.172000"'
->>> orjson.dumps(
+>>> metorjson.dumps(
         numpy.datetime64("2021-01-01T00:00:00.172"),
         option=(
-            orjson.OPT_SERIALIZE_NUMPY |
-            orjson.OPT_NAIVE_UTC |
-            orjson.OPT_OMIT_MICROSECONDS
+            metorjson.OPT_SERIALIZE_NUMPY |
+            metorjson.OPT_NAIVE_UTC |
+            metorjson.OPT_OMIT_MICROSECONDS
         ),
 )
 b'"2021-01-01T00:00:00+00:00"'
@@ -874,63 +872,63 @@ b'"2021-01-01T00:00:00+00:00"'
 
 If an array is not a contiguous C array, contains an unsupported datatype,
 or contains a `numpy.datetime64` using an unsupported representation
-(e.g., picoseconds), orjson falls through to `default`. In `default`,
+(e.g., picoseconds), metorjson falls through to `default`. In `default`,
 `obj.tolist()` can be specified.
 
 If an array is not in the native endianness, e.g., an array of big-endian values
-on a little-endian system, `orjson.JSONEncodeError`  is raised.
+on a little-endian system, `metorjson.JSONEncodeError`  is raised.
 
-If an array is malformed, `orjson.JSONEncodeError` is raised.
+If an array is malformed, `metorjson.JSONEncodeError` is raised.
 
 This measures serializing 92MiB of JSON from an `numpy.ndarray` with
 dimensions of `(50000, 100)` and `numpy.float64` values:
 
-| Library   | Latency (ms)   |   RSS diff (MiB) |   vs. orjson |
+| Library   | Latency (ms)   |   RSS diff (MiB) |   vs. metorjson |
 |-----------|----------------|------------------|--------------|
-| orjson    | 105            |              105 |          1   |
+| metorjson    | 105            |              105 |          1   |
 | json      | 1,481          |              295 |         14.2 |
 
 This measures serializing 100MiB of JSON from an `numpy.ndarray` with
 dimensions of `(100000, 100)` and `numpy.int32` values:
 
-| Library   |   Latency (ms) |   RSS diff (MiB) |   vs. orjson |
+| Library   |   Latency (ms) |   RSS diff (MiB) |   vs. metorjson |
 |-----------|----------------|------------------|--------------|
-| orjson    |             68 |              119 |          1   |
+| metorjson    |             68 |              119 |          1   |
 | json      |            684 |              501 |         10.1 |
 
 This measures serializing 105MiB of JSON from an `numpy.ndarray` with
 dimensions of `(100000, 200)` and `numpy.bool` values:
 
-| Library   |   Latency (ms) |   RSS diff (MiB) |   vs. orjson |
+| Library   |   Latency (ms) |   RSS diff (MiB) |   vs. metorjson |
 |-----------|----------------|------------------|--------------|
-| orjson    |             50 |              125 |          1   |
+| metorjson    |             50 |              125 |          1   |
 | json      |            573 |              398 |         11.5 |
 
-In these benchmarks, orjson serializes natively and `json` serializes
+In these benchmarks, metorjson serializes natively and `json` serializes
 `ndarray.tolist()` via `default`. The RSS column measures peak memory
 usage during serialization. This can be reproduced using the `pynumpy` script.
 
-orjson does not have an installation or compilation dependency on numpy. The
+metorjson does not have an installation or compilation dependency on numpy. The
 implementation is independent, reading `numpy.ndarray` using
 `PyArrayInterface`.
 
 ### str
 
-orjson is strict about UTF-8 conformance. This is stricter than the standard
+metorjson is strict about UTF-8 conformance. This is stricter than the standard
 library's json module, which will serialize and deserialize UTF-16 surrogates,
 e.g., "\ud800", that are invalid UTF-8.
 
-If `orjson.dumps()` is given a `str` that does not contain valid UTF-8,
-`orjson.JSONEncodeError` is raised. If `loads()` receives invalid UTF-8,
-`orjson.JSONDecodeError` is raised.
+If `metorjson.dumps()` is given a `str` that does not contain valid UTF-8,
+`metorjson.JSONEncodeError` is raised. If `loads()` receives invalid UTF-8,
+`metorjson.JSONDecodeError` is raised.
 
 ```python
->>> import orjson, json
->>> orjson.dumps('\ud800')
+>>> import metorjson, json
+>>> metorjson.dumps('\ud800')
 JSONEncodeError: str is not valid UTF-8: surrogates not allowed
 >>> json.dumps('\ud800')
 '"\\ud800"'
->>> orjson.loads('"\\ud800"')
+>>> metorjson.loads('"\\ud800"')
 JSONDecodeError: unexpected end of hex escape at line 1 column 8: line 1 column 1 (char 0)
 >>> json.loads('"\\ud800"')
 '\ud800'
@@ -940,22 +938,22 @@ To make a best effort at deserializing bad input, first decode `bytes` using
 the `replace` or `lossy` argument for `errors`:
 
 ```python
->>> import orjson
->>> orjson.loads(b'"\xed\xa0\x80"')
+>>> import metorjson
+>>> metorjson.loads(b'"\xed\xa0\x80"')
 JSONDecodeError: str is not valid UTF-8: surrogates not allowed
->>> orjson.loads(b'"\xed\xa0\x80"'.decode("utf-8", "replace"))
+>>> metorjson.loads(b'"\xed\xa0\x80"'.decode("utf-8", "replace"))
 '���'
 ```
 
 ### uuid
 
-orjson serializes `uuid.UUID` instances to
+metorjson serializes `uuid.UUID` instances to
 [RFC 4122](https://tools.ietf.org/html/rfc4122) format, e.g.,
 "f81d4fae-7dec-11d0-a765-00a0c91e6bf6".
 
 ``` python
->>> import orjson, uuid
->>> orjson.dumps(uuid.uuid5(uuid.NAMESPACE_DNS, "python.org"))
+>>> import metorjson, uuid
+>>> metorjson.dumps(uuid.uuid5(uuid.NAMESPACE_DNS, "python.org"))
 b'"886313e1-3b8a-5372-9b90-0c9aee199e5d"'
 ```
 
@@ -971,17 +969,17 @@ against and not accept invalid UTF-8. There are integration tests
 exercising the library's use in web servers (gunicorn using multiprocess/forked
 workers) and when multithreaded.
 
-orjson is the most correct of the compared libraries. This graph shows how each
+metorjson is the most correct of the compared libraries. This graph shows how each
 library handles a combined 342 JSON fixtures from the
 [JSONTestSuite](https://github.com/nst/JSONTestSuite) and
 [nativejson-benchmark](https://github.com/miloyip/nativejson-benchmark) tests:
 
 | Library    |   Invalid JSON documents not rejected |   Valid JSON documents not deserialized |
 |------------|---------------------------------------|-----------------------------------------|
-| orjson     |                                     0 |                                       0 |
+| metorjson     |                                     0 |                                       0 |
 | json       |                                    17 |                                       0 |
 
-This shows that all libraries deserialize valid JSON but only orjson
+This shows that all libraries deserialize valid JSON but only metorjson
 correctly rejects the given invalid JSON fixtures. Errors are largely due to
 accepting invalid strings and numbers.
 
@@ -989,7 +987,7 @@ The graph above can be reproduced using the `pycorrectness` script.
 
 ## Performance
 
-Serialization and deserialization performance of orjson is consistently better
+Serialization and deserialization performance of metorjson is consistently better
 than the standard library's `json`. The graphs below illustrate a few commonly
 used documents.
 
@@ -1003,56 +1001,56 @@ used documents.
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                             0.1 |                    8453 |                  1   |
+| metorjson    |                             0.1 |                    8453 |                  1   |
 | json      |                             1.3 |                     765 |                 11.1 |
 
 #### twitter.json deserialization
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                             0.5 |                    1889 |                  1   |
+| metorjson    |                             0.5 |                    1889 |                  1   |
 | json      |                             2.2 |                     453 |                  4.2 |
 
 #### github.json serialization
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                            0.01 |                  103693 |                  1   |
+| metorjson    |                            0.01 |                  103693 |                  1   |
 | json      |                            0.13 |                    7648 |                 13.6 |
 
 #### github.json deserialization
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                            0.04 |                   23264 |                  1   |
+| metorjson    |                            0.04 |                   23264 |                  1   |
 | json      |                            0.1  |                   10430 |                  2.2 |
 
 #### citm_catalog.json serialization
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                             0.3 |                    3975 |                  1   |
+| metorjson    |                             0.3 |                    3975 |                  1   |
 | json      |                             3   |                     338 |                 11.8 |
 
 #### citm_catalog.json deserialization
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                             1.3 |                     781 |                  1   |
+| metorjson    |                             1.3 |                     781 |                  1   |
 | json      |                             4   |                     250 |                  3.1 |
 
 #### canada.json serialization
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                             2.5 |                     399 |                  1   |
+| metorjson    |                             2.5 |                     399 |                  1   |
 | json      |                            29.8 |                      33 |                 11.9 |
 
 #### canada.json deserialization
 
 | Library   |   Median latency (milliseconds) |   Operations per second |   Relative (latency) |
 |-----------|---------------------------------|-------------------------|----------------------|
-| orjson    |                               3 |                     333 |                    1 |
+| metorjson    |                               3 |                     333 |                    1 |
 | json      |                              18 |                      55 |                    6 |
 
 ### Reproducing
@@ -1082,15 +1080,15 @@ No. [orjsonl](https://github.com/umarbutler/orjsonl) may be appropriate.
 
 No, it supports RFC 8259.
 
-### How do I depend on orjson in a Rust project?
+### How do I depend on metorjson in a Rust project?
 
-orjson is only shipped as a Python module. The project should depend on
-`orjson-secure` in its own Python requirements and should obtain pointers to
+metorjson is only shipped as a Python module. The project should depend on
+`metorjson` in its own Python requirements and should obtain pointers to
 functions and objects using the normal `PyImport_*` APIs.
 
 ## Packaging
 
-To package orjson-secure requires at least [Rust](https://www.rust-lang.org/) 1.95,
+To package metorjson requires at least [Rust](https://www.rust-lang.org/) 1.95,
 a C compiler, and the [maturin](https://github.com/PyO3/maturin) build tool.
 The recommended build command is:
 
@@ -1103,7 +1101,7 @@ is prudent to pin the nightly version because that channel can introduce
 breaking changes. There is a significant performance benefit to using
 nightly.
 
-orjson is tested, on Linux, using native hardware for amd64 and aarch64,
+metorjson is tested, on Linux, using native hardware for amd64 and aarch64,
 aarch64 to run an armv7 container, amd64 to run an i686 container; on macOS,
 native hardware for aarch64 and a cross-compilation for amd64; on Windows,
 native hardware for amd64 and aarch64, and amd64 for i686.
@@ -1113,11 +1111,11 @@ installed.
 
 The release workflow vendors Rust dependencies into the source distribution
 so it can be built without network access. Once a release is available, use
-`python -m pip download --no-deps --no-binary=:all: orjson-secure` to obtain it.
-Wheel and source archive filenames use the normalized `orjson_secure` prefix.
-See [RELEASING.md](https://github.com/DarkaMaul/orjson-secure/blob/master/RELEASING.md) for the release process and trusted-publisher setup.
+`python -m pip download --no-deps --no-binary=:all: metorjson` to obtain it.
+Wheel and source archive filenames use the normalized `metorjson` prefix.
+See [RELEASING.md](https://github.com/DarkaMaul/metorjson/blob/master/RELEASING.md) for the release process and trusted-publisher setup.
 
-orjson's tests are included in the source distribution on PyPI. The tests
+metorjson's tests are included in the source distribution on PyPI. The tests
 require only `pytest`. There are optional packages such as `pytz` and `numpy`
 listed in `test/requirements.txt` and used in ~10% of tests. Not having these
 dependencies causes the tests needing them to skip. Tests can be run
@@ -1125,6 +1123,6 @@ with `pytest -q test`.
 
 ## License
 
-orjson was written by ijl <<ijl@mailbox.org>>, copyright 2018 - 2026, with
+Upstream orjson was written by ijl <<ijl@mailbox.org>>, copyright 2018 - 2026, with
 some source files available under the Mozilla Public License 2.0 and some
 available under your choice of the Apache 2 license or MIT license.

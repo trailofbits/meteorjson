@@ -1,5 +1,5 @@
 [project]
-name = "orjson-secure"
+name = "metorjson"
 version = "3.12.0"
 description = "Guarded-writer research fork of orjson, a fast Python JSON library"
 requires-python = ">=3.10"
@@ -28,17 +28,17 @@ readme = "README.md"
 license = "MPL-2.0 AND (Apache-2.0 OR MIT)"
 
 [project.urls]
-source = "https://github.com/DarkaMaul/orjson-secure"
-documentation = "https://github.com/DarkaMaul/orjson-secure"
-changelog = "https://github.com/DarkaMaul/orjson-secure/blob/master/CHANGELOG.md"
+source = "https://github.com/DarkaMaul/metorjson"
+documentation = "https://github.com/DarkaMaul/metorjson"
+changelog = "https://github.com/DarkaMaul/metorjson/blob/master/CHANGELOG.md"
 
 [build-system]
 build-backend = "maturin"
 requires = ["maturin>=1,<2"]
 
 [tool.maturin]
-# Keep the Python import and native extension compatible with upstream.
-module-name = "orjson.orjson"
+# Give the Python package and native extension the fork's public name.
+module-name = "metorjson.metorjson"
 python-source = "pysrc"
 include = [
     { format = "sdist", path = ".cargo/*" },
@@ -95,7 +95,7 @@ minversion = "9.0"
 strict = true
 
 [tool.ruff.lint.isort]
-known-first-party = ["orjson"]
+known-first-party = ["metorjson"]
 
 [tool.mypy]
 python_version = "3.10"

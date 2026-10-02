@@ -97,7 +97,7 @@ macro_rules! opt {
 #[unsafe(no_mangle)]
 #[cold]
 #[cfg_attr(feature = "optimize", optimize(size))]
-pub(crate) unsafe extern "C" fn orjson_init_exec(mptr: *mut PyObject) -> c_int {
+pub(crate) unsafe extern "C" fn metorjson_init_exec(mptr: *mut PyObject) -> c_int {
     unsafe {
         typeref::init_typerefs();
 
@@ -125,7 +125,7 @@ pub(crate) unsafe extern "C" fn orjson_init_exec(mptr: *mut PyObject) -> c_int {
             let func = PyCFunction_NewEx(
                 Box::into_raw(wrapped_dumps),
                 null_mut(),
-                PyUnicode_InternFromString(c"orjson".as_ptr()),
+                PyUnicode_InternFromString(c"metorjson".as_ptr()),
             );
             add!(mptr, c"dumps", func);
         }
@@ -142,7 +142,7 @@ pub(crate) unsafe extern "C" fn orjson_init_exec(mptr: *mut PyObject) -> c_int {
             let func = PyCFunction_NewEx(
                 Box::into_raw(wrapped_loads),
                 null_mut(),
-                PyUnicode_InternFromString(c"orjson".as_ptr()),
+                PyUnicode_InternFromString(c"metorjson".as_ptr()),
             );
             add!(mptr, c"loads", func);
         }
@@ -179,13 +179,13 @@ pub(crate) unsafe extern "C" fn orjson_init_exec(mptr: *mut PyObject) -> c_int {
 #[unsafe(no_mangle)]
 #[cold]
 #[cfg_attr(feature = "optimize", optimize(size))]
-pub(crate) unsafe extern "C" fn PyInit_orjson() -> *mut PyModuleDef {
+pub(crate) unsafe extern "C" fn PyInit_metorjson() -> *mut PyModuleDef {
     unsafe {
         let mod_slots = Box::new([
             PyModuleDef_Slot {
                 slot: crate::ffi::Py_mod_exec,
                 #[allow(clippy::fn_to_numeric_cast_any, clippy::as_conversions)]
-                value: orjson_init_exec as *mut c_void,
+                value: metorjson_init_exec as *mut c_void,
             },
             #[cfg(Py_3_12)]
             PyModuleDef_Slot {
@@ -215,7 +215,7 @@ pub(crate) unsafe extern "C" fn PyInit_orjson() -> *mut PyModuleDef {
 
         let init = Box::new(PyModuleDef {
             m_base: PyModuleDef_HEAD_INIT,
-            m_name: c"orjson".as_ptr(),
+            m_name: c"metorjson".as_ptr(),
             m_doc: null(),
             m_size: 0,
             m_methods: null_mut(),

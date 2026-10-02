@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Trail of Bits
-# Modified for orjson-secure; see LICENSE-APACHE.
+# Modified for metorjson; see LICENSE-APACHE.
 """Validate a release PR and prepare its changelog entry before building."""
 
 import os
@@ -53,7 +53,7 @@ def git(*args):
 def main():
     project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
     version = project["version"]
-    if project["name"] != "orjson-secure":
+    if project["name"] != "metorjson":
         raise ValueError("Refusing to release a different distribution")
     # Validate before constructing a Git ref or writing any workflow outputs.
     validate_version(version, os.environ["HEAD_REF"], [])

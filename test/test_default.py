@@ -7,7 +7,7 @@ import uuid
 
 import pytest
 
-import orjson
+import metorjson
 
 from .util import SUPPORTS_GETREFCOUNT, numpy
 
@@ -41,14 +41,14 @@ class TestType:
         """
         dumps() default not callable
         """
-        with pytest.raises(orjson.JSONEncodeError):
-            orjson.dumps(Custom(), default=NotImplementedError)
+        with pytest.raises(metorjson.JSONEncodeError):
+            metorjson.dumps(Custom(), default=NotImplementedError)
 
         ran = False
         try:
-            orjson.dumps(Custom(), default=NotImplementedError)
+            metorjson.dumps(Custom(), default=NotImplementedError)
         except Exception as err:
-            assert isinstance(err, orjson.JSONEncodeError)
+            assert isinstance(err, metorjson.JSONEncodeError)
             assert str(err) == "default serializer exceeds recursion limit"
             ran = True
         assert ran
@@ -62,13 +62,15 @@ class TestType:
         def default(obj):
             return str(obj)
 
-        assert orjson.dumps(ref, default=default) == b'"%s"' % str(ref).encode("utf-8")
+        assert metorjson.dumps(ref, default=default) == b'"%s"' % str(ref).encode(
+            "utf-8"
+        )
 
     def test_default_func_none(self):
         """
         dumps() default function None ok
         """
-        assert orjson.dumps(Custom(), default=lambda x: None) == b"null"
+        assert metorjson.dumps(Custom(), default=lambda x: None) == b"null"
 
     def test_default_func_empty(self):
         """
@@ -80,8 +82,8 @@ class TestType:
             if isinstance(obj, set):
                 return list(obj)
 
-        assert orjson.dumps(ref, default=default) == b"null"
-        assert orjson.dumps({ref}, default=default) == b"[null]"
+        assert metorjson.dumps(ref, default=default) == b"null"
+        assert metorjson.dumps({ref}, default=default) == b"[null]"
 
     def test_default_func_exc(self):
         """
@@ -91,26 +93,26 @@ class TestType:
         def default(obj):
             raise NotImplementedError
 
-        with pytest.raises(orjson.JSONEncodeError):
-            orjson.dumps(Custom(), default=default)
+        with pytest.raises(metorjson.JSONEncodeError):
+            metorjson.dumps(Custom(), default=default)
 
         ran = False
         try:
-            orjson.dumps(Custom(), default=default)
+            metorjson.dumps(Custom(), default=default)
         except Exception as err:
-            assert isinstance(err, orjson.JSONEncodeError)
+            assert isinstance(err, metorjson.JSONEncodeError)
             assert str(err) == "Type is not JSON serializable: Custom"
             ran = True
         assert ran
 
     def test_default_exception_type(self):
         """
-        dumps() TypeError in default() raises orjson.JSONEncodeError
+        dumps() TypeError in default() raises metorjson.JSONEncodeError
         """
         ref = Custom()
 
-        with pytest.raises(orjson.JSONEncodeError):
-            orjson.dumps(ref, default=default_raises)
+        with pytest.raises(metorjson.JSONEncodeError):
+            metorjson.dumps(ref, default=default_raises)
 
     def test_default_vectorcall_str(self):
         """
@@ -123,7 +125,7 @@ class TestType:
         obj = SubStr("saasa")
         ref = b'"%s"' % str(obj).encode("utf-8")
         assert (
-            orjson.dumps(obj, option=orjson.OPT_PASSTHROUGH_SUBCLASS, default=str)
+            metorjson.dumps(obj, option=metorjson.OPT_PASSTHROUGH_SUBCLASS, default=str)
             == ref
         )
 
@@ -133,7 +135,7 @@ class TestType:
         """
         obj = {1, 2}
         ref = b"[1,2]"
-        assert orjson.dumps(obj, default=list) == ref
+        assert metorjson.dumps(obj, default=list) == ref
 
     def test_default_func_nested_str(self):
         """
@@ -144,7 +146,7 @@ class TestType:
         def default(obj):
             return str(obj)
 
-        assert orjson.dumps({"a": ref}, default=default) == b'{"a":"%s"}' % str(
+        assert metorjson.dumps({"a": ref}, default=default) == b'{"a":"%s"}' % str(
             ref,
         ).encode("utf-8")
 
@@ -158,7 +160,7 @@ class TestType:
             if isinstance(obj, Custom):
                 return [str(obj)]
 
-        assert orjson.dumps({"a": ref}, default=default) == b'{"a":["%s"]}' % str(
+        assert metorjson.dumps({"a": ref}, default=default) == b'{"a":["%s"]}' % str(
             ref,
         ).encode("utf-8")
 
@@ -171,7 +173,7 @@ class TestType:
         def default(obj):
             return str(obj)
 
-        assert orjson.dumps([ref] * 100, default=default) == b"[%s]" % b",".join(
+        assert metorjson.dumps([ref] * 100, default=default) == b"[%s]" % b",".join(
             b'"%s"' % str(ref).encode("utf-8") for _ in range(100)
         )
 
@@ -184,14 +186,14 @@ class TestType:
         def default(obj):
             return bytes(obj)
 
-        with pytest.raises(orjson.JSONEncodeError):
-            orjson.dumps(ref, default=default)
+        with pytest.raises(metorjson.JSONEncodeError):
+            metorjson.dumps(ref, default=default)
 
         ran = False
         try:
-            orjson.dumps(ref, default=default)
+            metorjson.dumps(ref, default=default)
         except Exception as err:
-            assert isinstance(err, orjson.JSONEncodeError)
+            assert isinstance(err, metorjson.JSONEncodeError)
             assert str(err) == "Type is not JSON serializable: Custom"
             ran = True
         assert ran
@@ -205,15 +207,15 @@ class TestType:
         def default(obj):
             return "\ud800"
 
-        with pytest.raises(orjson.JSONEncodeError):
-            orjson.dumps(ref, default=default)
+        with pytest.raises(metorjson.JSONEncodeError):
+            metorjson.dumps(ref, default=default)
 
     def test_default_lambda_ok(self):
         """
         dumps() default lambda
         """
         ref = Custom()
-        assert orjson.dumps(ref, default=str) == b'"%s"' % str(ref).encode(
+        assert metorjson.dumps(ref, default=str) == b'"%s"' % str(ref).encode(
             "utf-8",
         )
 
@@ -234,20 +236,20 @@ class TestType:
         ref_obj = Custom()
         ref_bytes = b'"%s"' % str(ref_obj).encode("utf-8")
         for obj in [ref_obj] * 100:
-            assert orjson.dumps(obj, default=CustomSerializer()) == ref_bytes
+            assert metorjson.dumps(obj, default=CustomSerializer()) == ref_bytes
 
     def test_default_recursion(self):
         """
         dumps() default recursion limit
         """
-        assert orjson.dumps(Recursive(254), default=default_recursive) == b"0"
+        assert metorjson.dumps(Recursive(254), default=default_recursive) == b"0"
 
     def test_default_recursion_reset(self):
         """
         dumps() default recursion limit reset
         """
         assert (
-            orjson.dumps(
+            metorjson.dumps(
                 [Recursive(254), {"a": "b"}, Recursive(254), Recursive(254)],
                 default=default_recursive,
             )
@@ -265,8 +267,8 @@ class TestType:
 
         if SUPPORTS_GETREFCOUNT:
             refcount = sys.getrefcount(ref)
-        with pytest.raises(orjson.JSONEncodeError):
-            orjson.dumps(ref, default=default)
+        with pytest.raises(metorjson.JSONEncodeError):
+            metorjson.dumps(ref, default=default)
         if SUPPORTS_GETREFCOUNT:
             assert sys.getrefcount(ref) == refcount
 
@@ -280,7 +282,7 @@ class TestType:
 
         if SUPPORTS_GETREFCOUNT:
             refcount = sys.getrefcount(ref)
-        orjson.dumps(ref, default=default)
+        metorjson.dumps(ref, default=default)
         if SUPPORTS_GETREFCOUNT:
             assert sys.getrefcount(ref) == refcount
 
@@ -295,8 +297,8 @@ class TestType:
 
         if SUPPORTS_GETREFCOUNT:
             refcount = sys.getrefcount(ref)
-        with pytest.raises(orjson.JSONEncodeError):
-            orjson.dumps(ref, default=default)
+        with pytest.raises(metorjson.JSONEncodeError):
+            metorjson.dumps(ref, default=default)
         if SUPPORTS_GETREFCOUNT:
             assert sys.getrefcount(ref) == refcount
 
@@ -310,7 +312,7 @@ class TestType:
 
         if SUPPORTS_GETREFCOUNT:
             refcount = sys.getrefcount(ref)
-        orjson.dumps(ref, option=orjson.OPT_PASSTHROUGH_DATETIME, default=default)
+        metorjson.dumps(ref, option=metorjson.OPT_PASSTHROUGH_DATETIME, default=default)
         if SUPPORTS_GETREFCOUNT:
             assert sys.getrefcount(ref) == refcount
 
@@ -319,9 +321,9 @@ class TestType:
 
         if SUPPORTS_GETREFCOUNT:
             refcount = sys.getrefcount(ref)
-        orjson.dumps(
+        metorjson.dumps(
             ref,
-            option=orjson.OPT_PASSTHROUGH_DATETIME,
+            option=metorjson.OPT_PASSTHROUGH_DATETIME,
             default=str,
         )
         if SUPPORTS_GETREFCOUNT:
@@ -332,9 +334,9 @@ class TestType:
         ref = numpy.array([""] * 100)  # type: ignore
         if SUPPORTS_GETREFCOUNT:
             refcount = sys.getrefcount(ref)
-        orjson.dumps(
+        metorjson.dumps(
             ref,
-            option=orjson.OPT_SERIALIZE_NUMPY,
+            option=metorjson.OPT_SERIALIZE_NUMPY,
             default=lambda val: val.tolist(),
         )
         if SUPPORTS_GETREFCOUNT:
@@ -350,4 +352,4 @@ class TestType:
                 return list(obj)
             raise TypeError
 
-        assert orjson.dumps({1, 2}, default=default) == b"[1,2]"
+        assert metorjson.dumps({1, 2}, default=default) == b"[1,2]"
