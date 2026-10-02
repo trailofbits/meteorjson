@@ -32,7 +32,7 @@ not provided by the library.
 
 metorjson supports CPython 3.10, 3.11, 3.12, 3.13, 3.14, and 3.15.
 
-The release workflow targets amd64/x86_64/x64, i686/x86, aarch64/arm64/armv8, and armv7 wheels
+It distributes amd64/x86_64/x64, i686/x86, aarch64/arm64/armv8, and armv7 wheels
 for Linux, amd64 and aarch64 wheels
 for macOS, and amd64, i686, and aarch64 wheels for Windows.
 
@@ -1109,11 +1109,9 @@ native hardware for amd64 and aarch64, and amd64 for i686.
 The library does not require any other host-level or Python package to be
 installed.
 
-The release workflow vendors Rust dependencies into the source distribution
-so it can be built without network access. Once a release is available, use
-`python -m pip download --no-deps --no-binary=:all: metorjson` to obtain it.
-Wheel and source archive filenames use the normalized `metorjson` prefix.
-See [RELEASING.md](https://github.com/DarkaMaul/metorjson/blob/master/RELEASING.md) for the release process and trusted-publisher setup.
+The source distribution on PyPI contains all dependencies' source and can be
+built without network access. The file can be downloaded from
+`https://files.pythonhosted.org/packages/source/m/metorjson/metorjson-${version}.tar.gz`.
 
 metorjson's tests are included in the source distribution on PyPI. The tests
 require only `pytest`. There are optional packages such as `pytz` and `numpy`

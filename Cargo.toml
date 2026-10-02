@@ -20,7 +20,6 @@ include = [
     "pyproject.toml",
     "README.md",
     "METORJSON.md",
-    "RELEASING.md",
     "src",
     "test/*.py",
     "test/requirements.txt",

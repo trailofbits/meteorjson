@@ -2,17 +2,7 @@
 # Copyright ijl (2023-2026)
 
 name: artifact
-# Reusable native build matrix. Manual runs validate artifacts without publishing.
-on:
-  workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        description: Exact merged commit to build
-        type: string
-        required: true
-permissions:
-  contents: read
+on: push
 env:
   FORCE_COLOR: "1"
   METORJSON_BUILD_FREETHREADED: "1"
@@ -32,7 +22,7 @@ jobs:
       fail-fast: false
     steps:
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: actions/setup-python@v7
       with:
         python-version: "3.14"
 
@@ -41,10 +31,7 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain "${RUST_TOOLCHAIN_STABLE}" -y
         rustup default "${RUST_TOOLCHAIN_STABLE}"
 
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: ${{ inputs.ref || github.sha }}
-        persist-credentials: false
+    - uses: actions/checkout@v7
 
     - name: Cargo.toml and pyproject.toml version must match
       run: ./script/check-version
@@ -61,7 +48,7 @@ jobs:
 
     - run: maturin sdist --out=dist
 
-    - run: python3 -m pip install --user dist/metorjson-*.tar.gz
+    - run: python3 -m pip install --user dist/metorjson*.tar.gz
       env:
         CARGO_NET_OFFLINE: "true"
 
@@ -88,7 +75,7 @@ jobs:
         PYTHONMALLOC: "debug"
 
     - name: Store sdist
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@v7
       with:
         name: metorjson_sdist
         path: dist
@@ -137,10 +124,7 @@ jobs:
 
       - run: dnf install --setopt=install_weak_deps=false -y git-core
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-          persist-credentials: false
+      - uses: actions/checkout@v7
 
       - name: Build and test
         uses: ./.github/actions/manylinux
@@ -169,7 +153,7 @@ jobs:
 
       - name: Store wheels
         if: matrix.python.publish == true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7
         with:
           name: "metorjson_manylinux_${{ matrix.arch.arch }}_${{ matrix.python.interpreter }}_${{ matrix.python.compatibility }}"
           path: dist
@@ -219,10 +203,7 @@ jobs:
             tag: "armv7l"
             target: "armv7-unknown-linux-gnueabihf"
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: ${{ inputs.ref || github.sha }}
-        persist-credentials: false
+    - uses: actions/checkout@v7
 
     - name: Build and test
       shell: bash
@@ -246,7 +227,7 @@ jobs:
 
     - name: Store wheels
       if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@v7
       with:
         name: "metorjson_manylinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
         path: target/wheels
@@ -290,10 +271,7 @@ jobs:
             tag: "musllinux_1_2_aarch64"
             target: "aarch64-unknown-linux-musl"
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: ${{ inputs.ref || github.sha }}
-        persist-credentials: false
+    - uses: actions/checkout@v7
 
     - name: Build and test
       shell: bash
@@ -317,7 +295,7 @@ jobs:
 
     - name: Store wheels
       if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@v7
       with:
         name: "metorjson_musllinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
         path: target/wheels
@@ -345,12 +323,9 @@ jobs:
     - name: CPU info
       run: sysctl -a | grep brand
 
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: ${{ inputs.ref || github.sha }}
-        persist-credentials: false
+    - uses: actions/checkout@v7
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: actions/setup-python@v7
       with:
         allow-prereleases: true
         python-version: "${{ matrix.python.version }}"
@@ -372,7 +347,7 @@ jobs:
 
     - name: Store wheels
       if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@v7
       with:
         name: metorjson_macos_aarch64_${{ matrix.python.version }}
         path: target/wheels
@@ -409,17 +384,14 @@ jobs:
     - name: CPU info
       run: sysctl -a | grep brand
 
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: ${{ inputs.ref || github.sha }}
-        persist-credentials: false
+    - uses: actions/checkout@v7
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: actions/setup-python@v7
       with:
         allow-prereleases: true
         python-version: "${{ matrix.python.version }}"
 
-    - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+    - uses: dtolnay/rust-toolchain@master
       with:
         toolchain: "${{ env.RUST_TOOLCHAIN }}"
         targets: "aarch64-apple-darwin, x86_64-apple-darwin"
@@ -450,7 +422,7 @@ jobs:
           --features=generic_simd,no_panic,optimize \
           --interpreter python${{ matrix.python.version }} \
           --target=universal2-apple-darwin
-        uv pip install target/wheels/metorjson-*.whl
+        uv pip install target/wheels/metorjson*.whl
 
     - run: pytest -vv test
       env:
@@ -462,7 +434,7 @@ jobs:
 
     - name: Store wheels
       if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@v7
       with:
         name: metorjson_universal2_aarch64_${{ matrix.python.version }}
         path: target/wheels
@@ -498,14 +470,11 @@ jobs:
 
     - name: CPU info
       shell: pwsh
-      run: Get-CimInstance -ClassName Win32_Processor | Select-Object -Property Name, NumberOfCores, NumberOfLogicalProcessors
+      run: Get-WmiObject -Class Win32_Processor -ComputerName. | Select-Object -Property Name, NumberOfCores, NumberOfLogicalProcessors
 
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: ${{ inputs.ref || github.sha }}
-        persist-credentials: false
+    - uses: actions/checkout@v7
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: actions/setup-python@v7
       with:
         allow-prereleases: true
         python-version: "${{ matrix.python.version }}"
@@ -540,7 +509,7 @@ jobs:
 
     - name: Store wheels
       if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@v7
       with:
         name: metorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
         path: target\wheels
@@ -571,14 +540,11 @@ jobs:
 
     - name: CPU info
       shell: pwsh
-      run: Get-CimInstance -ClassName Win32_Processor | Select-Object -Property Name, NumberOfCores, NumberOfLogicalProcessors
+      run: Get-WmiObject -Class Win32_Processor -ComputerName. | Select-Object -Property Name, NumberOfCores, NumberOfLogicalProcessors
 
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: ${{ inputs.ref || github.sha }}
-        persist-credentials: false
+    - uses: actions/checkout@v7
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: actions/setup-python@v7
       with:
         allow-prereleases: true
         python-version: "${{ matrix.python.version }}"
@@ -613,7 +579,7 @@ jobs:
 
     - name: Store wheels
       if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@v7
       with:
         name: metorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
         path: target\wheels
@@ -621,3 +587,47 @@ jobs:
         retention-days: 1
         if-no-files-found: "error"
         compression-level: 0
+  pypi:
+    name: PyPI
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    needs: [
+      macos_aarch64,
+      macos_universal2_aarch64,
+      manylinux_fedora,
+      manylinux_pypa,
+      musllinux,
+      sdist,
+      windows,
+      windows_310,
+    ]
+    environment:
+      name: PyPI
+      url: https://pypi.org/p/metorjson
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: dist/
+          pattern: metorjson_*
+
+      - run: ls -1 dist/
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - run: ./script/check-pypi dist
+
+      - name: Publish distribution to PyPI
+        if: "startsWith(github.ref, 'refs/tags/')"
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          attestations: true
+          packages-dir: dist
+          skip-existing: true
+          verbose: true

@@ -2,23 +2,17 @@
 # Copyright ijl (2024-2026)
 
 name: manylinux
-description: Build and test a metorjson manylinux wheel
 
 inputs:
   arch:
-    description: CPU architecture
     required: true
   interpreter:
-    description: Python executable
     required: true
   features:
-    description: Cargo features
     required: true
   compatibility:
-    description: Wheel compatibility target
     required: true
   packages:
-    description: Additional system packages
     required: true
 
 runs:
@@ -53,6 +47,6 @@ runs:
           --interpreter="${PYTHON}" \
           --target="${TARGET}"
 
-        uv pip install ${CARGO_TARGET_DIR}/wheels/metorjson-*.whl
+        uv pip install ${CARGO_TARGET_DIR}/wheels/metorjson*.whl
 
-        cp ${CARGO_TARGET_DIR}/wheels/metorjson-*.whl dist
+        cp ${CARGO_TARGET_DIR}/wheels/metorjson*.whl dist

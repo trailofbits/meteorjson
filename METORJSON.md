@@ -7,7 +7,7 @@ The distribution, Rust package, Python package, and native extension are named
 identifies this fork, and upstream
 copyright notices and LICENSE-APACHE, LICENSE-MIT, and LICENSE-MPL-2.0 files are
 retained unchanged. Those licenses continue to govern the source; the repository
-name does not certify security. See [RELEASING.md](RELEASING.md) for publishing.
+name does not certify security.
 
 ## Guarded changes
 

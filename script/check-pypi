@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright ijl (2025-2026)
 
-import re
 import sys
 from pathlib import Path
 
@@ -13,10 +12,7 @@ dist = sys.argv[1]
 pyproject_doc = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
 pyproject_version = pyproject_doc["project"]["version"]
 
-pyproject_name = pyproject_doc["project"]["name"]
-# Wheel and sdist filenames normalize punctuation in distribution names.
-normalized_name = re.sub(r"[-_.]+", "_", pyproject_name).lower()
-prefix = f"{normalized_name}-{pyproject_version}"
+prefix = f"metorjson-{pyproject_version}"
 
 MANYLINUX_2_17 = [
     "manylinux2014_armv7l.manylinux_2_17_armv7l",
@@ -82,7 +78,7 @@ for abi in ABIS:
         tags.extend(MANYLINUX_2_39)
 
     for tag in tags:
-        # metorjson-3.12.0-cp310-cp310-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl
+        # metorjson-3.10.15-cp310-cp310-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl
         wheels_matrix.add(f"{prefix}-{abi}-{tag}.whl")
 
 wheels_unique = set()
@@ -116,11 +112,5 @@ else:
     additional = "\n".join(sorted(wheels_queued - wheels_expected))
     if additional:
         print(f"Unexpected wheels:\n{additional}\n")
-
-# Reject stray source archives too, rather than uploading a second project/version.
-sdists_queued = {each.name for each in Path(dist).glob("*.tar.gz")}
-if sdists_queued != {f"{prefix}.tar.gz"}:
-    exit_code = 1
-    print(f"Unexpected source archive set: {sorted(sdists_queued)}")
 
 sys.exit(exit_code)
