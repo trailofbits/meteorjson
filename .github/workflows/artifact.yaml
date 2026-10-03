@@ -169,7 +169,7 @@ jobs:
           persist-credentials: false
 
       - name: Build and test
-        uses: ./.github/actions/manylinux
+        uses: $/.github/actions/manylinux
         with:
           arch: "${{ matrix.arch.arch }}"
           interpreter: "${{ matrix.python.interpreter }}"
