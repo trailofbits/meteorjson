@@ -285,9 +285,10 @@ impl<'a> NumpyF64Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        // Budget the maximum formatted text width, not the eight-byte
-        // source element. reserve_array adds punctuation and scratch slack.
-        F::reserve_array(buf, self.data.len(), 24);
+        // A float takes at most 24 bytes, plus four for pretty separators and
+        // the new indent. reserve_array already adds 16 per item and 64 extra
+        // bytes, preserving write_float64's 40-byte scratch-space requirement.
+        F::reserve_array(buf, self.data.len(), 24 + 4 - 16);
         F::array_open(buf);
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
