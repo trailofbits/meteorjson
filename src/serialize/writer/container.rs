@@ -200,10 +200,9 @@ where
 
     #[inline(never)]
     fn serialize_dict_generic(&mut self, dict: PyDictRef) -> Result<(), SerializeError> {
-        F::map_open(&mut self.writer);
-
         let map_iter = PyDictIterator::from_dict(dict).fuse();
         F::reserve_map(&mut self.writer, map_iter.len(), PER_ITEM_RESERVE);
+        F::map_open(&mut self.writer);
         let mut repeating = false;
 
         for (key, value) in map_iter {
@@ -233,8 +232,8 @@ where
         &mut self,
         items: &Vec<(&str, *mut crate::ffi::PyObject)>,
     ) -> Result<(), SerializeError> {
-        F::map_open(&mut self.writer);
         F::reserve_map(&mut self.writer, items.len(), PER_ITEM_RESERVE);
+        F::map_open(&mut self.writer);
         let mut repeating = false;
         for (key, val) in items.iter().fuse() {
             if repeating {
@@ -649,22 +648,35 @@ where
 
     #[inline(always)]
     pub fn serialize(&mut self, ptr: *mut pyo3_ffi::PyObject) -> Result<(), SerializeError> {
+        // Variable-length siblings can consume the parent's initial estimate.
+        // Guard bounded scalar writes here; strings and containers already
+        // reserve their own output, so their fast paths need no duplicate check.
         match pyobject_to_obtype_likely(PyTypeRef::from_pyobject(ptr)) {
             Some(ObType::Str) => {
                 self.serialize_str(unsafe { PyStrRef::from_ptr_unchecked(ptr) })?
             }
-            Some(ObType::Int) => serialize_int(
-                &mut self.writer,
-                unsafe { PyIntRef::from_ptr_unchecked(ptr) },
-                self.state.is_enabled(STRICT_INTEGER),
-            )?,
+            Some(ObType::Int) => {
+                self.writer.reserve_minimum();
+                serialize_int(
+                    &mut self.writer,
+                    unsafe { PyIntRef::from_ptr_unchecked(ptr) },
+                    self.state.is_enabled(STRICT_INTEGER),
+                )?;
+            }
             Some(ObType::Bool) => {
+                self.writer.reserve_minimum();
                 self.serialize_bool(unsafe { PyBoolRef::from_ptr_unchecked(ptr) })
             }
-            Some(ObType::None) => self.serialize_none(),
-            Some(ObType::Float) => serialize_float(&mut self.writer, unsafe {
-                PyFloatRef::from_ptr_unchecked(ptr)
-            }),
+            Some(ObType::None) => {
+                self.writer.reserve_minimum();
+                self.serialize_none();
+            }
+            Some(ObType::Float) => {
+                self.writer.reserve_minimum();
+                serialize_float(&mut self.writer, unsafe {
+                    PyFloatRef::from_ptr_unchecked(ptr)
+                });
+            }
             Some(ObType::List) => {
                 self.serialize_list(unsafe { PyListRef::from_ptr_unchecked(ptr) })?
             }
@@ -672,11 +684,13 @@ where
                 self.serialize_map(unsafe { PyDictRef::from_ptr_unchecked(ptr) })?
             }
             Some(ObType::Datetime) => {
+                self.writer.reserve_minimum();
                 self.serialize_datetime(unsafe { PyDateTimeRef::from_ptr_unchecked(ptr) })?;
             }
             Some(_) => unreachable_unchecked!(),
             None => {
                 cold_path!();
+                self.writer.reserve_minimum();
                 self.serialize_unlikely(ptr)?
             }
         }
