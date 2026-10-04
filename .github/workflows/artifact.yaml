@@ -60,9 +60,12 @@ jobs:
       fail-fast: false
     steps:
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
       with:
+        version: "0.12.23"
         python-version: "3.14"
+        activate-environment: true
+        no-project: true
 
     - name: rustup stable
       run: |
@@ -76,7 +79,7 @@ jobs:
     - name: Cargo.toml and pyproject.toml version must match
       run: ./script/check-version
 
-    - run: python3 -m pip install --user --upgrade pip maturin
+    - run: uv pip install --upgrade maturin
 
     - name: Vendor dependencies
       run: |
@@ -88,11 +91,11 @@ jobs:
 
     - run: maturin sdist --out=dist
 
-    - run: python3 -m pip install --user dist/metorjson*.tar.gz
+    - run: uv pip install dist/metorjson*.tar.gz
       env:
         CARGO_NET_OFFLINE: "true"
 
-    - run: python3 -m pip install --user -r test/requirements.txt -r integration/requirements.txt mypy
+    - run: uv pip install -r test/requirements.txt -r integration/requirements.txt mypy
 
     - run: pytest -vv test
       env:
@@ -168,14 +171,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build and test
-        uses: $/.github/actions/manylinux
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
-          arch: "${{ matrix.arch.arch }}"
-          interpreter: "${{ matrix.python.interpreter }}"
-          features: "${{ matrix.arch.features }}"
-          compatibility: "${{ matrix.python.compatibility }}"
-          packages: ""
+          version: "0.12.23"
+
+      - name: Build wheel
+        run: ./ci/fedora.sh
+        env:
+          ARCH: "${{ matrix.arch.arch }}"
+          COMPATIBILITY: "${{ matrix.python.compatibility }}"
+          FEATURES: "${{ matrix.arch.features }}"
+          INTERPRETER: "${{ matrix.python.interpreter }}"
 
       - run: pytest -vv test
         env:
@@ -364,10 +370,12 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
       with:
-        allow-prereleases: true
+        version: "0.12.23"
         python-version: "${{ matrix.python.version }}"
+        activate-environment: true
+        no-project: true
 
     - name: Build and test
       shell: bash
@@ -427,10 +435,12 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+    - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
       with:
-        allow-prereleases: true
+        version: "0.12.23"
         python-version: "${{ matrix.python.version }}"
+        activate-environment: true
+        no-project: true
 
     - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067 # master
       with:
@@ -444,8 +454,6 @@ jobs:
 
         export PATH=$HOME/.cargo/bin:$HOME/.local/bin:$PATH
 
-        curl -LsSf https://astral.sh/uv/install.sh | sh
-        uv venv --python python${{ matrix.python.version }}
         uv pip install --upgrade maturin -r test/requirements.txt -r integration/requirements.txt
 
         mkdir .cargo
@@ -523,6 +531,10 @@ jobs:
         python-version: "${{ matrix.python.version }}"
         architecture: "${{ matrix.platform.arch }}"
 
+    - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      with:
+        version: "0.12.23"
+
     # from maturin
     - shell: pwsh
       run: |
@@ -535,8 +547,8 @@ jobs:
       run: |
         cargo fetch --target "${{ matrix.platform.target }}" &
 
-        python.exe -m pip install --upgrade pip maturin wheel
-        python.exe -m pip install -r test\requirements.txt
+        uv pip install --python python.exe --upgrade maturin wheel
+        uv pip install --python python.exe -r test\requirements.txt
 
         mkdir .cargo
         cp ci\config.toml .cargo\config.toml
@@ -544,7 +556,7 @@ jobs:
     - name: maturin
       run: |
         maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        python.exe -m pip install metorjson --no-index --find-links target\wheels
+        uv pip install --python python.exe metorjson --no-index --find-links target\wheels
 
     - run: python.exe -m pytest -s -rxX -v test
       env:
@@ -595,6 +607,10 @@ jobs:
         python-version: "${{ matrix.python.version }}"
         architecture: "${{ matrix.platform.arch }}"
 
+    - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      with:
+        version: "0.12.23"
+
     # from maturin
     - shell: pwsh
       run: |
@@ -607,8 +623,8 @@ jobs:
       run: |
         cargo fetch --target "${{ matrix.platform.target }}" &
 
-        python.exe -m pip install --upgrade pip maturin wheel
-        python.exe -m pip install -r test\requirements.txt
+        uv pip install --python python.exe --upgrade maturin wheel
+        uv pip install --python python.exe -r test\requirements.txt
 
         mkdir .cargo
         cp ci\config.toml .cargo\config.toml
@@ -616,7 +632,7 @@ jobs:
     - name: maturin
       run: |
         maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        python.exe -m pip install metorjson --no-index --find-links target\wheels
+        uv pip install --python python.exe metorjson --no-index --find-links target\wheels
 
     - run: python.exe -m pytest -s -rxX -v test
       env:
@@ -667,9 +683,12 @@ jobs:
 
       - run: ls -1 dist/
 
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
+          version: "0.12.23"
           python-version: "3.14"
+          activate-environment: true
+          no-project: true
 
       - run: ./script/check-pypi dist
 
