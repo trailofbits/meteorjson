@@ -127,225 +127,177 @@ jobs:
         if-no-files-found: "error"
         compression-level: 0
 
-  manylinux_fedora:
-    name: "manylinux_${{ matrix.arch.arch }}_${{ matrix.python.interpreter }}_${{ matrix.python.compatibility }}"
-    runs-on: "${{ matrix.arch.runner }}"
-    container:
-      image: fedora:rawhide
-    timeout-minutes: 10
+  linux:
+    name: "${{ matrix.platform }}_python${{ matrix.python }}"
+    runs-on: "${{ matrix.runner }}"
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        python: [
-          { interpreter: 'python3.15', compatibility: "manylinux_2_39", publish: true },
-          { interpreter: 'python3.15t', compatibility: "manylinux_2_39", publish: false },
-          { interpreter: 'python3.14', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.13', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.12', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.11', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.10', compatibility: "manylinux_2_17", publish: true },
-        ]
-        arch:
-          - arch: "x86_64"
-            runner: "ubuntu-26.04"
-            features: "avx512,optimize,no_panic"
-          - arch: "aarch64"
-            runner: "ubuntu-26.04-arm"
-            features: "generic_simd,optimize,no_panic"
+        python:
+          - "3.15"
+          - "3.15t"
+          - "3.14"
+          - "3.13"
+          - "3.12"
+          - "3.11"
+          - "3.10"
+        platform:
+          - manylinux_x86_64
+          - manylinux_aarch64
+          - manylinux_i686
+          - manylinux_armv7
+          - musllinux_x86_64
+          - musllinux_aarch64
+        exclude:
+          - python: "3.15t"
+            platform: manylinux_i686
+          - python: "3.15t"
+            platform: manylinux_armv7
+          - python: "3.15t"
+            platform: musllinux_x86_64
+          - python: "3.15t"
+            platform: musllinux_aarch64
+        include:
+          - python: "3.15"
+            abi: cp315-cp315
+          - python: "3.15t"
+            abi: cp315t-cp315t
+          - python: "3.14"
+            abi: cp314-cp314
+          - python: "3.13"
+            abi: cp313-cp313
+          - python: "3.12"
+            abi: cp312-cp312
+          - python: "3.11"
+            abi: cp311-cp311
+          - python: "3.10"
+            abi: cp310-cp310
+          - platform: manylinux_x86_64
+            target: x86_64-unknown-linux-gnu
+            runner: ubuntu-26.04
+            kind: manylinux
+            features: avx512,optimize,no_panic
+            cc: clang
+            cflags: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
+            ldflags: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C link-arg=-Wl,-zrelro,-znow -Z mir-opt-level=4 -D warnings"
+            container_217: quay.io/pypa/manylinux2014_x86_64:latest
+            container_239: quay.io/pypa/manylinux_2_39_x86_64:latest
+          - platform: manylinux_aarch64
+            target: aarch64-unknown-linux-gnu
+            runner: ubuntu-26.04-arm
+            kind: manylinux
+            features: generic_simd,optimize,no_panic
+            cc: clang
+            cflags: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
+            ldflags: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C link-arg=-Wl,-zrelro,-znow -Z mir-opt-level=4 -D warnings"
+            container_217: quay.io/pypa/manylinux2014_aarch64:latest
+            container_239: quay.io/pypa/manylinux_2_39_aarch64:latest
+          - platform: manylinux_i686
+            target: i686-unknown-linux-gnu
+            runner: ubuntu-26.04
+            kind: manylinux
+            features: no_panic,optimize
+            cflags: "-Os -fstrict-aliasing"
+            ldflags: "-Wl,--as-needed"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+            container_217: quay.io/pypa/manylinux2014_i686:latest
+            container_239: quay.io/pypa/manylinux_2_39_i686:latest
+          - platform: manylinux_armv7
+            target: armv7-unknown-linux-gnueabihf
+            runner: ubuntu-26.04-arm
+            kind: manylinux
+            features: no_panic,optimize
+            cflags: "-Os -fstrict-aliasing"
+            ldflags: "-Wl,--as-needed"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings -C opt-level=s"
+            container_217: quay.io/pypa/manylinux_2_35_armv7l:latest
+            container_239: quay.io/pypa/manylinux_2_35_armv7l:latest
+          - platform: musllinux_x86_64
+            target: x86_64-unknown-linux-musl
+            runner: ubuntu-26.04
+            kind: musllinux
+            features: avx512,no_panic,optimize,unwind
+            cflags: "-O2 -fstrict-aliasing"
+            ldflags: "-Wl,--as-needed"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+            container_musl: quay.io/pypa/musllinux_1_2_x86_64:latest
+          - platform: musllinux_aarch64
+            target: aarch64-unknown-linux-musl
+            runner: ubuntu-26.04-arm
+            kind: musllinux
+            features: generic_simd,no_panic,optimize,unwind
+            cflags: "-O2 -fstrict-aliasing"
+            ldflags: "-Wl,--as-needed"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+            container_musl: quay.io/pypa/musllinux_1_2_aarch64:latest
     env:
-      CARGO_TARGET_DIR: "/tmp/metorjson"
-      CC: "clang"
-      CFLAGS: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
-      LDFLAGS: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
-      PATH: "${{ github.workspace }}/.venv/bin:/github/home/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-      RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C link-arg=-Wl,-zrelro,-znow -Z mir-opt-level=4 -D warnings"
-      VENV: ".venv"
+      CC: "${{ matrix.cc }}"
+      CFLAGS: "${{ matrix.cflags }}"
+      LDFLAGS: "${{ matrix.ldflags }}"
+      RUSTFLAGS: "${{ matrix.rustflags }}"
     steps:
-
-      - name: CPU info
-        run: cat /proc/cpuinfo
-
-      - run: dnf install --setopt=install_weak_deps=false -y git-core
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          target: "${{ matrix.target }}"
+          rust-toolchain: "${{ env.RUST_TOOLCHAIN }}"
+          rustup-components: rust-src
+          manylinux: "${{ matrix.kind == 'musllinux' && 'musllinux_1_2' || (startsWith(matrix.python, '3.15') && '2_39' || '2_17') }}"
+          container: "${{ matrix.kind == 'musllinux' && matrix.container_musl || (startsWith(matrix.python, '3.15') && matrix.container_239 || matrix.container_217) }}"
+          args: >-
+            --release
+            --strip
+            --features=${{ matrix.features }}
+            --interpreter=/opt/python/${{ matrix.abi }}/bin/python
+            --out=dist
+          before-script-linux: |
+            if [ "${CC:-}" = clang ] && ! command -v clang >/dev/null; then
+              if command -v dnf >/dev/null; then
+                dnf install -y clang lld
+              elif command -v yum >/dev/null; then
+                yum install -y clang lld
+              fi
+            fi
+            mkdir -p .cargo
+            cp ci/config.toml .cargo/config.toml
+
+      - name: Set up test environment
+        if: matrix.platform == 'manylinux_x86_64' || matrix.platform == 'manylinux_aarch64'
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           version: "0.12.23"
+          python-version: "${{ matrix.python }}"
+          activate-environment: true
+          no-project: true
 
-      - name: Build wheel
-        run: ./ci/fedora.sh
-        env:
-          ARCH: "${{ matrix.arch.arch }}"
-          COMPATIBILITY: "${{ matrix.python.compatibility }}"
-          FEATURES: "${{ matrix.arch.features }}"
-          INTERPRETER: "${{ matrix.python.interpreter }}"
-
-      - run: pytest -vv test
-        env:
-          PYTHONMALLOC: "debug"
-
-      - run: ./integration/run thread
+      - name: Test wheel
+        if: matrix.platform == 'manylinux_x86_64' || matrix.platform == 'manylinux_aarch64'
+        run: |
+          uv pip install dist/metorjson*.whl -r test/requirements.txt -r integration/requirements.txt
+          pytest -vv test
+          ./integration/run thread
+          ./integration/run http
+          ./integration/run init
         env:
           PYTHONMALLOC: "debug"
 
-      - run: ./integration/run http
-        env:
-          PYTHONMALLOC: "debug"
-
-      - run: ./integration/run init
-        env:
-          PYTHONMALLOC: "debug"
-
-      - name: Store wheels
-        if: matrix.python.publish == true
+      - name: Store wheel
+        if: matrix.python != '3.15t'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: "metorjson_manylinux_${{ matrix.arch.arch }}_${{ matrix.python.interpreter }}_${{ matrix.python.compatibility }}"
+          name: "metorjson_${{ matrix.platform }}_python${{ matrix.python }}"
           path: dist
           overwrite: true
           retention-days: 1
-
-
-  manylinux_pypa:
-    name: "manylinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}_${{ matrix.python.compatibility }}"
-    runs-on: ${{ matrix.platform.runner }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        python: [
-          { interpreter: 'python3.15', compatibility: "manylinux_2_39", publish: true },
-          { interpreter: 'python3.14', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.13', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.12', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.11', compatibility: "manylinux_2_17", publish: true },
-          { interpreter: 'python3.10', compatibility: "manylinux_2_17", publish: true },
-        ]
-        platform:
-          - arch: "i686"
-            cflags: "-Os -fstrict-aliasing"
-            features: "no_panic,optimize"
-            image: "quay.io/pypa/manylinux_2_34_i686:latest"
-            runner: "ubuntu-26.04"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
-            tag: "i686"
-            target: "i686-unknown-linux-gnu"
-          - arch: "armv7"
-            cflags: "-Os -fstrict-aliasing"
-            features: "no_panic,optimize"
-            image: "quay.io/pypa/manylinux_2_35_armv7l:latest"
-            runner: "ubuntu-26.04-arm"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings -C opt-level=s"
-            tag: "armv7l"
-            target: "armv7-unknown-linux-gnueabihf"
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-
-    - name: Build and test
-      shell: bash
-      run: |
-        podman run -t \
-          --log-driver=none \
-          -v $(pwd):/workspace \
-          --workdir /workspace \
-          -e CFLAGS="${{ matrix.platform.cflags }}" \
-          -e LDFLAGS="-Wl,--as-needed" \
-          -e PYTHON="${{ matrix.python.interpreter }}" \
-          -e RUST_TOOLCHAIN="${{ env.RUST_TOOLCHAIN }}" \
-          -e METORJSON_COMPATIBILITY="${{ matrix.python.compatibility }}" \
-          -e METORJSON_TAG="${{ matrix.python.compatibility }}_${{ matrix.platform.tag }}" \
-          -e METORJSON_FEATURES="${{ matrix.platform.features }}" \
-          -e RUSTFLAGS="${{ matrix.platform.rustflags }}" \
-          -e TARGET="${{ matrix.platform.target }}" \
-          --pull=newer \
-          "${{ matrix.platform.image }}" \
-          bash -c "ci/manylinux.sh"
-
-    - name: Store wheels
-      if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-      with:
-        name: "metorjson_manylinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
-        path: target/wheels
-        overwrite: true
-        retention-days: 1
-        if-no-files-found: "error"
-        compression-level: 0
-
-  musllinux:
-    name: "muslinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
-    runs-on: ${{ matrix.platform.runner }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        python: [
-          { interpreter: 'python3.15', publish: true },
-          { interpreter: 'python3.14', publish: true },
-          { interpreter: 'python3.13', publish: true },
-          { interpreter: 'python3.12', publish: true },
-          { interpreter: 'python3.11', publish: true },
-          { interpreter: 'python3.10', publish: true },
-        ]
-        platform:
-          - arch: "x86_64"
-            cflags: "-O2 -fstrict-aliasing"
-            features: "avx512,no_panic,optimize,unwind"
-            image: "quay.io/pypa/musllinux_1_2_x86_64:latest"
-            platform: "linux/amd64"
-            runner: "ubuntu-26.04"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
-            tag: "musllinux_1_2_x86_64"
-            target: "x86_64-unknown-linux-musl"
-          - arch: "aarch64"
-            cflags: "-O2 -fstrict-aliasing"
-            features: "generic_simd,no_panic,optimize,unwind"
-            image: "quay.io/pypa/musllinux_1_2_aarch64:latest"
-            platform: "linux/arm64"
-            runner: "ubuntu-26.04-arm"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
-            tag: "musllinux_1_2_aarch64"
-            target: "aarch64-unknown-linux-musl"
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-
-    - name: Build and test
-      shell: bash
-      run: |
-        podman run -t \
-          --log-driver=none \
-          -v $(pwd):/workspace \
-          --workdir /workspace \
-          -e CFLAGS="${{ matrix.platform.cflags }}" \
-          -e LDFLAGS="-Wl,--as-needed" \
-          -e PYTHON="${{ matrix.python.interpreter }}" \
-          -e RUST_TOOLCHAIN="${{ env.RUST_TOOLCHAIN }}" \
-          -e METORJSON_COMPATIBILITY="musllinux_1_2" \
-          -e METORJSON_TAG="${{ matrix.platform.tag }}" \
-          -e METORJSON_FEATURES="${{ matrix.platform.features }}" \
-          -e RUSTFLAGS="${{ matrix.platform.rustflags }}" \
-          -e TARGET="${{ matrix.platform.target }}" \
-          --pull=newer \
-          "${{ matrix.platform.image }}" \
-          bash -c "ci/manylinux.sh"
-
-    - name: Store wheels
-      if: matrix.python.publish == true
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-      with:
-        name: "metorjson_musllinux_${{ matrix.platform.arch }}_${{ matrix.python.interpreter }}"
-        path: target/wheels
-        overwrite: true
-        retention-days: 1
-        if-no-files-found: "error"
-        compression-level: 0
+          if-no-files-found: "error"
+          compression-level: 0
 
   macos_aarch64:
     name: "macos_aarch64_python${{ matrix.python.version }}"
@@ -657,9 +609,7 @@ jobs:
       publish_gate,
       macos_aarch64,
       macos_universal2_aarch64,
-      manylinux_fedora,
-      manylinux_pypa,
-      musllinux,
+      linux,
       sdist,
       windows,
       windows_310,
