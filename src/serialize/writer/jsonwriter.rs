@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright ijl (2026)
 
+use crate::serialize::SerializeError;
+
 pub(crate) unsafe trait JsonWriter {
     fn as_mut_buffer_ptr(&mut self) -> *mut u8;
 
@@ -16,9 +18,9 @@ pub(crate) unsafe trait JsonWriter {
 
     fn put_slice(&mut self, src: &[u8]);
 
-    fn reserve(&mut self, len: usize);
+    fn reserve(&mut self, len: usize) -> Result<(), SerializeError>;
 
-    fn reserve_minimum(&mut self);
+    fn reserve_minimum(&mut self) -> Result<(), SerializeError>;
 
     fn quote(&mut self);
 }

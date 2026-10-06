@@ -4,6 +4,8 @@
 use crate::ffi::PyStrRef;
 
 pub(crate) enum SerializeError {
+    AllocationFailed,
+    OutputTooLarge,
     ArgsMissingPositional,
     ArgsMultipleDefault,
     ArgsMultipleOption,
@@ -32,7 +34,9 @@ impl SerializeError {
     pub const fn may_have_cause(&self) -> bool {
         match self {
             SerializeError::UnsupportedType(_) => true,
-            SerializeError::ArgsMissingPositional
+            SerializeError::AllocationFailed
+            | SerializeError::OutputTooLarge
+            | SerializeError::ArgsMissingPositional
             | SerializeError::ArgsMultipleDefault
             | SerializeError::ArgsMultipleOption
             | SerializeError::ArgsUnexpectedKeyword
@@ -60,6 +64,8 @@ impl SerializeError {
     #[inline(never)]
     pub fn to_pyunicode(&self) -> PyStrRef {
         match self {
+            SerializeError::AllocationFailed => PyStrRef::from_str("JSON output allocation failed"),
+            SerializeError::OutputTooLarge => PyStrRef::from_str("JSON output is too large"),
             SerializeError::ArgsMissingPositional => {
                 PyStrRef::from_str("dumps() missing 1 required positional argument: 'obj'")
             }

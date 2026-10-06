@@ -2,6 +2,7 @@
 # Copyright ijl (2020-2026), Ben Sully (2021), Nazar Kostetskyi (2022), Aviram Hassan (2020-2021), Marco Ribeiro (2020), Eric Jolibois (2021)
 # mypy: ignore-errors
 
+import json
 import sys
 
 import pytest
@@ -19,6 +20,26 @@ def numpy_default(obj):
 
 @pytest.mark.skipif(numpy is None, reason="numpy is not installed")
 class TestNumpy:
+    @pytest.mark.parametrize("option", [0, metorjson.OPT_INDENT_2])
+    @pytest.mark.parametrize("append_newline", [0, metorjson.OPT_APPEND_NEWLINE])
+    def test_numpy_array_float64_output_width(self, option, append_newline):
+        array = numpy.full(1000, -numpy.finfo(numpy.float64).tiny)
+        result = metorjson.dumps(
+            array,
+            option=metorjson.OPT_SERIALIZE_NUMPY | option | append_newline,
+        )
+        assert json.loads(result) == array.tolist()
+        assert result.endswith(b"\n") == bool(append_newline)
+
+    @pytest.mark.parametrize("shape", [(2,), (1, 2), (1, 1, 2)])
+    @pytest.mark.parametrize("option", [0, metorjson.OPT_INDENT_2])
+    def test_numpy_datetime_array_error(self, shape, option):
+        array = numpy.array(
+            ["2021-01-01", "10000-01-01"], dtype="datetime64[s]"
+        ).reshape(shape)
+        with pytest.raises(metorjson.JSONEncodeError, match="unrepresentable"):
+            metorjson.dumps(array, option=metorjson.OPT_SERIALIZE_NUMPY | option)
+
     def test_numpy_array_d1_uintp(self):
         low = numpy.iinfo(numpy.uintp).min
         high = numpy.iinfo(numpy.uintp).max

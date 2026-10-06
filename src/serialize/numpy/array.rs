@@ -121,71 +121,71 @@ where
     #[cold]
     #[inline(never)]
     pub fn write(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        buf.reserve_minimum();
+        buf.reserve_minimum()?;
         if !(self.depth >= self.dimensions() || self.shape()[self.depth] != 0) {
             cold_path!();
             buf.put_slice(b"[]");
             Ok(())
         } else if !self.children.is_empty() {
             cold_path!();
-            F::array_open(buf);
+            F::array_open(buf)?;
             for (idx, array) in self.children.iter().enumerate() {
                 if idx > 0 {
-                    F::item_separator(buf);
+                    F::item_separator(buf)?;
                 }
-                let _ = array.write(buf);
+                array.write(buf)?;
             }
-            F::array_close(buf);
+            F::array_close(buf)?;
             Ok(())
         } else {
             let len = self.num_items();
             match self.kind {
                 ItemType::F64 => {
-                    NumpyF64Array::new(slice!(self.data().cast::<f64>(), len)).write::<F>(buf);
+                    NumpyF64Array::new(slice!(self.data().cast::<f64>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::F32 => {
-                    NumpyF32Array::new(slice!(self.data().cast::<f32>(), len)).write::<F>(buf);
+                    NumpyF32Array::new(slice!(self.data().cast::<f32>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::F16 => {
-                    NumpyF16Array::new(slice!(self.data().cast::<u16>(), len)).write::<F>(buf);
+                    NumpyF16Array::new(slice!(self.data().cast::<u16>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::U64 => {
-                    NumpyU64Array::new(slice!(self.data().cast::<u64>(), len)).write::<F>(buf);
+                    NumpyU64Array::new(slice!(self.data().cast::<u64>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::U32 => {
-                    NumpyU32Array::new(slice!(self.data().cast::<u32>(), len)).write::<F>(buf);
+                    NumpyU32Array::new(slice!(self.data().cast::<u32>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::U16 => {
-                    NumpyU16Array::new(slice!(self.data().cast::<u16>(), len)).write::<F>(buf);
+                    NumpyU16Array::new(slice!(self.data().cast::<u16>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::U8 => {
-                    NumpyU8Array::new(slice!(self.data().cast::<u8>(), len)).write::<F>(buf);
+                    NumpyU8Array::new(slice!(self.data().cast::<u8>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::I64 => {
-                    NumpyI64Array::new(slice!(self.data().cast::<i64>(), len)).write::<F>(buf);
+                    NumpyI64Array::new(slice!(self.data().cast::<i64>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::I32 => {
-                    NumpyI32Array::new(slice!(self.data().cast::<i32>(), len)).write::<F>(buf);
+                    NumpyI32Array::new(slice!(self.data().cast::<i32>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::I16 => {
-                    NumpyI16Array::new(slice!(self.data().cast::<i16>(), len)).write::<F>(buf);
+                    NumpyI16Array::new(slice!(self.data().cast::<i16>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::I8 => {
-                    NumpyI8Array::new(slice!(self.data().cast::<i8>(), len)).write::<F>(buf);
+                    NumpyI8Array::new(slice!(self.data().cast::<i8>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::BOOL => {
-                    NumpyBoolArray::new(slice!(self.data().cast::<u8>(), len)).write::<F>(buf);
+                    NumpyBoolArray::new(slice!(self.data().cast::<u8>(), len)).write::<F>(buf)?;
                     Ok(())
                 }
                 ItemType::DATETIME64(unit) => NumpyDatetime64Array::new(
@@ -284,22 +284,20 @@ impl<'a> NumpyF64Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        // A float takes at most 24 bytes, plus four for pretty separators and
-        // the new indent. reserve_array already adds 16 per item and 64 extra
-        // bytes, preserving write_float64's 40-byte scratch-space requirement.
-        F::reserve_array(buf, self.data.len(), 24 + 4 - 16);
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 24)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_float64(buf, each);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -315,19 +313,20 @@ impl<'a> NumpyF32Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<f32>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 24)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_float32(buf, each);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -343,19 +342,20 @@ impl<'a> NumpyF16Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<u16>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 24)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_float32(buf, f16_to_f32(each));
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -371,19 +371,20 @@ impl<'a> NumpyU64Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<u64>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 20)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_u64(buf, each);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -399,19 +400,20 @@ impl<'a> NumpyU32Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<u32>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 10)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_u32(buf, each);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -427,19 +429,20 @@ impl<'a> NumpyU16Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<u16>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 5)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_u32(buf, each as u32);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -455,19 +458,20 @@ impl<'a> NumpyU8Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<u8>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 3)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_u32(buf, each as u32);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -483,19 +487,20 @@ impl<'a> NumpyI64Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<i64>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 20)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_i64(buf, each);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -511,19 +516,20 @@ impl<'a> NumpyI32Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<i32>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 11)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_i32(buf, each);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -539,19 +545,20 @@ impl<'a> NumpyI16Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<i16>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 6)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_i32(buf, each as i32);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -567,19 +574,20 @@ impl<'a> NumpyI8Array<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<i8>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 4)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             write_integer_i32(buf, each as i32);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -595,19 +603,20 @@ impl<'a> NumpyBoolArray<'a> {
 
     #[cold]
     #[inline(never)]
-    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) {
-        F::reserve_array(buf, self.data.len(), core::mem::size_of::<u8>());
-        F::array_open(buf);
+    pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
+        F::reserve_array(buf, self.data.len(), 5)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
             buf.put_bool(each != 0);
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
+        Ok(())
     }
 }
 
@@ -625,12 +634,12 @@ impl<'a> NumpyDatetime64Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 40);
-        F::array_open(buf);
+        F::reserve_array(buf, self.data.len(), 40)?;
+        F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
             if repeating {
-                F::item_separator(buf);
+                F::item_separator(buf)?;
             } else {
                 repeating = true;
             }
@@ -643,7 +652,7 @@ impl<'a> NumpyDatetime64Array<'a> {
                 buf,
             )
         }
-        F::array_close(buf);
+        F::array_close(buf)?;
         Ok(())
     }
 }

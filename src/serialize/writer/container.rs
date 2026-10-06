@@ -31,7 +31,8 @@ use crate::ffi::{
     PyTupleRef, PyTypeRef, PyUuidRef, PyVectorcall_NARGS,
 };
 
-const PER_ITEM_RESERVE: usize = 128;
+// A bulk estimate; each value reserves its own output before writing.
+const PER_ITEM_RESERVE: usize = 8;
 
 #[cold]
 #[inline(never)]
@@ -82,16 +83,16 @@ where
         formatter: F,
         state: SerializerState,
         default: Option<NonNull<pyo3_ffi::PyObject>>,
-    ) -> ContainerSerializer<F> {
-        ContainerSerializer::<F> {
+    ) -> Result<ContainerSerializer<F>, SerializeError> {
+        Ok(ContainerSerializer::<F> {
             formatter: formatter,
-            writer: BytesWriter::new(),
+            writer: BytesWriter::new()?,
             state: state,
             dict_opt: DictOption::from_state(state),
             recursion: 0,
             default_calls: 0,
             default: default,
-        }
+        })
     }
 }
 
@@ -103,10 +104,12 @@ where
         &mut self,
         ptr: *mut pyo3_ffi::PyObject,
     ) -> Result<NonNull<pyo3_ffi::PyObject>, SerializeError> {
-        match self.serialize(ptr) {
-            Ok(()) => Ok(self
-                .writer
-                .finish(opt_enabled!(self.state.opts(), APPEND_NEWLINE))),
+        let result = self.serialize(ptr).and_then(|()| {
+            self.writer
+                .finish(opt_enabled!(self.state.opts(), APPEND_NEWLINE))
+        });
+        match result {
+            Ok(bytes) => Ok(bytes),
             Err(err) => {
                 cold_path!();
                 self.writer.abort();
@@ -121,15 +124,15 @@ where
         key: &str,
         value: *mut pyo3_ffi::PyObject,
     ) -> Result<(), SerializeError> {
-        self.write_escaped_str(key);
-        F::map_key_value_separator(&mut self.writer);
+        self.write_escaped_str(key)?;
+        F::map_key_value_separator(&mut self.writer)?;
         self.serialize(value)
     }
 
     #[inline(always)]
     fn serialize_tuple(&mut self, ob: PyTupleRef) -> Result<(), SerializeError> {
         if ob.len() == 0 {
-            self.writer.reserve_minimum();
+            self.writer.reserve_minimum()?;
             self.writer.put_slice(b"[]");
             Ok(())
         } else {
@@ -145,7 +148,7 @@ where
             return Err(SerializeError::RecursionLimit);
         }
         if ob.len() == 0 {
-            self.writer.reserve_minimum();
+            self.writer.reserve_minimum()?;
             self.writer.put_slice(b"[]");
             Ok(())
         } else {
@@ -161,17 +164,17 @@ where
     ) -> Result<(), SerializeError> {
         self.recursion += 1;
         assume!(array_iter.len() > 0);
-        F::reserve_array(&mut self.writer, array_iter.len(), PER_ITEM_RESERVE);
-        F::array_open(&mut self.writer);
+        F::reserve_array(&mut self.writer, array_iter.len(), PER_ITEM_RESERVE)?;
+        F::array_open(&mut self.writer)?;
 
         self.serialize(array_iter.next().unwrap().as_ptr())?;
 
         for each in array_iter {
-            F::item_separator(&mut self.writer);
+            F::item_separator(&mut self.writer)?;
             self.serialize(each.as_ptr())?;
         }
 
-        F::array_close(&mut self.writer);
+        F::array_close(&mut self.writer)?;
         self.recursion -= 1;
         Ok(())
     }
@@ -183,7 +186,7 @@ where
             return Err(SerializeError::RecursionLimit);
         }
         if dict.len() == 0 {
-            self.writer.reserve_minimum();
+            self.writer.reserve_minimum()?;
             self.writer.put_slice(b"{}");
             Ok(())
         } else {
@@ -201,13 +204,13 @@ where
     #[inline(never)]
     fn serialize_dict_generic(&mut self, dict: PyDictRef) -> Result<(), SerializeError> {
         let map_iter = PyDictIterator::from_dict(dict).fuse();
-        F::reserve_map(&mut self.writer, map_iter.len(), PER_ITEM_RESERVE);
-        F::map_open(&mut self.writer);
+        F::reserve_map(&mut self.writer, map_iter.len(), PER_ITEM_RESERVE)?;
+        F::map_open(&mut self.writer)?;
         let mut repeating = false;
 
         for (key, value) in map_iter {
             if repeating {
-                F::item_separator(&mut self.writer);
+                F::item_separator(&mut self.writer)?;
             } else {
                 repeating = true;
             }
@@ -219,11 +222,11 @@ where
                     return Err(SerializeError::KeyMustBeStr);
                 }
             }
-            F::map_key_value_separator(&mut self.writer);
+            F::map_key_value_separator(&mut self.writer)?;
             self.serialize(ptr)?;
         }
 
-        F::map_close(&mut self.writer);
+        F::map_close(&mut self.writer)?;
         Ok(())
     }
 
@@ -232,19 +235,19 @@ where
         &mut self,
         items: &Vec<(&str, *mut crate::ffi::PyObject)>,
     ) -> Result<(), SerializeError> {
-        F::reserve_map(&mut self.writer, items.len(), PER_ITEM_RESERVE);
-        F::map_open(&mut self.writer);
+        F::reserve_map(&mut self.writer, items.len(), PER_ITEM_RESERVE)?;
+        F::map_open(&mut self.writer)?;
         let mut repeating = false;
         for (key, val) in items.iter().fuse() {
             if repeating {
-                F::item_separator(&mut self.writer);
+                F::item_separator(&mut self.writer)?;
             } else {
                 repeating = true;
             }
             self.serialize_pair(key, *val)?;
         }
 
-        F::map_close(&mut self.writer);
+        F::map_close(&mut self.writer)?;
         Ok(())
     }
 
@@ -327,7 +330,7 @@ where
             cold_path!();
             return Err(SerializeError::RecursionLimit);
         }
-        self.writer.reserve_minimum();
+        self.writer.reserve_minimum()?;
         let dict = unsafe { PyObject_GetAttr(ptr, DICT_STR) };
         let ob_type = unsafe { PyObject_Type(ptr) };
         if dict.is_null() {
@@ -364,12 +367,10 @@ where
             return Ok(());
         }
 
-        F::map_open(&mut self.writer);
-
-        let mut repeating = false;
-
         let map_iter = PyDictIterator::from_dict(dict).fuse();
-        F::reserve_map(&mut self.writer, map_iter.len(), PER_ITEM_RESERVE);
+        F::reserve_map(&mut self.writer, map_iter.len(), PER_ITEM_RESERVE)?;
+        F::map_open(&mut self.writer)?;
+        let mut repeating = false;
         for (key, value) in map_iter {
             // key
             match PyStrRef::from_ptr(key.as_ptr())
@@ -390,18 +391,18 @@ where
                     }
 
                     if repeating {
-                        F::item_separator(&mut self.writer);
+                        F::item_separator(&mut self.writer)?;
                     } else {
                         repeating = true;
                     }
-                    self.write_escaped_str(uni);
+                    self.write_escaped_str(uni)?;
                 }
             }
-            F::map_key_value_separator(&mut self.writer);
+            F::map_key_value_separator(&mut self.writer)?;
             self.serialize(value.as_ptr())?;
         }
 
-        F::map_close(&mut self.writer);
+        F::map_close(&mut self.writer)?;
         Ok(())
     }
 
@@ -423,8 +424,8 @@ where
             self.writer.put_slice(b"{}");
             return Ok(());
         }
-        F::reserve_map(&mut self.writer, map_iter.len(), PER_ITEM_RESERVE);
-        F::map_open(&mut self.writer);
+        F::reserve_map(&mut self.writer, map_iter.len(), PER_ITEM_RESERVE)?;
+        F::map_open(&mut self.writer)?;
 
         let mut repeating = false;
         for (attr, field) in map_iter {
@@ -453,14 +454,14 @@ where
             }
 
             if repeating {
-                F::item_separator(&mut self.writer);
+                F::item_separator(&mut self.writer)?;
             } else {
                 repeating = true;
             }
             self.serialize_pair(key_as_str, value)?;
         }
 
-        F::map_close(&mut self.writer);
+        F::map_close(&mut self.writer)?;
         Ok(())
     }
 
@@ -538,7 +539,7 @@ where
         {
             match ob.as_str() {
                 Some(uni) => {
-                    self.write_escaped_str(uni);
+                    self.write_escaped_str(uni)?;
                     Ok(())
                 }
                 None => {
@@ -555,7 +556,7 @@ where
         {
             match ob.as_str() {
                 Some(uni) => {
-                    self.write_escaped_str(uni);
+                    self.write_escaped_str(uni)?;
                     Ok(())
                 }
                 None => {
@@ -567,12 +568,14 @@ where
     }
 
     #[inline(always)]
-    fn write_escaped_str(&mut self, val: &str) {
+    fn write_escaped_str(&mut self, val: &str) -> Result<(), SerializeError> {
         unsafe {
-            self.writer.reserve(val.len() * 8 + 32);
+            self.writer
+                .reserve(val.len().saturating_mul(8).saturating_add(32))?;
             let written = format_escaped_str(&mut self.writer, val);
             self.writer.advance_mut(written);
         }
+        Ok(())
     }
 
     #[inline(always)]
@@ -648,15 +651,13 @@ where
 
     #[inline(always)]
     pub fn serialize(&mut self, ptr: *mut pyo3_ffi::PyObject) -> Result<(), SerializeError> {
-        // Variable-length siblings can consume the parent's initial estimate.
-        // Guard bounded scalar writes here; strings and containers already
-        // reserve their own output, so their fast paths need no duplicate check.
+        // Guard every value, including future type-dispatch arms.
+        self.writer.reserve_minimum()?;
         match pyobject_to_obtype_likely(PyTypeRef::from_pyobject(ptr)) {
             Some(ObType::Str) => {
                 self.serialize_str(unsafe { PyStrRef::from_ptr_unchecked(ptr) })?
             }
             Some(ObType::Int) => {
-                self.writer.reserve_minimum();
                 serialize_int(
                     &mut self.writer,
                     unsafe { PyIntRef::from_ptr_unchecked(ptr) },
@@ -664,15 +665,12 @@ where
                 )?;
             }
             Some(ObType::Bool) => {
-                self.writer.reserve_minimum();
                 self.serialize_bool(unsafe { PyBoolRef::from_ptr_unchecked(ptr) })
             }
             Some(ObType::None) => {
-                self.writer.reserve_minimum();
                 self.serialize_none();
             }
             Some(ObType::Float) => {
-                self.writer.reserve_minimum();
                 serialize_float(&mut self.writer, unsafe {
                     PyFloatRef::from_ptr_unchecked(ptr)
                 });
@@ -684,13 +682,11 @@ where
                 self.serialize_map(unsafe { PyDictRef::from_ptr_unchecked(ptr) })?
             }
             Some(ObType::Datetime) => {
-                self.writer.reserve_minimum();
                 self.serialize_datetime(unsafe { PyDateTimeRef::from_ptr_unchecked(ptr) })?;
             }
             Some(_) => unreachable_unchecked!(),
             None => {
                 cold_path!();
-                self.writer.reserve_minimum();
                 self.serialize_unlikely(ptr)?
             }
         }

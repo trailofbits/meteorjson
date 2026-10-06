@@ -24,11 +24,11 @@ pub(crate) fn serialize(
 ) -> Result<core::ptr::NonNull<pyo3_ffi::PyObject>, SerializeError> {
     if opt_disabled!(opts, crate::opt::INDENT_2) {
         let mut serializer =
-            ContainerSerializer::new(CompactFormatter, state::SerializerState::new(opts), default);
+            ContainerSerializer::new(CompactFormatter, state::SerializerState::new(opts), default)?;
         serializer.write(ptr)
     } else {
         let mut serializer =
-            ContainerSerializer::new(IndentFormatter, state::SerializerState::new(opts), default);
+            ContainerSerializer::new(IndentFormatter, state::SerializerState::new(opts), default)?;
         serializer.write(ptr)
     }
 }

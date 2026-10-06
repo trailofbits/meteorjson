@@ -3,6 +3,7 @@
 
 use super::jsonwriter::JsonWriter;
 use crate::ffi::{PyBytes_FromStringAndSize, PyObject};
+use crate::serialize::SerializeError;
 use crate::util::usize_to_isize;
 use core::ptr::NonNull;
 
@@ -14,6 +15,7 @@ const BUFFER_LENGTH: usize = 4096;
 
 const OVERALLOCATION: usize = 64;
 const MINIMUM_RESERVE: usize = OVERALLOCATION * 2;
+const MAX_CAPACITY: usize = (isize::MAX as usize) - 1;
 
 pub(crate) struct BytesWriter {
     #[cfg(CPython)]
@@ -21,18 +23,15 @@ pub(crate) struct BytesWriter {
     #[cfg(not(CPython))]
     bytes: *mut u8,
     cap: usize,
-    // Cached cutoff keeps the common bounded-scalar check to one comparison.
-    reserve_boundary: usize,
     len: usize,
     indent: usize,
 }
 
 impl BytesWriter {
     #[inline]
-    pub fn new() -> Self {
-        BytesWriter {
+    pub fn new() -> Result<Self, SerializeError> {
+        let writer = BytesWriter {
             cap: BUFFER_LENGTH,
-            reserve_boundary: BUFFER_LENGTH - MINIMUM_RESERVE,
             len: 0,
             indent: 0,
             #[cfg(CPython)]
@@ -42,13 +41,17 @@ impl BytesWriter {
             },
             #[cfg(not(CPython))]
             bytes: unsafe { crate::ffi::PyMem_Malloc(BUFFER_LENGTH).cast::<u8>() },
+        };
+        if writer.bytes.is_null() {
+            return Err(SerializeError::AllocationFailed);
         }
+        Ok(writer)
     }
 
     #[cfg(CPython)]
     pub fn abort(&mut self) {
         unsafe {
-            crate::ffi::Py_DECREF(self.bytes.cast::<PyObject>());
+            crate::ffi::Py_XDECREF(self.bytes.cast::<PyObject>());
         }
     }
 
@@ -59,46 +62,43 @@ impl BytesWriter {
         }
     }
 
-    fn append_and_terminate(&mut self, append: bool) {
-        // Final output may end at a container boundary. Reserve the optional
-        // newline and the CPython NUL terminator before acquiring the pointer.
-        self.reserve(2);
-        unsafe {
-            if append {
+    fn append_and_terminate(&mut self, append: bool) -> Result<(), SerializeError> {
+        if append {
+            self.reserve(1)?;
+            unsafe {
                 core::ptr::write(self.buffer_ptr(), b'\n');
-                self.len += 1;
             }
-            #[cfg(CPython)]
+            self.len += 1;
+        }
+        // CPython allocates an extra byte for the NUL terminator.
+        #[cfg(CPython)]
+        unsafe {
             core::ptr::write(self.buffer_ptr(), 0);
         }
+        Ok(())
     }
 
     #[cfg(CPython)]
     #[inline]
-    pub fn finish(&mut self, append: bool) -> NonNull<PyObject> {
-        unsafe {
-            self.append_and_terminate(append);
-            crate::ffi::Py_SET_SIZE(
-                self.bytes.cast::<crate::ffi::PyVarObject>(),
-                usize_to_isize(self.len),
-            );
-            self.resize(self.len);
-            NonNull::new_unchecked(self.bytes.cast::<PyObject>())
-        }
+    pub fn finish(&mut self, append: bool) -> Result<NonNull<PyObject>, SerializeError> {
+        self.append_and_terminate(append)?;
+        // Resize before changing Py_SIZE so CPython actually releases excess capacity.
+        self.resize(self.len)?;
+        Ok(unsafe { NonNull::new_unchecked(self.bytes.cast::<PyObject>()) })
     }
 
     #[cfg(not(CPython))]
     #[inline]
-    pub fn finish(&mut self, append: bool) -> NonNull<PyObject> {
+    pub fn finish(&mut self, append: bool) -> Result<NonNull<PyObject>, SerializeError> {
+        self.append_and_terminate(append)?;
         unsafe {
-            self.append_and_terminate(append);
             let bytes = PyBytes_FromStringAndSize(
                 self.bytes.cast::<i8>().cast_const(),
                 usize_to_isize(self.len),
             );
-            debug_assert!(!bytes.is_null());
+            let bytes = NonNull::new(bytes).ok_or(SerializeError::AllocationFailed)?;
             crate::ffi::PyMem_Free(self.bytes.cast::<core::ffi::c_void>());
-            nonnull!(bytes)
+            Ok(bytes)
         }
     }
 
@@ -117,42 +117,50 @@ impl BytesWriter {
 
     #[cfg(CPython)]
     #[inline]
-    pub fn resize(&mut self, len: usize) {
-        self.cap = len;
-        self.reserve_boundary = len.saturating_sub(MINIMUM_RESERVE);
-        unsafe {
+    pub fn resize(&mut self, len: usize) -> Result<(), SerializeError> {
+        let result = unsafe {
             crate::ffi::_PyBytes_Resize(
                 (&raw mut self.bytes).cast::<*mut PyObject>(),
                 usize_to_isize(len),
-            );
+            )
+        };
+        if result != 0 {
+            return Err(SerializeError::AllocationFailed);
         }
+        self.cap = len;
+        Ok(())
     }
 
     #[cfg(not(CPython))]
     #[inline]
-    pub fn resize(&mut self, len: usize) {
-        self.cap = len;
-        self.reserve_boundary = len.saturating_sub(MINIMUM_RESERVE);
-        unsafe {
-            self.bytes =
-                crate::ffi::PyMem_Realloc(self.bytes.cast::<core::ffi::c_void>(), len).cast::<u8>();
-            debug_assert!(!self.bytes.is_null());
+    pub fn resize(&mut self, len: usize) -> Result<(), SerializeError> {
+        let bytes = unsafe {
+            crate::ffi::PyMem_Realloc(self.bytes.cast::<core::ffi::c_void>(), len).cast::<u8>()
+        };
+        if bytes.is_null() {
+            return Err(SerializeError::AllocationFailed);
         }
+        self.bytes = bytes;
+        self.cap = len;
+        Ok(())
     }
 
     #[inline(never)]
-    fn grow(&mut self, len: usize) {
+    fn grow(&mut self, len: usize) -> Result<(), SerializeError> {
+        if len >= MAX_CAPACITY {
+            return Err(SerializeError::OutputTooLarge);
+        }
         let mut cap = self.cap;
         while len >= cap {
-            cap = cap.checked_mul(2).expect("JSON output is too large");
+            cap = cap.saturating_mul(2).min(MAX_CAPACITY);
         }
-        self.resize(cap);
+        self.resize(cap)
     }
 
     #[cfg(feature = "inline_int")]
     #[inline]
     pub fn put_bool(&mut self, val: bool) {
-        debug_assert!(self.cap - self.len > 8);
+        debug_assert!(self.cap.saturating_sub(self.len) > 8);
         unsafe {
             const TRUE: (u64, usize) = (u64::from_ne_bytes(*b"true0000"), 4);
             const FALSE: (u64, usize) = (u64::from_ne_bytes(*b"false000"), 5);
@@ -166,7 +174,7 @@ impl BytesWriter {
     #[cfg(not(feature = "inline_int"))]
     #[inline]
     pub fn put_bool(&mut self, val: bool) {
-        debug_assert!(self.cap - self.len > 8);
+        debug_assert!(self.cap.saturating_sub(self.len) > 8);
         self.put_slice(core::hint::select_unpredictable(val, b"true", b"false"));
     }
 
@@ -201,7 +209,7 @@ unsafe impl JsonWriter for BytesWriter {
 
     #[inline]
     fn remaining_mut(&self) -> usize {
-        self.cap - self.len
+        self.cap.saturating_sub(self.len)
     }
 
     #[inline]
@@ -234,22 +242,17 @@ unsafe impl JsonWriter for BytesWriter {
         }
     }
     #[inline(always)]
-    fn reserve(&mut self, len: usize) {
-        // Compare available capacity before adding, so overflow handling stays
-        // off the common path and release builds cannot wrap the target length.
-        if len >= self.cap - self.len {
+    fn reserve(&mut self, len: usize) -> Result<(), SerializeError> {
+        if len >= self.cap.saturating_sub(self.len) {
             cold_path!();
-            let end_length = self.len.checked_add(len).expect("JSON output is too large");
-            self.grow(end_length);
+            self.grow(self.len.saturating_add(len))?;
         }
+        Ok(())
     }
 
     #[inline]
-    fn reserve_minimum(&mut self) {
-        if self.len >= self.reserve_boundary {
-            cold_path!();
-            self.reserve(MINIMUM_RESERVE);
-        }
+    fn reserve_minimum(&mut self) -> Result<(), SerializeError> {
+        self.reserve(MINIMUM_RESERVE)
     }
 
     fn quote(&mut self) {
@@ -259,7 +262,7 @@ unsafe impl JsonWriter for BytesWriter {
     #[cfg(feature = "inline_int")]
     #[inline]
     fn put_null(&mut self) {
-        debug_assert!(self.cap - self.len > 8);
+        debug_assert!(self.cap.saturating_sub(self.len) > 8);
         unsafe {
             const VAL: u32 = u32::from_ne_bytes(*b"null");
             #[allow(clippy::cast_ptr_alignment)]
@@ -271,32 +274,48 @@ unsafe impl JsonWriter for BytesWriter {
     #[cfg(not(feature = "inline_int"))]
     #[inline]
     fn put_null(&mut self) {
-        debug_assert!(self.cap - self.len > 8);
+        debug_assert!(self.cap.saturating_sub(self.len) > 8);
         self.put_slice(b"null");
     }
 }
 
 pub(crate) trait WriteFormatter {
-    fn array_open(writer: &mut BytesWriter);
+    fn array_open(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
-    fn array_close(writer: &mut BytesWriter);
+    fn array_close(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
-    fn map_open(writer: &mut BytesWriter);
+    fn map_open(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
-    fn map_key_value_separator(writer: &mut BytesWriter);
+    fn map_key_value_separator(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
-    fn map_close(writer: &mut BytesWriter);
+    fn map_close(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
-    fn item_separator(writer: &mut BytesWriter);
+    fn item_separator(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
+    // Typed arrays pass the maximum JSON output width, excluding separators.
+    // Python containers use an estimate and reserve each value separately.
     #[inline]
-    fn reserve_array(writer: &mut BytesWriter, num_items: usize, bytes_per_item: usize) {
-        writer.reserve(OVERALLOCATION + (num_items * (bytes_per_item + writer.indent + 16)));
+    fn reserve_array(
+        writer: &mut BytesWriter,
+        num_items: usize,
+        max_item_width: usize,
+    ) -> Result<(), SerializeError> {
+        let item_width = max_item_width.saturating_add(writer.indent).saturating_add(4);
+        writer.reserve(OVERALLOCATION.saturating_add(num_items.saturating_mul(item_width)))
     }
 
     #[inline]
-    fn reserve_map(writer: &mut BytesWriter, num_items: usize, bytes_per_item: usize) {
-        writer.reserve(2 * (OVERALLOCATION + (num_items * (bytes_per_item + writer.indent + 16))));
+    fn reserve_map(
+        writer: &mut BytesWriter,
+        num_items: usize,
+        max_item_width: usize,
+    ) -> Result<(), SerializeError> {
+        let item_width = max_item_width.saturating_add(writer.indent).saturating_add(4);
+        writer.reserve(
+            OVERALLOCATION
+                .saturating_add(num_items.saturating_mul(item_width))
+                .saturating_mul(2),
+        )
     }
 }
 
@@ -305,41 +324,45 @@ pub(crate) struct CompactFormatter;
 
 impl WriteFormatter for CompactFormatter {
     #[inline]
-    fn array_open(writer: &mut BytesWriter) {
-        debug_assert!(writer.remaining_mut() > 8);
+    fn array_open(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve_minimum()?;
         writer.put_u8(b'[');
+        Ok(())
     }
 
     #[inline]
-    fn array_close(writer: &mut BytesWriter) {
-        // Children can consume the opening reservation. Each close owns its
-        // capacity check, including slack for the following scalar/separator.
-        writer.reserve_minimum();
+    fn array_close(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve_minimum()?;
         writer.put_u8(b']');
+        Ok(())
     }
 
     #[inline]
-    fn map_open(writer: &mut BytesWriter) {
-        debug_assert!(writer.remaining_mut() > 8);
+    fn map_open(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve_minimum()?;
         writer.put_u8(b'{');
+        Ok(())
     }
 
     #[inline]
-    fn map_key_value_separator(writer: &mut BytesWriter) {
-        debug_assert!(writer.remaining_mut() > 8);
+    fn map_key_value_separator(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve_minimum()?;
         writer.put_u8(b':');
+        Ok(())
     }
 
     #[inline]
-    fn map_close(writer: &mut BytesWriter) {
-        writer.reserve_minimum();
+    fn map_close(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve_minimum()?;
         writer.put_u8(b'}');
+        Ok(())
     }
 
     #[inline]
-    fn item_separator(writer: &mut BytesWriter) {
-        debug_assert!(writer.remaining_mut() > 8);
+    fn item_separator(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve_minimum()?;
         writer.put_u8(b',');
+        Ok(())
     }
 }
 
@@ -348,51 +371,57 @@ pub(crate) struct IndentFormatter;
 
 impl WriteFormatter for IndentFormatter {
     #[inline]
-    fn array_open(writer: &mut BytesWriter) {
+    fn array_open(writer: &mut BytesWriter) -> Result<(), SerializeError> {
         writer.indent();
-        writer.reserve(OVERALLOCATION + writer.indent);
+        writer.reserve(OVERALLOCATION.saturating_add(writer.indent))?;
         writer.put_u8(b'[');
         writer.put_u8(b'\n');
         writer.put_indent();
+        Ok(())
     }
 
     #[inline]
-    fn array_close(writer: &mut BytesWriter) {
+    fn array_close(writer: &mut BytesWriter) -> Result<(), SerializeError> {
         writer.dedent();
-        writer.reserve(OVERALLOCATION + writer.indent);
+        writer.reserve(OVERALLOCATION.saturating_add(writer.indent))?;
         writer.put_u8(b'\n');
         writer.put_indent();
         writer.put_u8(b']');
+        Ok(())
     }
 
     #[inline]
-    fn map_open(writer: &mut BytesWriter) {
+    fn map_open(writer: &mut BytesWriter) -> Result<(), SerializeError> {
         writer.indent();
-        writer.reserve(OVERALLOCATION + writer.indent);
+        writer.reserve(OVERALLOCATION.saturating_add(writer.indent))?;
         writer.put_u8(b'{');
         writer.put_u8(b'\n');
         writer.put_indent();
+        Ok(())
     }
 
     #[inline]
-    fn map_key_value_separator(writer: &mut BytesWriter) {
-        debug_assert!(writer.remaining_mut() > 8);
+    fn map_key_value_separator(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve_minimum()?;
         writer.put_slice(b": ");
+        Ok(())
     }
 
     #[inline]
-    fn map_close(writer: &mut BytesWriter) {
+    fn map_close(writer: &mut BytesWriter) -> Result<(), SerializeError> {
         writer.dedent();
-        writer.reserve(OVERALLOCATION + writer.indent);
+        writer.reserve(OVERALLOCATION.saturating_add(writer.indent))?;
         writer.put_u8(b'\n');
         writer.put_indent();
         writer.put_u8(b'}');
+        Ok(())
     }
 
     #[inline]
-    fn item_separator(writer: &mut BytesWriter) {
-        writer.reserve(OVERALLOCATION + writer.indent);
+    fn item_separator(writer: &mut BytesWriter) -> Result<(), SerializeError> {
+        writer.reserve(OVERALLOCATION.saturating_add(writer.indent))?;
         writer.put_slice(b",\n");
         writer.put_indent();
+        Ok(())
     }
 }

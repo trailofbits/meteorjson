@@ -34,6 +34,9 @@ pub(crate) fn raise_loads_exception(err: DeserializeError) -> *mut PyObject {
 #[cfg(Py_3_12)]
 #[cfg_attr(feature = "optimize", optimize(size))]
 pub(crate) fn raise_dumps_exception(err: SerializeError) -> *mut PyObject {
+    if matches!(err, SerializeError::AllocationFailed) {
+        return unsafe { pyo3_ffi::PyErr_NoMemory() };
+    }
     unsafe {
         let cause_exc: *mut PyObject = if err.may_have_cause() {
             crate::ffi::PyErr_GetRaisedException()
@@ -58,6 +61,9 @@ pub(crate) fn raise_dumps_exception(err: SerializeError) -> *mut PyObject {
 #[cfg(not(Py_3_12))]
 #[cfg_attr(feature = "optimize", optimize(size))]
 pub(crate) fn raise_dumps_exception(err: SerializeError) -> *mut PyObject {
+    if matches!(err, SerializeError::AllocationFailed) {
+        return unsafe { pyo3_ffi::PyErr_NoMemory() };
+    }
     unsafe {
         let may_have_cause = err.may_have_cause();
         let mut cause_tp: *mut PyObject = null_mut();
