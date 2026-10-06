@@ -3,7 +3,9 @@
 # mypy: ignore-errors
 
 import json
+import subprocess
 import sys
+import textwrap
 
 import pytest
 
@@ -30,6 +32,54 @@ class TestNumpy:
         )
         assert json.loads(result) == array.tolist()
         assert result.endswith(b"\n") == bool(append_newline)
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="requires Linux RLIMIT_AS")
+    def test_numpy_array_float64_allocation_error(self):
+        # Limit a child process so allocation failure cannot kill the test runner.
+        code = textwrap.dedent(
+            """
+            import os
+            import resource
+            from pathlib import Path
+
+            import numpy
+            import metorjson
+
+            array = numpy.full(1_000_000, 1.0, dtype=numpy.float64)
+            # Initialize NumPy serializer state before imposing the limit.
+            assert metorjson.dumps(
+                array[:1], option=metorjson.OPT_SERIALIZE_NUMPY
+            ) == b"[1.0]"
+            old_limit = resource.getrlimit(resource.RLIMIT_AS)
+            pages = int(Path("/proc/self/statm").read_text().split()[0])
+            virtual_size = pages * os.sysconf("SC_PAGE_SIZE")
+            # Enough room for the initial writer, but not the array reservation.
+            resource.setrlimit(
+                resource.RLIMIT_AS, (virtual_size + 8 * 1024 * 1024, old_limit[1])
+            )
+            try:
+                try:
+                    metorjson.dumps(array, option=metorjson.OPT_SERIALIZE_NUMPY)
+                except MemoryError:
+                    pass
+                else:
+                    raise AssertionError("expected output allocation to fail")
+            finally:
+                resource.setrlimit(resource.RLIMIT_AS, old_limit)
+            # The interpreter and serializer remain usable after the error.
+            assert metorjson.dumps(
+                array[:1], option=metorjson.OPT_SERIALIZE_NUMPY
+            ) == b"[1.0]"
+            """
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
 
     @pytest.mark.parametrize("shape", [(2,), (1, 2), (1, 1, 2)])
     @pytest.mark.parametrize("option", [0, metorjson.OPT_INDENT_2])
