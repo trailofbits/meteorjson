@@ -300,7 +300,9 @@ pub(crate) trait WriteFormatter {
         num_items: usize,
         max_item_width: usize,
     ) -> Result<(), SerializeError> {
-        let item_width = max_item_width.saturating_add(writer.indent).saturating_add(4);
+        let item_width = max_item_width
+            .saturating_add(writer.indent)
+            .saturating_add(4);
         writer.reserve(OVERALLOCATION.saturating_add(num_items.saturating_mul(item_width)))
     }
 
@@ -310,7 +312,9 @@ pub(crate) trait WriteFormatter {
         num_items: usize,
         max_item_width: usize,
     ) -> Result<(), SerializeError> {
-        let item_width = max_item_width.saturating_add(writer.indent).saturating_add(4);
+        let item_width = max_item_width
+            .saturating_add(writer.indent)
+            .saturating_add(4);
         writer.reserve(
             OVERALLOCATION
                 .saturating_add(num_items.saturating_mul(item_width))
