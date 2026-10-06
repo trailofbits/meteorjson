@@ -12,7 +12,7 @@ from timeit import timeit
 
 from tabulate import tabulate
 
-import metorjson
+import meteorjson
 
 if hasattr(os, "sched_setaffinity"):
     os.sched_setaffinity(os.getpid(), {0, 1})
@@ -27,22 +27,22 @@ def read_fixture_obj(filename):
         contents = lzma.decompress(path.read_bytes())
     else:
         contents = path.read_bytes()
-    return metorjson.loads(contents)
+    return meteorjson.loads(contents)
 
 
 filename = sys.argv[1] if len(sys.argv) >= 1 else ""
 
 data = read_fixture_obj(f"{filename}.json.xz")
 
-headers = ("Library", "compact (ms)", "pretty (ms)", "vs. metorjson")
+headers = ("Library", "compact (ms)", "pretty (ms)", "vs. meteorjson")
 
-LIBRARIES = ("metorjson", "json")
+LIBRARIES = ("meteorjson", "json")
 
-output_in_kib_compact = len(metorjson.dumps(data)) / 1024
-output_in_kib_pretty = len(metorjson.dumps(data, option=metorjson.OPT_INDENT_2)) / 1024
+output_in_kib_compact = len(meteorjson.dumps(data)) / 1024
+output_in_kib_pretty = len(meteorjson.dumps(data, option=meteorjson.OPT_INDENT_2)) / 1024
 
-# minimum 2s runtime for metorjson compact
-ITERATIONS = int(2 / (timeit(lambda: metorjson.dumps(data), number=20) / 20))
+# minimum 2s runtime for meteorjson compact
+ITERATIONS = int(2 / (timeit(lambda: meteorjson.dumps(data), number=20) / 20))
 
 print(
     f"{output_in_kib_compact:,.0f}KiB compact, {output_in_kib_pretty:,.0f}KiB pretty, {ITERATIONS} iterations"
@@ -56,7 +56,7 @@ def per_iter_latency(val):
 
 
 def test_correctness(serialized):
-    return metorjson.loads(serialized) == data
+    return meteorjson.loads(serialized) == data
 
 
 table = []
@@ -72,14 +72,14 @@ for lib_name in LIBRARIES:
             number=ITERATIONS,
         )
         correct = test_correctness(json.dumps(data, indent=2).encode("utf-8"))
-    elif lib_name == "metorjson":
-        time_compact = timeit(lambda: metorjson.dumps(data), number=ITERATIONS)
+    elif lib_name == "meteorjson":
+        time_compact = timeit(lambda: meteorjson.dumps(data), number=ITERATIONS)
         time_pretty = timeit(
-            lambda: metorjson.dumps(data, None, metorjson.OPT_INDENT_2),
+            lambda: meteorjson.dumps(data, None, meteorjson.OPT_INDENT_2),
             number=ITERATIONS,
         )
-        correct = test_correctness(metorjson.dumps(data, None, metorjson.OPT_INDENT_2))
-        metorjson_time_pretty = per_iter_latency(time_pretty)
+        correct = test_correctness(meteorjson.dumps(data, None, meteorjson.OPT_INDENT_2))
+        meteorjson_time_pretty = per_iter_latency(time_pretty)
     else:
         raise NotImplementedError
 
@@ -89,19 +89,19 @@ for lib_name in LIBRARIES:
     else:
         time_pretty = per_iter_latency(time_pretty)
 
-    if lib_name == "metorjson":
-        compared_to_metorjson = 1
+    if lib_name == "meteorjson":
+        compared_to_meteorjson = 1
     elif time_pretty:
-        compared_to_metorjson = time_pretty / metorjson_time_pretty
+        compared_to_meteorjson = time_pretty / meteorjson_time_pretty
     else:
-        compared_to_metorjson = None
+        compared_to_meteorjson = None
 
     table.append(
         (
             lib_name,
             f"{time_compact:,.2f}" if time_compact else "",
             f"{time_pretty:,.2f}" if time_pretty else "",
-            f"{compared_to_metorjson:,.1f}" if compared_to_metorjson else "",
+            f"{compared_to_meteorjson:,.1f}" if compared_to_meteorjson else "",
         )
     )
 

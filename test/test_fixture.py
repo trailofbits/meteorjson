@@ -3,7 +3,7 @@
 
 import pytest
 
-import metorjson
+import meteorjson
 
 from .util import needs_data, read_fixture_bytes, read_fixture_str
 
@@ -15,8 +15,8 @@ class TestFixture:
         loads(),dumps() twitter.json
         """
         val = read_fixture_str("twitter.json.xz")
-        read = metorjson.loads(val)
-        assert metorjson.loads(metorjson.dumps(read)) == read
+        read = meteorjson.loads(val)
+        assert meteorjson.loads(meteorjson.dumps(read)) == read
 
     @needs_data
     def test_canada(self):
@@ -24,24 +24,24 @@ class TestFixture:
         loads(), dumps() canada.json
         """
         val = read_fixture_str("canada.json.xz")
-        read = metorjson.loads(val)
-        assert metorjson.loads(metorjson.dumps(read)) == read
+        read = meteorjson.loads(val)
+        assert meteorjson.loads(meteorjson.dumps(read)) == read
 
     def test_citm_catalog(self):
         """
         loads(), dumps() citm_catalog.json
         """
         val = read_fixture_str("citm_catalog.json.xz")
-        read = metorjson.loads(val)
-        assert metorjson.loads(metorjson.dumps(read)) == read
+        read = meteorjson.loads(val)
+        assert meteorjson.loads(meteorjson.dumps(read)) == read
 
     def test_github(self):
         """
         loads(), dumps() github.json
         """
         val = read_fixture_str("github.json.xz")
-        read = metorjson.loads(val)
-        assert metorjson.loads(metorjson.dumps(read)) == read
+        read = meteorjson.loads(val)
+        assert meteorjson.loads(meteorjson.dumps(read)) == read
 
     def test_blns(self):
         """
@@ -52,5 +52,5 @@ class TestFixture:
         val = read_fixture_bytes("blns.txt.xz")
         for line in val.split(b"\n"):
             if line and not line.startswith(b"#"):
-                with pytest.raises(metorjson.JSONDecodeError):
-                    _ = metorjson.loads(b'"' + val + b'"')
+                with pytest.raises(meteorjson.JSONDecodeError):
+                    _ = meteorjson.loads(b'"' + val + b'"')

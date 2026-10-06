@@ -10,7 +10,7 @@ from timeit import timeit
 
 from tabulate import tabulate
 
-import metorjson
+import meteorjson
 
 if hasattr(os, "sched_setaffinity"):
     os.sched_setaffinity(os.getpid(), {0, 1})
@@ -36,9 +36,9 @@ objects_as_dataclass = [
 
 objects_as_dict = [dataclasses.asdict(each) for each in objects_as_dataclass]
 
-output_in_kib = len(metorjson.dumps(objects_as_dict)) / 1024
+output_in_kib = len(meteorjson.dumps(objects_as_dict)) / 1024
 
-print(f"{output_in_kib:,.0f}KiB output (metorjson)")
+print(f"{output_in_kib:,.0f}KiB output (meteorjson)")
 
 
 def default(__obj):
@@ -46,9 +46,9 @@ def default(__obj):
         return dataclasses.asdict(__obj)
 
 
-headers = ("Library", "dict (ms)", "dataclass (ms)", "vs. metorjson")
+headers = ("Library", "dict (ms)", "dataclass (ms)", "vs. meteorjson")
 
-LIBRARIES = ("metorjson", "json")
+LIBRARIES = ("meteorjson", "json")
 
 ITERATIONS = 100
 
@@ -70,36 +70,36 @@ for lib_name in LIBRARIES:
             lambda: json.dumps(objects_as_dataclass, default=default).encode("utf-8"),
             number=ITERATIONS,
         )
-    elif lib_name == "metorjson":
-        as_dict = timeit(lambda: metorjson.dumps(objects_as_dict), number=ITERATIONS)
+    elif lib_name == "meteorjson":
+        as_dict = timeit(lambda: meteorjson.dumps(objects_as_dict), number=ITERATIONS)
         as_dataclass = timeit(
-            lambda: metorjson.dumps(
+            lambda: meteorjson.dumps(
                 objects_as_dataclass,
                 None,
-                metorjson.OPT_SERIALIZE_DATACLASS,
+                meteorjson.OPT_SERIALIZE_DATACLASS,
             ),
             number=ITERATIONS,
         )
-        metorjson_as_dataclass = per_iter_latency(as_dataclass)
+        meteorjson_as_dataclass = per_iter_latency(as_dataclass)
     else:
         raise NotImplementedError
 
     as_dict = per_iter_latency(as_dict)
     as_dataclass = per_iter_latency(as_dataclass)
 
-    if lib_name == "metorjson":
-        compared_to_metorjson = 1
+    if lib_name == "meteorjson":
+        compared_to_meteorjson = 1
     elif as_dataclass:
-        compared_to_metorjson = int(as_dataclass / metorjson_as_dataclass)
+        compared_to_meteorjson = int(as_dataclass / meteorjson_as_dataclass)
     else:
-        compared_to_metorjson = None
+        compared_to_meteorjson = None
 
     table.append(
         (
             lib_name,
             f"{as_dict:,.2f}" if as_dict else "",
             f"{as_dataclass:,.2f}" if as_dataclass else "",
-            f"{compared_to_metorjson:d}" if compared_to_metorjson else "",
+            f"{compared_to_meteorjson:d}" if compared_to_meteorjson else "",
         ),
     )
 

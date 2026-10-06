@@ -7,7 +7,7 @@ import uuid
 
 import pytest
 
-import metorjson
+import meteorjson
 
 try:
     import pytz
@@ -27,19 +27,19 @@ class TestNonStrKeyTests:
         OPT_NON_STR_KEYS serializes duplicate keys
         """
         assert (
-            metorjson.dumps({"1": True, 1: False}, option=metorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps({"1": True, 1: False}, option=meteorjson.OPT_NON_STR_KEYS)
             == b'{"1":true,"1":false}'
         )
 
     def test_dict_keys_int(self):
         assert (
-            metorjson.dumps({1: True, 2: False}, option=metorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps({1: True, 2: False}, option=meteorjson.OPT_NON_STR_KEYS)
             == b'{"1":true,"2":false}'
         )
 
     def test_dict_keys_substr(self):
         assert (
-            metorjson.dumps({SubStr("aaa"): True}, option=metorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps({SubStr("aaa"): True}, option=meteorjson.OPT_NON_STR_KEYS)
             == b'{"aaa":true}'
         )
 
@@ -48,25 +48,25 @@ class TestNonStrKeyTests:
         OPT_PASSTHROUGH_SUBCLASS does not affect OPT_NON_STR_KEYS
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {SubStr("aaa"): True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_PASSTHROUGH_SUBCLASS,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_PASSTHROUGH_SUBCLASS,
             )
             == b'{"aaa":true}'
         )
 
     def test_dict_keys_substr_invalid(self):
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps({SubStr("\ud800"): True}, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps({SubStr("\ud800"): True}, option=meteorjson.OPT_NON_STR_KEYS)
 
     def test_dict_keys_strict(self):
         """
         OPT_NON_STR_KEYS does not respect OPT_STRICT_INTEGER
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {9223372036854775807: True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_STRICT_INTEGER,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_STRICT_INTEGER,
             )
             == b'{"9223372036854775807":true}'
         )
@@ -76,23 +76,23 @@ class TestNonStrKeyTests:
         OPT_NON_STR_KEYS has a i64 range for int, valid
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {9223372036854775807: True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_STRICT_INTEGER,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_STRICT_INTEGER,
             )
             == b'{"9223372036854775807":true}'
         )
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {-9223372036854775807: True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_STRICT_INTEGER,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_STRICT_INTEGER,
             )
             == b'{"-9223372036854775807":true}'
         )
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {9223372036854775809: True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_STRICT_INTEGER,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_STRICT_INTEGER,
             )
             == b'{"9223372036854775809":true}'
         )
@@ -102,16 +102,16 @@ class TestNonStrKeyTests:
         OPT_NON_STR_KEYS has a u64 range for int, valid
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {0: True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_STRICT_INTEGER,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_STRICT_INTEGER,
             )
             == b'{"0":true}'
         )
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {18446744073709551615: True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_STRICT_INTEGER,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_STRICT_INTEGER,
             )
             == b'{"18446744073709551615":true}'
         )
@@ -120,66 +120,66 @@ class TestNonStrKeyTests:
         """
         OPT_NON_STR_KEYS has a range of i64::MIN to u64::MAX
         """
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(
-                {-9223372036854775809: True}, option=metorjson.OPT_NON_STR_KEYS
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(
+                {-9223372036854775809: True}, option=meteorjson.OPT_NON_STR_KEYS
             )
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(
-                {18446744073709551616: True}, option=metorjson.OPT_NON_STR_KEYS
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(
+                {18446744073709551616: True}, option=meteorjson.OPT_NON_STR_KEYS
             )
 
     def test_dict_keys_float(self):
         assert (
-            metorjson.dumps({1.1: True, 2.2: False}, option=metorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps({1.1: True, 2.2: False}, option=meteorjson.OPT_NON_STR_KEYS)
             == b'{"1.1":true,"2.2":false}'
         )
 
     def test_dict_keys_inf(self):
         assert (
-            metorjson.dumps(
-                {float("Infinity"): True}, option=metorjson.OPT_NON_STR_KEYS
+            meteorjson.dumps(
+                {float("Infinity"): True}, option=meteorjson.OPT_NON_STR_KEYS
             )
             == b'{"null":true}'
         )
         assert (
-            metorjson.dumps(
-                {float("-Infinity"): True}, option=metorjson.OPT_NON_STR_KEYS
+            meteorjson.dumps(
+                {float("-Infinity"): True}, option=meteorjson.OPT_NON_STR_KEYS
             )
             == b'{"null":true}'
         )
 
     def test_dict_keys_nan(self):
         assert (
-            metorjson.dumps({float("NaN"): True}, option=metorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps({float("NaN"): True}, option=meteorjson.OPT_NON_STR_KEYS)
             == b'{"null":true}'
         )
 
     def test_dict_keys_bool(self):
         assert (
-            metorjson.dumps(
-                {True: True, False: False}, option=metorjson.OPT_NON_STR_KEYS
+            meteorjson.dumps(
+                {True: True, False: False}, option=meteorjson.OPT_NON_STR_KEYS
             )
             == b'{"true":true,"false":false}'
         )
 
     def test_dict_keys_datetime(self):
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {datetime.datetime(2000, 1, 1, 2, 3, 4, 123): True},
-                option=metorjson.OPT_NON_STR_KEYS,
+                option=meteorjson.OPT_NON_STR_KEYS,
             )
             == b'{"2000-01-01T02:03:04.000123":true}'
         )
 
     def test_dict_keys_datetime_opt(self):
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {datetime.datetime(2000, 1, 1, 2, 3, 4, 123): True},
-                option=metorjson.OPT_NON_STR_KEYS
-                | metorjson.OPT_OMIT_MICROSECONDS
-                | metorjson.OPT_NAIVE_UTC
-                | metorjson.OPT_UTC_Z,
+                option=meteorjson.OPT_NON_STR_KEYS
+                | meteorjson.OPT_OMIT_MICROSECONDS
+                | meteorjson.OPT_NAIVE_UTC
+                | meteorjson.OPT_UTC_Z,
             )
             == b'{"2000-01-01T02:03:04Z":true}'
         )
@@ -189,9 +189,9 @@ class TestNonStrKeyTests:
         OPT_PASSTHROUGH_DATETIME does not affect OPT_NON_STR_KEYS
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {datetime.datetime(2000, 1, 1, 2, 3, 4, 123): True},
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_PASSTHROUGH_DATETIME,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_PASSTHROUGH_DATETIME,
             )
             == b'{"2000-01-01T02:03:04.000123":true}'
         )
@@ -201,40 +201,40 @@ class TestNonStrKeyTests:
         OPT_NON_STR_KEYS always serializes UUID as keys
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {uuid.UUID("7202d115-7ff3-4c81-a7c1-2a1f067b1ece"): True},
-                option=metorjson.OPT_NON_STR_KEYS,
+                option=meteorjson.OPT_NON_STR_KEYS,
             )
             == b'{"7202d115-7ff3-4c81-a7c1-2a1f067b1ece":true}'
         )
 
     def test_dict_keys_date(self):
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {datetime.date(1970, 1, 1): True},
-                option=metorjson.OPT_NON_STR_KEYS,
+                option=meteorjson.OPT_NON_STR_KEYS,
             )
             == b'{"1970-01-01":true}'
         )
 
     def test_dict_keys_time(self):
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {datetime.time(12, 15, 59, 111): True},
-                option=metorjson.OPT_NON_STR_KEYS,
+                option=meteorjson.OPT_NON_STR_KEYS,
             )
             == b'{"12:15:59.000111":true}'
         )
 
     def test_dict_non_str_and_sort_keys(self):
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 {
                     "other": 1,
                     datetime.date(1970, 1, 5): 2,
                     datetime.date(1970, 1, 3): 3,
                 },
-                option=metorjson.OPT_NON_STR_KEYS | metorjson.OPT_SORT_KEYS,
+                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_SORT_KEYS,
             )
             == b'{"1970-01-03":3,"1970-01-05":2,"other":1}'
         )
@@ -245,12 +245,12 @@ class TestNonStrKeyTests:
         OPT_NON_STR_KEYS propagates errors in types
         """
         val = datetime.time(12, 15, 59, 111, tzinfo=pytz.timezone("Asia/Shanghai"))
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps({val: True}, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps({val: True}, option=meteorjson.OPT_NON_STR_KEYS)
 
     def test_dict_keys_str(self):
         assert (
-            metorjson.dumps({"1": True}, option=metorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps({"1": True}, option=meteorjson.OPT_NON_STR_KEYS)
             == b'{"1":true}'
         )
 
@@ -259,8 +259,8 @@ class TestNonStrKeyTests:
             a: str
 
         val = Obj()
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps({val: True}, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps({val: True}, option=meteorjson.OPT_NON_STR_KEYS)
 
     @pytest.mark.skipif(numpy is None, reason="numpy is not installed")
     def test_dict_keys_array(self):
@@ -284,8 +284,8 @@ class TestNonStrKeyTests:
                 return 1
 
         obj = {Dataclass("a"): True}
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj, option=meteorjson.OPT_NON_STR_KEYS)
 
     def test_dict_keys_list(self):
         with pytest.raises(TypeError):
@@ -297,12 +297,12 @@ class TestNonStrKeyTests:
 
     def test_dict_keys_tuple(self):
         obj = {(): True}
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj, option=meteorjson.OPT_NON_STR_KEYS)
 
     def test_dict_keys_unknown(self):
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps({frozenset(): True}, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps({frozenset(): True}, option=meteorjson.OPT_NON_STR_KEYS)
 
     def test_dict_keys_no_str_call(self):
         class Obj:
@@ -312,5 +312,5 @@ class TestNonStrKeyTests:
                 return "Obj"
 
         val = Obj()
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps({val: True}, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps({val: True}, option=meteorjson.OPT_NON_STR_KEYS)

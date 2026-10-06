@@ -3,7 +3,7 @@
 
 import datetime
 
-import metorjson
+import meteorjson
 
 from .util import needs_data, read_fixture_bytes
 
@@ -334,10 +334,10 @@ FIXTURE_ISSUE_335 = {
 @needs_data
 def test_issue331_1_pretty():
     as_bytes = read_fixture_bytes("issue331_1.json.xz")
-    as_obj = metorjson.loads(as_bytes)
+    as_obj = meteorjson.loads(as_bytes)
     for _ in range(1000):
         assert (
-            metorjson.loads(metorjson.dumps(as_obj, option=metorjson.OPT_INDENT_2))
+            meteorjson.loads(meteorjson.dumps(as_obj, option=meteorjson.OPT_INDENT_2))
             == as_obj
         )
 
@@ -345,18 +345,18 @@ def test_issue331_1_pretty():
 @needs_data
 def test_issue331_1_compact():
     as_bytes = read_fixture_bytes("issue331_1.json.xz")
-    as_obj = metorjson.loads(as_bytes)
+    as_obj = meteorjson.loads(as_bytes)
     for _ in range(1000):
-        assert metorjson.loads(metorjson.dumps(as_obj)) == as_obj
+        assert meteorjson.loads(meteorjson.dumps(as_obj)) == as_obj
 
 
 @needs_data
 def test_issue331_2_pretty():
     as_bytes = read_fixture_bytes("issue331_2.json.xz")
-    as_obj = metorjson.loads(as_bytes)
+    as_obj = meteorjson.loads(as_bytes)
     for _ in range(1000):
         assert (
-            metorjson.loads(metorjson.dumps(as_obj, option=metorjson.OPT_INDENT_2))
+            meteorjson.loads(meteorjson.dumps(as_obj, option=meteorjson.OPT_INDENT_2))
             == as_obj
         )
 
@@ -364,16 +364,16 @@ def test_issue331_2_pretty():
 @needs_data
 def test_issue331_2_compact():
     as_bytes = read_fixture_bytes("issue331_2.json.xz")
-    as_obj = metorjson.loads(as_bytes)
+    as_obj = meteorjson.loads(as_bytes)
     for _ in range(1000):
-        assert metorjson.loads(metorjson.dumps(as_obj)) == as_obj
+        assert meteorjson.loads(meteorjson.dumps(as_obj)) == as_obj
 
 
 def test_issue335_compact():
     for _ in range(1000):
-        assert metorjson.dumps(FIXTURE_ISSUE_335)
+        assert meteorjson.dumps(FIXTURE_ISSUE_335)
 
 
 def test_issue335_pretty():
     for _ in range(1000):
-        assert metorjson.dumps(FIXTURE_ISSUE_335, option=metorjson.OPT_INDENT_2)
+        assert meteorjson.dumps(FIXTURE_ISSUE_335, option=meteorjson.OPT_INDENT_2)

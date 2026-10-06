@@ -4,7 +4,7 @@
 
 import pytest
 
-import metorjson
+import meteorjson
 
 
 def make_recursive_list_dict(limit: int, envelope_key: str, recurse_key: str):
@@ -23,19 +23,19 @@ class TestSerializeRecursion:
     @pytest.mark.parametrize("i", range(1, 127))
     def test_dumps_recursion_valid_long(self, i):
         root = make_recursive_list_dict(i, "🐈" * 512, "b" * 1024)
-        metorjson.dumps(root)
+        meteorjson.dumps(root)
 
     @pytest.mark.parametrize("i", range(1, 127))
     def test_dumps_recursion_valid_short_1(self, i):
         root = make_recursive_list_dict(i, "a", "")
-        metorjson.dumps(root)
+        meteorjson.dumps(root)
 
     @pytest.mark.parametrize("i", range(1, 127))
     def test_dumps_recursion_valid_short_2(self, i):
         root = make_recursive_list_dict(i, "level", "next")
-        metorjson.dumps(root)
+        meteorjson.dumps(root)
 
     def test_dumps_recursion_limit(self):
         root = make_recursive_list_dict(128, "level", "next")
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(root)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(root)

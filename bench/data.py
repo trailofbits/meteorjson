@@ -5,8 +5,8 @@ import gc
 from json import dumps as _json_dumps
 from json import loads as json_loads
 
-from metorjson import dumps as metorjson_dumps
-from metorjson import loads as metorjson_loads
+from meteorjson import dumps as meteorjson_dumps
+from meteorjson import loads as meteorjson_loads
 
 from .util import read_fixture
 
@@ -16,7 +16,7 @@ def json_dumps(obj):
 
 
 LIBRARIES = {
-    "metorjson": (metorjson_dumps, metorjson_loads),
+    "meteorjson": (meteorjson_dumps, meteorjson_loads),
     "json": (json_dumps, json_loads),
 }
 
@@ -31,7 +31,7 @@ FIXTURE_NAMES = (
 FIXTURE_AS_BYTES = {name: read_fixture(f"{name}.xz") for name in FIXTURE_NAMES}
 
 FIXTURE_AS_OBJECTS = {
-    name: metorjson_loads(FIXTURE_AS_BYTES[name]) for name in FIXTURE_NAMES
+    name: meteorjson_loads(FIXTURE_AS_BYTES[name]) for name in FIXTURE_NAMES
 }
 
 

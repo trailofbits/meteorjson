@@ -21,7 +21,7 @@ TO_INCLUDE = {
     "bench/*.py",
     "bench/run",
     "integration/*",
-    "pysrc/metorjson/*",
+    "pysrc/meteorjson/*",
     "script/*",
     "src/**/*.rs",
     "test/**/*.py",

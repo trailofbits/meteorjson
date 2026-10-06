@@ -4,7 +4,7 @@
 fn main() {
     let python_config = pyo3_build_config::get();
 
-    if python_config.is_free_threaded() && std::env::var("METORJSON_BUILD_FREETHREADED").is_err() {
+    if python_config.is_free_threaded() && std::env::var("METEORJSON_BUILD_FREETHREADED").is_err() {
         not_supported("free-threaded Python")
     }
 
@@ -36,7 +36,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=CC");
     println!("cargo:rerun-if-env-changed=CFLAGS");
     println!("cargo:rerun-if-env-changed=LDFLAGS");
-    println!("cargo:rerun-if-env-changed=METORJSON_BUILD_FREETHREADED");
+    println!("cargo:rerun-if-env-changed=METEORJSON_BUILD_FREETHREADED");
     println!("cargo:rerun-if-env-changed=RUSTFLAGS");
     println!("cargo:rustc-check-cfg=cfg(CPython)");
     println!("cargo:rustc-check-cfg=cfg(GraalPy)");
@@ -71,6 +71,6 @@ fn main() {
 
 fn not_supported(flavor: &str) {
     let version = env!("CARGO_PKG_VERSION");
-    eprintln!("\n\n\nmetorjson v{version} does not support {flavor}\n\n\n");
+    eprintln!("\n\n\nmeteorjson v{version} does not support {flavor}\n\n\n");
     std::process::exit(1);
 }

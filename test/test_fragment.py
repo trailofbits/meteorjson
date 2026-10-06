@@ -3,7 +3,7 @@
 
 import pytest
 
-import metorjson
+import meteorjson
 
 try:
     import pandas as pd
@@ -15,72 +15,72 @@ from .util import needs_data, read_fixture_bytes
 
 class TestFragment:
     def test_fragment_fragment_eq(self):
-        assert metorjson.Fragment(b"{}") != metorjson.Fragment(b"{}")
+        assert meteorjson.Fragment(b"{}") != meteorjson.Fragment(b"{}")
 
     def test_fragment_fragment_not_mut(self):
-        fragment = metorjson.Fragment(b"{}")
+        fragment = meteorjson.Fragment(b"{}")
         with pytest.raises(AttributeError):
             fragment.contents = b"[]"
-        assert metorjson.dumps(fragment) == b"{}"
+        assert meteorjson.dumps(fragment) == b"{}"
 
     def test_fragment_repr(self):
-        assert repr(metorjson.Fragment(b"{}")).startswith(
-            "<metorjson.Fragment object at "
+        assert repr(meteorjson.Fragment(b"{}")).startswith(
+            "<meteorjson.Fragment object at "
         )
 
     def test_fragment_fragment_bytes(self):
-        assert metorjson.dumps(metorjson.Fragment(b"{}")) == b"{}"
-        assert metorjson.dumps(metorjson.Fragment(b"[]")) == b"[]"
-        assert metorjson.dumps([metorjson.Fragment(b"{}")]) == b"[{}]"
-        assert metorjson.dumps([metorjson.Fragment(b'{}"a\\')]) == b'[{}"a\\]'
+        assert meteorjson.dumps(meteorjson.Fragment(b"{}")) == b"{}"
+        assert meteorjson.dumps(meteorjson.Fragment(b"[]")) == b"[]"
+        assert meteorjson.dumps([meteorjson.Fragment(b"{}")]) == b"[{}]"
+        assert meteorjson.dumps([meteorjson.Fragment(b'{}"a\\')]) == b'[{}"a\\]'
 
     def test_fragment_fragment_str(self):
-        assert metorjson.dumps(metorjson.Fragment("{}")) == b"{}"
-        assert metorjson.dumps(metorjson.Fragment("[]")) == b"[]"
-        assert metorjson.dumps([metorjson.Fragment("{}")]) == b"[{}]"
-        assert metorjson.dumps([metorjson.Fragment('{}"a\\')]) == b'[{}"a\\]'
+        assert meteorjson.dumps(meteorjson.Fragment("{}")) == b"{}"
+        assert meteorjson.dumps(meteorjson.Fragment("[]")) == b"[]"
+        assert meteorjson.dumps([meteorjson.Fragment("{}")]) == b"[{}]"
+        assert meteorjson.dumps([meteorjson.Fragment('{}"a\\')]) == b'[{}"a\\]'
 
     def test_fragment_fragment_str_empty(self):
-        assert metorjson.dumps(metorjson.Fragment("")) == b""
+        assert meteorjson.dumps(meteorjson.Fragment("")) == b""
 
     def test_fragment_fragment_str_str(self):
-        assert metorjson.dumps(metorjson.Fragment('"str"')) == b'"str"'
+        assert meteorjson.dumps(meteorjson.Fragment('"str"')) == b'"str"'
 
     def test_fragment_fragment_str_emoji(self):
-        assert metorjson.dumps(metorjson.Fragment('"🐈"')) == b'"\xf0\x9f\x90\x88"'
+        assert meteorjson.dumps(meteorjson.Fragment('"🐈"')) == b'"\xf0\x9f\x90\x88"'
 
     def test_fragment_fragment_str_array(self):
         n = 8096
-        obj = [metorjson.Fragment('"🐈"')] * n
+        obj = [meteorjson.Fragment('"🐈"')] * n
         ref = b"[" + b",".join(b'"\xf0\x9f\x90\x88"' for _ in range(n)) + b"]"
-        assert metorjson.dumps(obj) == ref
+        assert meteorjson.dumps(obj) == ref
 
     def test_fragment_fragment_str_invalid(self):
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(metorjson.Fragment("\ud800"))  # type: ignore
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(meteorjson.Fragment("\ud800"))  # type: ignore
 
     def test_fragment_fragment_bytes_invalid(self):
-        assert metorjson.dumps(metorjson.Fragment(b"\\ud800")) == b"\\ud800"
+        assert meteorjson.dumps(meteorjson.Fragment(b"\\ud800")) == b"\\ud800"
 
     def test_fragment_fragment_none(self):
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps([metorjson.Fragment(None)])  # type: ignore
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps([meteorjson.Fragment(None)])  # type: ignore
 
     def test_fragment_fragment_args_zero(self):
         with pytest.raises(TypeError):
-            metorjson.dumps(metorjson.Fragment())
+            meteorjson.dumps(meteorjson.Fragment())
 
     def test_fragment_fragment_args_two(self):
         with pytest.raises(TypeError):
-            metorjson.dumps(metorjson.Fragment(b"{}", None))  # type: ignore
+            meteorjson.dumps(meteorjson.Fragment(b"{}", None))  # type: ignore
 
     def test_fragment_fragment_keywords(self):
         with pytest.raises(TypeError):
-            metorjson.dumps(metorjson.Fragment(contents=b"{}"))  # type: ignore
+            meteorjson.dumps(meteorjson.Fragment(contents=b"{}"))  # type: ignore
 
     def test_fragment_fragment_arg_and_keywords(self):
         with pytest.raises(TypeError):
-            metorjson.dumps(metorjson.Fragment(b"{}", contents=b"{}"))  # type: ignore
+            meteorjson.dumps(meteorjson.Fragment(b"{}", contents=b"{}"))  # type: ignore
 
 
 @pytest.mark.skipif(pd is None, reason="pandas is not installed")
@@ -92,12 +92,12 @@ class TestFragmentPandas:
 
         def default(value):
             if isinstance(value, pd.DataFrame):
-                return metorjson.Fragment(value.to_json(orient="records"))
+                return meteorjson.Fragment(value.to_json(orient="records"))
             raise TypeError
 
         val = pd.DataFrame({"foo": [1, 2, 3], "bar": [4, 5, 6]})
         assert (
-            metorjson.dumps({"data": val}, default=default)
+            meteorjson.dumps({"data": val}, default=default)
             == b'{"data":[{"foo":1,"bar":4},{"foo":2,"bar":5},{"foo":3,"bar":6}]}'
         )
 
@@ -106,7 +106,7 @@ class TestFragmentPandas:
 class TestFragmentParsing:
     def _run_test(self, filename: str):
         data = read_fixture_bytes(filename, "parsing")
-        metorjson.dumps(metorjson.Fragment(data))
+        meteorjson.dumps(meteorjson.Fragment(data))
 
     def test_fragment_y_array_arraysWithSpace(self):
         self._run_test("y_array_arraysWithSpaces.json")

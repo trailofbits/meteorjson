@@ -17,7 +17,7 @@ concurrency:
 
 env:
   FORCE_COLOR: "1"
-  METORJSON_BUILD_FREETHREADED: "1"
+  METEORJSON_BUILD_FREETHREADED: "1"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   RUST_TOOLCHAIN: "nightly-2026-08-01"
   RUST_TOOLCHAIN_STABLE: "1.95"
@@ -91,7 +91,7 @@ jobs:
 
     - run: maturin sdist --out=dist
 
-    - run: uv pip install dist/metorjson*.tar.gz
+    - run: uv pip install dist/meteorjson*.tar.gz
       env:
         CARGO_NET_OFFLINE: "true"
 
@@ -120,7 +120,7 @@ jobs:
     - name: Store sdist
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
       with:
-        name: metorjson_sdist
+        name: meteorjson_sdist
         path: dist
         overwrite: true
         retention-days: 1
@@ -280,7 +280,7 @@ jobs:
       - name: Test wheel
         if: matrix.platform == 'manylinux_x86_64' || matrix.platform == 'manylinux_aarch64'
         run: |
-          uv pip install dist/metorjson*.whl -r test/requirements.txt -r integration/requirements.txt
+          uv pip install dist/meteorjson*.whl -r test/requirements.txt -r integration/requirements.txt
           pytest -vv test
           ./integration/run thread
           ./integration/run http
@@ -292,7 +292,7 @@ jobs:
         if: matrix.python != '3.15t'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: "metorjson_${{ matrix.platform }}_python${{ matrix.python }}"
+          name: "meteorjson_${{ matrix.platform }}_python${{ matrix.python }}"
           path: dist
           overwrite: true
           retention-days: 1
@@ -336,7 +336,7 @@ jobs:
         CFLAGS: "-O2 -fstrict-aliasing -fno-plt -mcpu=apple-m1 -mtune=generic"
         LDFLAGS: "-Wl,--as-needed"
         MACOSX_DEPLOYMENT_TARGET: "15.0"
-        METORJSON_FEATURES: "generic_simd,no_panic,optimize"
+        METEORJSON_FEATURES: "generic_simd,no_panic,optimize"
         PATH: "${{ github.workspace }}/.venv/bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         PYTHON: "python${{ matrix.python.version }}"
         RUST_TOOLCHAIN: "${{ env.RUST_TOOLCHAIN }}"
@@ -348,7 +348,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
       with:
-        name: metorjson_macos_aarch64_${{ matrix.python.version }}
+        name: meteorjson_macos_aarch64_${{ matrix.python.version }}
         path: target/wheels
         overwrite: true
         retention-days: 1
@@ -423,7 +423,7 @@ jobs:
           --features=generic_simd,no_panic,optimize \
           --interpreter python${{ matrix.python.version }} \
           --target=universal2-apple-darwin
-        uv pip install target/wheels/metorjson*.whl
+        uv pip install target/wheels/meteorjson*.whl
 
     - run: pytest -vv test
       env:
@@ -437,7 +437,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
       with:
-        name: metorjson_universal2_aarch64_${{ matrix.python.version }}
+        name: meteorjson_universal2_aarch64_${{ matrix.python.version }}
         path: target/wheels
         overwrite: true
         retention-days: 1
@@ -508,7 +508,7 @@ jobs:
     - name: maturin
       run: |
         maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        uv pip install --python python.exe metorjson --no-index --find-links target\wheels
+        uv pip install --python python.exe meteorjson --no-index --find-links target\wheels
 
     - run: python.exe -m pytest -s -rxX -v test
       env:
@@ -518,7 +518,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
       with:
-        name: metorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
+        name: meteorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
         path: target\wheels
         overwrite: true
         retention-days: 1
@@ -584,7 +584,7 @@ jobs:
     - name: maturin
       run: |
         maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        uv pip install --python python.exe metorjson --no-index --find-links target\wheels
+        uv pip install --python python.exe meteorjson --no-index --find-links target\wheels
 
     - run: python.exe -m pytest -s -rxX -v test
       env:
@@ -594,7 +594,7 @@ jobs:
       if: matrix.python.publish == true
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
       with:
-        name: metorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
+        name: meteorjson_windows_${{ matrix.platform.arch }}_${{ matrix.python.version }}
         path: target\wheels
         overwrite: true
         retention-days: 1
@@ -616,7 +616,7 @@ jobs:
     ]
     environment:
       name: PyPI
-      url: https://pypi.org/p/metorjson
+      url: https://pypi.org/p/meteorjson
     permissions:
       contents: read
       id-token: write
@@ -629,7 +629,7 @@ jobs:
         with:
           merge-multiple: true
           path: dist/
-          pattern: metorjson_*
+          pattern: meteorjson_*
 
       - run: ls -1 dist/
 

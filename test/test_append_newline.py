@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright ijl (2020-2025)
 
-import metorjson
+import meteorjson
 
 from .util import needs_data, read_fixture_obj
 
@@ -11,7 +11,7 @@ class TestAppendNewline:
         """
         dumps() OPT_APPEND_NEWLINE
         """
-        assert metorjson.dumps([], option=metorjson.OPT_APPEND_NEWLINE) == b"[]\n"
+        assert meteorjson.dumps([], option=meteorjson.OPT_APPEND_NEWLINE) == b"[]\n"
 
     @needs_data
     def test_twitter_newline(self):
@@ -20,7 +20,7 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("twitter.json.xz")
         assert (
-            metorjson.loads(metorjson.dumps(val, option=metorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
             == val
         )
 
@@ -31,7 +31,7 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("canada.json.xz")
         assert (
-            metorjson.loads(metorjson.dumps(val, option=metorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
             == val
         )
 
@@ -42,7 +42,7 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("citm_catalog.json.xz")
         assert (
-            metorjson.loads(metorjson.dumps(val, option=metorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
             == val
         )
 
@@ -53,6 +53,6 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("github.json.xz")
         assert (
-            metorjson.loads(metorjson.dumps(val, option=metorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
             == val
         )

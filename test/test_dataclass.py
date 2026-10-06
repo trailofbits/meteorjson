@@ -9,7 +9,7 @@ from typing import ClassVar, Optional
 
 import pytest
 
-import metorjson
+import meteorjson
 
 
 class AnEnum(Enum):
@@ -120,7 +120,7 @@ class TestDataclass:
         dumps() dataclass
         """
         obj = Dataclass1("a", 1, None)
-        assert metorjson.dumps(obj) == b'{"name":"a","number":1,"sub":null}'
+        assert meteorjson.dumps(obj) == b'{"name":"a","number":1,"sub":null}'
 
     def test_dataclass_recursive(self):
         """
@@ -128,7 +128,7 @@ class TestDataclass:
         """
         obj = Dataclass1("a", 1, Dataclass1("b", 2, None))
         assert (
-            metorjson.dumps(obj)
+            meteorjson.dumps(obj)
             == b'{"name":"a","number":1,"sub":{"name":"b","number":2,"sub":null}}'
         )
 
@@ -139,27 +139,27 @@ class TestDataclass:
         obj1 = Dataclass1("a", 1, None)
         obj2 = Dataclass1("b", 2, obj1)
         obj1.sub = obj2
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj1)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj1)
 
     def test_dataclass_empty(self):
         """
         dumps() no attributes
         """
-        assert metorjson.dumps(EmptyDataclass()) == b"{}"
+        assert meteorjson.dumps(EmptyDataclass()) == b"{}"
 
     def test_dataclass_empty_slots(self):
         """
         dumps() no attributes slots
         """
-        assert metorjson.dumps(EmptyDataclassSlots()) == b"{}"
+        assert meteorjson.dumps(EmptyDataclassSlots()) == b"{}"
 
     def test_dataclass_default_arg(self):
         """
         dumps() dataclass default arg
         """
         obj = Dataclass2()
-        assert metorjson.dumps(obj) == b'{"name":"?"}'
+        assert meteorjson.dumps(obj) == b'{"name":"?"}'
 
     def test_dataclass_types(self):
         """
@@ -167,7 +167,7 @@ class TestDataclass:
         """
         obj = Dataclass3("a", 1, {"a": "b"}, True, 1.1, [1, 2], (3, 4))
         assert (
-            metorjson.dumps(obj)
+            meteorjson.dumps(obj)
             == b'{"a":"a","b":1,"c":{"a":"b"},"d":true,"e":1.1,"f":[1,2],"g":[3,4]}'
         )
 
@@ -176,14 +176,14 @@ class TestDataclass:
         dumps() dataclass metadata
         """
         obj = Dataclass4("a", 1, 2.1)
-        assert metorjson.dumps(obj) == b'{"a":"a","b":1,"c":2.1}'
+        assert meteorjson.dumps(obj) == b'{"a":"a","b":1,"c":2.1}'
 
     def test_dataclass_classvar(self):
         """
         dumps() dataclass class variable
         """
         obj = Dataclass4("a", 1)
-        assert metorjson.dumps(obj) == b'{"a":"a","b":1,"c":1.1}'
+        assert meteorjson.dumps(obj) == b'{"a":"a","b":1,"c":1.1}'
 
     def test_dataclass_subclass(self):
         """
@@ -191,7 +191,7 @@ class TestDataclass:
         """
         obj = Datasubclass("a", 1, None, False)
         assert (
-            metorjson.dumps(obj)
+            meteorjson.dumps(obj)
             == b'{"name":"a","number":1,"sub":null,"additional":false}'
         )
 
@@ -201,7 +201,7 @@ class TestDataclass:
         """
         obj = Slotsdataclass("a", 1, "c", "d")
         assert "__dict__" not in dir(obj)
-        assert metorjson.dumps(obj) == b'{"a":"a","b":1}'
+        assert meteorjson.dumps(obj) == b'{"a":"a","b":1}'
 
     def test_dataclass_default(self):
         """
@@ -219,7 +219,7 @@ class TestDataclass:
             AnEnum.ONE,
         )
         assert (
-            metorjson.dumps(obj, default=default)
+            meteorjson.dumps(obj, default=default)
             == b'{"a":"808989c0-00d5-48a8-b5c4-c804bf9032f2","b":1}'
         )
 
@@ -229,7 +229,7 @@ class TestDataclass:
         """
         obj = UnsortedDataclass(1, 2, 3, None)
         assert (
-            metorjson.dumps(obj, option=metorjson.OPT_SORT_KEYS)
+            meteorjson.dumps(obj, option=meteorjson.OPT_SORT_KEYS)
             == b'{"c":1,"b":2,"a":3,"d":null}'
         )
 
@@ -239,7 +239,7 @@ class TestDataclass:
         """
         obj = UnsortedDataclass(1, 2, 3, {"f": 2, "e": 1})
         assert (
-            metorjson.dumps(obj, option=metorjson.OPT_SORT_KEYS)
+            meteorjson.dumps(obj, option=meteorjson.OPT_SORT_KEYS)
             == b'{"c":1,"b":2,"a":3,"d":{"e":1,"f":2}}'
         )
 
@@ -248,7 +248,7 @@ class TestDataclass:
         dumps() does not include under attributes, InitVar, or ClassVar
         """
         obj = InitDataclass("zxc", "vbn")
-        assert metorjson.dumps(obj) == b'{"ab":"zxc vbn"}'
+        assert meteorjson.dumps(obj) == b'{"ab":"zxc vbn"}'
 
     def test_dataclass_option(self):
         """
@@ -256,7 +256,7 @@ class TestDataclass:
         """
         obj = Dataclass1("a", 1, None)
         assert (
-            metorjson.dumps(obj, option=metorjson.OPT_SERIALIZE_DATACLASS)
+            meteorjson.dumps(obj, option=meteorjson.OPT_SERIALIZE_DATACLASS)
             == b'{"name":"a","number":1,"sub":null}'
         )
 
@@ -267,12 +267,12 @@ class TestDataclassPassthrough:
         dumps() dataclass passes to default with OPT_PASSTHROUGH_DATACLASS
         """
         obj = Dataclass1("a", 1, None)
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj, option=metorjson.OPT_PASSTHROUGH_DATACLASS)
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj, option=meteorjson.OPT_PASSTHROUGH_DATACLASS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(
                 InitDataclass("zxc", "vbn"),
-                option=metorjson.OPT_PASSTHROUGH_DATACLASS,
+                option=meteorjson.OPT_PASSTHROUGH_DATACLASS,
             )
 
     def test_dataclass_passthrough_default(self):
@@ -281,8 +281,8 @@ class TestDataclassPassthrough:
         """
         obj = Dataclass1("a", 1, None)
         assert (
-            metorjson.dumps(
-                obj, option=metorjson.OPT_PASSTHROUGH_DATACLASS, default=asdict
+            meteorjson.dumps(
+                obj, option=meteorjson.OPT_PASSTHROUGH_DATACLASS, default=asdict
             )
             == b'{"name":"a","number":1,"sub":null}'
         )
@@ -293,8 +293,8 @@ class TestDataclassPassthrough:
             raise TypeError
 
         assert (
-            metorjson.dumps(
-                obj, option=metorjson.OPT_PASSTHROUGH_DATACLASS, default=default
+            meteorjson.dumps(
+                obj, option=meteorjson.OPT_PASSTHROUGH_DATACLASS, default=default
             )
             == b'{"name":"a","number":1}'
         )
@@ -303,4 +303,4 @@ class TestDataclassPassthrough:
 class TestAbstractDataclass:
     def test_dataclass_abc(self):
         obj = ConcreteAbc(1.0)
-        assert metorjson.dumps(obj) == b'{"attr":1.0}'
+        assert meteorjson.dumps(obj) == b'{"attr":1.0}'

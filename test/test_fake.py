@@ -5,7 +5,7 @@ import random
 
 import pytest
 
-import metorjson
+import meteorjson
 
 try:
     from faker import Faker
@@ -47,5 +47,5 @@ class TestFaker:
             ]
             for _ in range(NUM_SHUFFLES):
                 random.shuffle(data)
-                output = metorjson.dumps(data)
-                assert metorjson.loads(output) == data
+                output = meteorjson.dumps(data)
+                assert meteorjson.loads(output) == data

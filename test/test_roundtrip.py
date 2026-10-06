@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright ijl (2018-2026)
 
-import metorjson
+import meteorjson
 
 from .util import needs_data, read_fixture_str
 
@@ -11,11 +11,11 @@ class TestJsonChecker:
     def _run_roundtrip_json(self, filename, byte_exact=True):
         data = read_fixture_str(filename, "roundtrip")
         if byte_exact:
-            assert metorjson.dumps(metorjson.loads(data)) == data.encode("utf-8")
+            assert meteorjson.dumps(meteorjson.loads(data)) == data.encode("utf-8")
         else:
-            assert metorjson.loads(
-                metorjson.dumps(metorjson.loads(data))
-            ) == metorjson.loads(data)
+            assert meteorjson.loads(
+                meteorjson.dumps(meteorjson.loads(data))
+            ) == meteorjson.loads(data)
 
     def test_roundtrip001(self):
         """

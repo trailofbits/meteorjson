@@ -1,10 +1,10 @@
 [package]
-name = "metorjson"
+name = "meteorjson"
 publish = false
 version = "3.12.0"
 authors = ["ijl <ijl@mailbox.org>"]
 description = "Research fork of orjson, a fast Python JSON library"
-repository = "https://github.com/DarkaMaul/metorjson"
+repository = "https://github.com/DarkaMaul/meteorjson"
 edition = "2024"
 resolver = "3"
 rust-version = "1.95"
@@ -19,14 +19,14 @@ include = [
     "LICENSE-MPL-2.0",
     "pyproject.toml",
     "README.md",
-    "METORJSON.md",
+    "METEORJSON.md",
     "src",
     "test/*.py",
     "test/requirements.txt",
 ]
 
 [lib]
-name = "metorjson"
+name = "meteorjson"
 crate-type = ["cdylib"]
 
 [features]
