@@ -38,7 +38,8 @@ sys.stdout.flush()
 def test_func(n):
     try:
         assert (
-            sorted(meteorjson.loads(meteorjson.dumps(DATA)), key=itemgetter("id")) == DATA
+            sorted(meteorjson.loads(meteorjson.dumps(DATA)), key=itemgetter("id"))
+            == DATA
         )
     except Exception:
         traceback.print_exc()

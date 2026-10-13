@@ -20,7 +20,9 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("twitter.json.xz")
         assert (
-            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(
+                meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE)
+            )
             == val
         )
 
@@ -31,7 +33,9 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("canada.json.xz")
         assert (
-            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(
+                meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE)
+            )
             == val
         )
 
@@ -42,7 +46,9 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("citm_catalog.json.xz")
         assert (
-            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(
+                meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE)
+            )
             == val
         )
 
@@ -53,6 +59,8 @@ class TestAppendNewline:
         """
         val = read_fixture_obj("github.json.xz")
         assert (
-            meteorjson.loads(meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE))
+            meteorjson.loads(
+                meteorjson.dumps(val, option=meteorjson.OPT_APPEND_NEWLINE)
+            )
             == val
         )

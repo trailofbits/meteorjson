@@ -638,7 +638,8 @@ class TestNumpy:
 
     def test_numpy_scalar_int8(self):
         assert (
-            meteorjson.dumps(numpy.int8(0), option=meteorjson.OPT_SERIALIZE_NUMPY) == b"0"
+            meteorjson.dumps(numpy.int8(0), option=meteorjson.OPT_SERIALIZE_NUMPY)
+            == b"0"
         )
         assert (
             meteorjson.dumps(numpy.int8(127), option=meteorjson.OPT_SERIALIZE_NUMPY)
@@ -1034,7 +1035,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1043,7 +1045,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1052,7 +1055,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01-01"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1061,7 +1065,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01-01T00"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1070,7 +1075,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01-01T00:00"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1079,7 +1085,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01-01T00:00:00"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1088,7 +1095,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01-01T00:00:00.172"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1097,7 +1105,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01-01T00:00:00.172576"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )
@@ -1106,7 +1115,8 @@ class TestNumpy:
         assert (
             meteorjson.dumps(
                 numpy.datetime64("2021-01-01T00:00:00.172576789"),
-                option=meteorjson.OPT_SERIALIZE_NUMPY | meteorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_SERIALIZE_NUMPY
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'"2021-01-01T00:00:00"'
         )

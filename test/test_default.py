@@ -125,7 +125,9 @@ class TestType:
         obj = SubStr("saasa")
         ref = b'"%s"' % str(obj).encode("utf-8")
         assert (
-            meteorjson.dumps(obj, option=meteorjson.OPT_PASSTHROUGH_SUBCLASS, default=str)
+            meteorjson.dumps(
+                obj, option=meteorjson.OPT_PASSTHROUGH_SUBCLASS, default=str
+            )
             == ref
         )
 
@@ -312,7 +314,9 @@ class TestType:
 
         if SUPPORTS_GETREFCOUNT:
             refcount = sys.getrefcount(ref)
-        meteorjson.dumps(ref, option=meteorjson.OPT_PASSTHROUGH_DATETIME, default=default)
+        meteorjson.dumps(
+            ref, option=meteorjson.OPT_PASSTHROUGH_DATETIME, default=default
+        )
         if SUPPORTS_GETREFCOUNT:
             assert sys.getrefcount(ref) == refcount
 

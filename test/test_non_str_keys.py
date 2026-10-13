@@ -50,14 +50,17 @@ class TestNonStrKeyTests:
         assert (
             meteorjson.dumps(
                 {SubStr("aaa"): True},
-                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_PASSTHROUGH_SUBCLASS,
+                option=meteorjson.OPT_NON_STR_KEYS
+                | meteorjson.OPT_PASSTHROUGH_SUBCLASS,
             )
             == b'{"aaa":true}'
         )
 
     def test_dict_keys_substr_invalid(self):
         with pytest.raises(meteorjson.JSONEncodeError):
-            meteorjson.dumps({SubStr("\ud800"): True}, option=meteorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps(
+                {SubStr("\ud800"): True}, option=meteorjson.OPT_NON_STR_KEYS
+            )
 
     def test_dict_keys_strict(self):
         """
@@ -131,7 +134,9 @@ class TestNonStrKeyTests:
 
     def test_dict_keys_float(self):
         assert (
-            meteorjson.dumps({1.1: True, 2.2: False}, option=meteorjson.OPT_NON_STR_KEYS)
+            meteorjson.dumps(
+                {1.1: True, 2.2: False}, option=meteorjson.OPT_NON_STR_KEYS
+            )
             == b'{"1.1":true,"2.2":false}'
         )
 
@@ -191,7 +196,8 @@ class TestNonStrKeyTests:
         assert (
             meteorjson.dumps(
                 {datetime.datetime(2000, 1, 1, 2, 3, 4, 123): True},
-                option=meteorjson.OPT_NON_STR_KEYS | meteorjson.OPT_PASSTHROUGH_DATETIME,
+                option=meteorjson.OPT_NON_STR_KEYS
+                | meteorjson.OPT_PASSTHROUGH_DATETIME,
             )
             == b'{"2000-01-01T02:03:04.000123":true}'
         )

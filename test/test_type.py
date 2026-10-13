@@ -76,7 +76,8 @@ class TestType:
         ref = "\x01\x1f" * 1024 * 16
         assert meteorjson.loads(meteorjson.dumps(ref)) == ref
         assert (
-            meteorjson.loads(meteorjson.dumps(ref, option=meteorjson.OPT_INDENT_2)) == ref
+            meteorjson.loads(meteorjson.dumps(ref, option=meteorjson.OPT_INDENT_2))
+            == ref
         )
 
     def test_str_escape_quote_0(self):
@@ -235,7 +236,9 @@ class TestType:
         meteorjson.dumps([sys.float_info.max] * 1024 * 16)
 
     def test_very_long_float_pretty(self):
-        meteorjson.dumps([sys.float_info.max] * 1024 * 16, option=meteorjson.OPT_INDENT_2)
+        meteorjson.dumps(
+            [sys.float_info.max] * 1024 * 16, option=meteorjson.OPT_INDENT_2
+        )
 
     def test_str_surrogates_loads(self):
         """
@@ -518,7 +521,9 @@ class TestType:
 
         assert meteorjson.loads("0.8701") == 0.8701
         assert (
-            meteorjson.loads("0.0000000000000000000000000000000000000000000000000123e50")
+            meteorjson.loads(
+                "0.0000000000000000000000000000000000000000000000000123e50"
+            )
             == 1.23
         )
         assert meteorjson.loads("0.4e5") == 40000.0
