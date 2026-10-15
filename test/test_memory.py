@@ -20,7 +20,7 @@ except ImportError:
 
 import pytest
 
-import metorjson
+import meteorjson
 
 from .util import IS_FREETHREADING
 
@@ -74,11 +74,11 @@ class TestMemory:
         """
         proc = psutil.Process()
         gc.collect()
-        val = metorjson.loads(FIXTURE)
+        val = meteorjson.loads(FIXTURE)
         assert val
         mem = proc.memory_info().rss
         for _ in range(10000):
-            val = metorjson.loads(FIXTURE)
+            val = meteorjson.loads(FIXTURE)
             assert val
         gc.collect()
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -92,11 +92,11 @@ class TestMemory:
         proc = psutil.Process()
         gc.collect()
         fixture = FIXTURE.encode("utf-8")
-        val = metorjson.loads(fixture)
+        val = meteorjson.loads(fixture)
         assert val
         mem = proc.memory_info().rss
         for _ in range(10000):
-            val = metorjson.loads(memoryview(fixture))
+            val = meteorjson.loads(memoryview(fixture))
             assert val
         gc.collect()
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -108,12 +108,12 @@ class TestMemory:
         """
         proc = psutil.Process()
         gc.collect()
-        fixture = metorjson.loads(FIXTURE)
-        val = metorjson.dumps(fixture)
+        fixture = meteorjson.loads(FIXTURE)
+        val = meteorjson.dumps(fixture)
         assert val
         mem = proc.memory_info().rss
         for _ in range(10000):
-            val = metorjson.dumps(fixture)
+            val = meteorjson.dumps(fixture)
             assert val
         gc.collect()
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -131,8 +131,8 @@ class TestMemory:
         i = 0
         for _ in range(n):
             try:
-                metorjson.loads("")
-            except metorjson.JSONDecodeError:
+                meteorjson.loads("")
+            except meteorjson.JSONDecodeError:
                 i += 1
         assert n == i
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -151,8 +151,8 @@ class TestMemory:
         i = 0
         for _ in range(n):
             try:
-                metorjson.dumps(data)
-            except metorjson.JSONEncodeError:
+                meteorjson.dumps(data)
+            except meteorjson.JSONEncodeError:
                 i += 1
         assert n == i
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -165,7 +165,7 @@ class TestMemory:
         """
         proc = psutil.Process()
         gc.collect()
-        fixture = metorjson.loads(FIXTURE)
+        fixture = meteorjson.loads(FIXTURE)
 
         class Custom:
             def __init__(self, name):
@@ -174,11 +174,11 @@ class TestMemory:
             def __str__(self):
                 return f"{self.__class__.__name__}({self.name})"
 
-        fixture["custom"] = Custom("metorjson")
-        val = metorjson.dumps(fixture, default=default)
+        fixture["custom"] = Custom("meteorjson")
+        val = meteorjson.dumps(fixture, default=default)
         mem = proc.memory_info().rss
         for _ in range(10000):
-            val = metorjson.dumps(fixture, default=default)
+            val = meteorjson.dumps(fixture, default=default)
             assert val
         gc.collect()
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -190,11 +190,11 @@ class TestMemory:
         """
         proc = psutil.Process()
         gc.collect()
-        val = metorjson.dumps(DATACLASS_FIXTURE)
+        val = meteorjson.dumps(DATACLASS_FIXTURE)
         assert val
         mem = proc.memory_info().rss
         for _ in range(100):
-            val = metorjson.dumps(DATACLASS_FIXTURE)
+            val = meteorjson.dumps(DATACLASS_FIXTURE)
             assert val
         assert val
         gc.collect()
@@ -211,11 +211,11 @@ class TestMemory:
         proc = psutil.Process()
         gc.collect()
         dt = datetime.datetime.now()
-        val = metorjson.dumps(pytz.UTC.localize(dt))
+        val = meteorjson.dumps(pytz.UTC.localize(dt))
         assert val
         mem = proc.memory_info().rss
         for _ in range(50000):
-            val = metorjson.dumps(pytz.UTC.localize(dt))
+            val = meteorjson.dumps(pytz.UTC.localize(dt))
             assert val
         assert val
         gc.collect()
@@ -230,12 +230,12 @@ class TestMemory:
         gc.collect()
         fixture = {f"key_{idx}": "value" for idx in range(1024)}
         assert len(fixture) == 1024
-        val = metorjson.dumps(fixture)
-        loaded = metorjson.loads(val)
+        val = meteorjson.dumps(fixture)
+        loaded = meteorjson.loads(val)
         assert loaded
         mem = proc.memory_info().rss
         for _ in range(100):
-            loaded = metorjson.loads(val)
+            loaded = meteorjson.loads(val)
             assert loaded
         gc.collect()
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -249,11 +249,11 @@ class TestMemory:
         proc = psutil.Process()
         gc.collect()
         fixture = numpy.random.rand(4, 4, 4)  # type: ignore
-        val = metorjson.dumps(fixture, option=metorjson.OPT_SERIALIZE_NUMPY)
+        val = meteorjson.dumps(fixture, option=meteorjson.OPT_SERIALIZE_NUMPY)
         assert val
         mem = proc.memory_info().rss
         for _ in range(100):
-            val = metorjson.dumps(fixture, option=metorjson.OPT_SERIALIZE_NUMPY)
+            val = meteorjson.dumps(fixture, option=meteorjson.OPT_SERIALIZE_NUMPY)
             assert val
         assert val
         gc.collect()
@@ -269,11 +269,11 @@ class TestMemory:
         gc.collect()
         numpy.random.rand(4, 4, 4)  # type: ignore
         df = pandas.Series(numpy.random.rand(4, 4, 4).tolist())  # type: ignore
-        val = df.map(metorjson.dumps)
+        val = df.map(meteorjson.dumps)
         assert not val.empty
         mem = proc.memory_info().rss
         for _ in range(100):
-            val = df.map(metorjson.dumps)
+            val = df.map(meteorjson.dumps)
             assert not val.empty
         gc.collect()
         assert proc.memory_info().rss <= mem + MAX_INCREASE
@@ -285,9 +285,9 @@ class TestMemory:
         """
         proc = psutil.Process()
         gc.collect()
-        metorjson.dumps(metorjson.Fragment(str(0)))
+        meteorjson.dumps(meteorjson.Fragment(str(0)))
         mem = proc.memory_info().rss
         for i in range(10000):
-            metorjson.dumps(metorjson.Fragment(str(i)))
+            meteorjson.dumps(meteorjson.Fragment(str(i)))
         gc.collect()
         assert proc.memory_info().rss <= mem + MAX_INCREASE

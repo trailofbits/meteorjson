@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-import metorjson
+import meteorjson
 
 from .util import needs_data, read_fixture_str
 
@@ -36,14 +36,14 @@ class TestJsonDecodeError:
         with pytest.raises(json.decoder.JSONDecodeError):
             json.loads(data)
 
-        with pytest.raises(json.decoder.JSONDecodeError) as metorjson_exc_info:
-            metorjson.loads(data)
+        with pytest.raises(json.decoder.JSONDecodeError) as meteorjson_exc_info:
+            meteorjson.loads(data)
 
-        assert self._get_error_infos(metorjson_exc_info) == expected_err_infos
+        assert self._get_error_infos(meteorjson_exc_info) == expected_err_infos
 
     def test_empty(self):
-        with pytest.raises(metorjson.JSONDecodeError) as json_exc_info:
-            metorjson.loads("")
+        with pytest.raises(meteorjson.JSONDecodeError) as json_exc_info:
+            meteorjson.loads("")
         assert str(json_exc_info.value).startswith(
             "Input is a zero-length, empty document:",
         )
@@ -100,7 +100,7 @@ class TestJsonDecodeError:
         assert self._get_error_infos(json_exc_info) in exc_info
 
         with pytest.raises(json.decoder.JSONDecodeError) as json_exc_info:
-            metorjson.loads(data)
+            meteorjson.loads(data)
 
         assert self._get_error_infos(json_exc_info) in exc_info
 
@@ -146,9 +146,9 @@ def default_customerror(obj):
 
 class TestJsonEncodeError:
     def test_dumps_arg(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps()  # type: ignore
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps()  # type: ignore
+        assert exc_info.type == meteorjson.JSONEncodeError
         assert (
             str(exc_info.value)
             == "dumps() missing 1 required positional argument: 'obj'"
@@ -156,44 +156,44 @@ class TestJsonEncodeError:
         assert exc_info.value.__cause__ is None
 
     def test_dumps_chain_none(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps(Custom())
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps(Custom())
+        assert exc_info.type == meteorjson.JSONEncodeError
         assert str(exc_info.value) == "Type is not JSON serializable: Custom"
         assert exc_info.value.__cause__ is None
 
     def test_dumps_chain_u64(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps([18446744073709551615, Custom()])
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps([18446744073709551615, Custom()])
+        assert exc_info.type == meteorjson.JSONEncodeError
         assert exc_info.value.__cause__ is None
 
     def test_dumps_chain_default_typeerror(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps(Custom(), default=default_typeerror)
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps(Custom(), default=default_typeerror)
+        assert exc_info.type == meteorjson.JSONEncodeError
         assert isinstance(exc_info.value.__cause__, TypeError)
 
     def test_dumps_chain_default_systemerror(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps(Custom(), default=default_systemerror)
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps(Custom(), default=default_systemerror)
+        assert exc_info.type == meteorjson.JSONEncodeError
         assert isinstance(exc_info.value.__cause__, SystemError)
 
     def test_dumps_chain_default_importerror(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps(Custom(), default=default_importerror)
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps(Custom(), default=default_importerror)
+        assert exc_info.type == meteorjson.JSONEncodeError
         assert isinstance(exc_info.value.__cause__, ImportError)
 
     def test_dumps_chain_default_customerror(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps(Custom(), default=default_customerror)
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps(Custom(), default=default_customerror)
+        assert exc_info.type == meteorjson.JSONEncodeError
         assert isinstance(exc_info.value.__cause__, CustomException)
         assert str(exc_info.value.__cause__) == CUSTOM_ERROR_MESSAGE
 
     def test_dumps_normalize_exception(self):
-        with pytest.raises(metorjson.JSONEncodeError) as exc_info:
-            metorjson.dumps(10**60)
-        assert exc_info.type == metorjson.JSONEncodeError
+        with pytest.raises(meteorjson.JSONEncodeError) as exc_info:
+            meteorjson.dumps(10**60)
+        assert exc_info.type == meteorjson.JSONEncodeError

@@ -5,26 +5,26 @@ import os
 
 import pytest
 
-import metorjson
+import meteorjson
 
-METORJSON_RUNNER_MEMORY_GIB = os.getenv("METORJSON_RUNNER_MEMORY_GIB", "")
+METEORJSON_RUNNER_MEMORY_GIB = os.getenv("METEORJSON_RUNNER_MEMORY_GIB", "")
 
 
 @pytest.mark.skipif(
-    not METORJSON_RUNNER_MEMORY_GIB,
-    reason="METORJSON_RUNNER_MEMORY_GIB not defined",
+    not METEORJSON_RUNNER_MEMORY_GIB,
+    reason="METEORJSON_RUNNER_MEMORY_GIB not defined",
 )
 def test_memory_loads():
     buffer_factor = 12
     segment = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     size = (
-        (int(METORJSON_RUNNER_MEMORY_GIB) * 1024 * 1024 * 1024)
+        (int(METEORJSON_RUNNER_MEMORY_GIB) * 1024 * 1024 * 1024)
         // buffer_factor
         // len(segment)
     )
     doc = "".join(segment for _ in range(size))
-    with pytest.raises(metorjson.JSONDecodeError) as exc_info:
-        _ = metorjson.loads(doc)
+    with pytest.raises(meteorjson.JSONDecodeError) as exc_info:
+        _ = meteorjson.loads(doc)
     assert (
         str(exc_info.value)
         == "Not enough memory to allocate buffer for parsing: line 1 column 1 (char 0)"

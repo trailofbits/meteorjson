@@ -3,7 +3,7 @@
 
 import pytest
 
-import metorjson
+import meteorjson
 
 
 @pytest.mark.parametrize(
@@ -14,5 +14,5 @@ import metorjson
     ],
 )
 def test_invalid(val):
-    with pytest.raises(metorjson.JSONDecodeError):
-        metorjson.loads(val)
+    with pytest.raises(meteorjson.JSONDecodeError):
+        meteorjson.loads(val)

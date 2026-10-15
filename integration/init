@@ -5,11 +5,11 @@
 import multiprocessing.pool
 import sys
 
-import metorjson
+import meteorjson
 
 NUM_PROC = 16
 
-TEST_MESSAGE = "parallel import of metorjson running..."
+TEST_MESSAGE = "parallel import of meteorjson running..."
 
 
 class Custom:
@@ -21,8 +21,8 @@ def default(_):
 
 
 def func(_):
-    metorjson.dumps(Custom(), option=metorjson.OPT_SERIALIZE_NUMPY, default=default)
-    metorjson.loads(b'{"a":1,"b":2,"c":3}')
+    meteorjson.dumps(Custom(), option=meteorjson.OPT_SERIALIZE_NUMPY, default=default)
+    meteorjson.loads(b'{"a":1,"b":2,"c":3}')
 
 
 def main():

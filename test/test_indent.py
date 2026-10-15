@@ -4,7 +4,7 @@
 import datetime
 import json
 
-import metorjson
+import meteorjson
 
 from .util import needs_data, read_fixture_obj
 
@@ -16,7 +16,7 @@ class TestIndentedOutput:
         OPT_INDENT_2 is equivalent to indent=2
         """
         obj = {"a": "b", "c": {"d": True}, "e": [1, 2]}
-        assert metorjson.dumps(obj, option=metorjson.OPT_INDENT_2) == json.dumps(
+        assert meteorjson.dumps(obj, option=meteorjson.OPT_INDENT_2) == json.dumps(
             obj,
             indent=2,
         ).encode("utf-8")
@@ -24,8 +24,8 @@ class TestIndentedOutput:
     def test_sort(self):
         obj = {"b": 1, "a": 2}
         assert (
-            metorjson.dumps(
-                obj, option=metorjson.OPT_INDENT_2 | metorjson.OPT_SORT_KEYS
+            meteorjson.dumps(
+                obj, option=meteorjson.OPT_INDENT_2 | meteorjson.OPT_SORT_KEYS
             )
             == b'{\n  "a": 2,\n  "b": 1\n}'
         )
@@ -33,8 +33,8 @@ class TestIndentedOutput:
     def test_non_str(self):
         obj = {1: 1, "a": 2}
         assert (
-            metorjson.dumps(
-                obj, option=metorjson.OPT_INDENT_2 | metorjson.OPT_NON_STR_KEYS
+            meteorjson.dumps(
+                obj, option=meteorjson.OPT_INDENT_2 | meteorjson.OPT_NON_STR_KEYS
             )
             == b'{\n  "1": 1,\n  "a": 2\n}'
         )
@@ -46,12 +46,12 @@ class TestIndentedOutput:
             "a": datetime.datetime(1970, 1, 1),
         }
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 obj,
-                option=metorjson.OPT_INDENT_2
-                | metorjson.OPT_SORT_KEYS
-                | metorjson.OPT_NON_STR_KEYS
-                | metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_INDENT_2
+                | meteorjson.OPT_SORT_KEYS
+                | meteorjson.OPT_NON_STR_KEYS
+                | meteorjson.OPT_NAIVE_UTC,
             )
             == b'{\n  "1": 1,\n  "a": "1970-01-01T00:00:00+00:00",\n  "b": true\n}'
         )
@@ -59,18 +59,18 @@ class TestIndentedOutput:
     def test_empty(self):
         obj = [{}, [[[]]], {"key": []}]
         ref = b'[\n  {},\n  [\n    [\n      []\n    ]\n  ],\n  {\n    "key": []\n  }\n]'
-        assert metorjson.dumps(obj, option=metorjson.OPT_INDENT_2) == ref
+        assert meteorjson.dumps(obj, option=meteorjson.OPT_INDENT_2) == ref
 
     def test_list_max(self):
         fixture = b"".join(
             (b"".join(b"[" for _ in range(254)), b"".join(b"]" for _ in range(254))),
         )
-        obj = metorjson.loads(fixture)
-        serialized = metorjson.dumps(
+        obj = meteorjson.loads(fixture)
+        serialized = meteorjson.dumps(
             obj,
-            option=metorjson.OPT_INDENT_2,
+            option=meteorjson.OPT_INDENT_2,
         )
-        assert metorjson.loads(serialized) == obj
+        assert meteorjson.loads(serialized) == obj
 
     def test_dict_max(self):
         fixture = {"key": None}
@@ -79,18 +79,18 @@ class TestIndentedOutput:
             target["key"] = {"key": None}  # type:ignore
             target = target["key"]  # type: ignore
 
-        serialized = metorjson.dumps(
+        serialized = meteorjson.dumps(
             fixture,
-            option=metorjson.OPT_INDENT_2,
+            option=meteorjson.OPT_INDENT_2,
         )
-        assert metorjson.loads(serialized) == fixture
+        assert meteorjson.loads(serialized) == fixture
 
     def test_twitter_pretty(self):
         """
         twitter.json pretty
         """
         obj = read_fixture_obj("twitter.json.xz")
-        assert metorjson.dumps(obj, option=metorjson.OPT_INDENT_2) == json.dumps(
+        assert meteorjson.dumps(obj, option=meteorjson.OPT_INDENT_2) == json.dumps(
             obj,
             indent=2,
             ensure_ascii=False,
@@ -101,7 +101,7 @@ class TestIndentedOutput:
         github.json pretty
         """
         obj = read_fixture_obj("github.json.xz")
-        assert metorjson.dumps(obj, option=metorjson.OPT_INDENT_2) == json.dumps(
+        assert meteorjson.dumps(obj, option=meteorjson.OPT_INDENT_2) == json.dumps(
             obj,
             indent=2,
             ensure_ascii=False,
@@ -112,7 +112,7 @@ class TestIndentedOutput:
         canada.json pretty
         """
         obj = read_fixture_obj("canada.json.xz")
-        assert metorjson.dumps(obj, option=metorjson.OPT_INDENT_2) == json.dumps(
+        assert meteorjson.dumps(obj, option=meteorjson.OPT_INDENT_2) == json.dumps(
             obj,
             indent=2,
             ensure_ascii=False,
@@ -123,7 +123,7 @@ class TestIndentedOutput:
         citm_catalog.json pretty
         """
         obj = read_fixture_obj("citm_catalog.json.xz")
-        assert metorjson.dumps(obj, option=metorjson.OPT_INDENT_2) == json.dumps(
+        assert meteorjson.dumps(obj, option=meteorjson.OPT_INDENT_2) == json.dumps(
             obj,
             indent=2,
             ensure_ascii=False,

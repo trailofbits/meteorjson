@@ -5,7 +5,7 @@ import datetime
 
 import pytest
 
-import metorjson
+import meteorjson
 
 try:
     import zoneinfo
@@ -47,7 +47,7 @@ class TestDatetime:
         datetime.datetime naive prints without offset
         """
         assert (
-            metorjson.dumps([datetime.datetime(2000, 1, 1, 2, 3, 4, 123)])
+            meteorjson.dumps([datetime.datetime(2000, 1, 1, 2, 3, 4, 123)])
             == b'["2000-01-01T02:03:04.000123"]'
         )
 
@@ -56,9 +56,9 @@ class TestDatetime:
         datetime.datetime naive with opt assumes UTC
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2000, 1, 1, 2, 3, 4, 123)],
-                option=metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_NAIVE_UTC,
             )
             == b'["2000-01-01T02:03:04.000123+00:00"]'
         )
@@ -68,9 +68,9 @@ class TestDatetime:
         datetime.datetime min range
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(datetime.MINYEAR, 1, 1, 0, 0, 0, 0)],
-                option=metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_NAIVE_UTC,
             )
             == b'["0001-01-01T00:00:00+00:00"]'
         )
@@ -94,9 +94,9 @@ class TestDatetime:
         datetime.datetime max range
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(datetime.MAXYEAR, 12, 31, 23, 59, 50, 999999)],
-                option=metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_NAIVE_UTC,
             )
             == b'["9999-12-31T23:59:50.999999+00:00"]'
         )
@@ -106,9 +106,9 @@ class TestDatetime:
         datetime.datetime three digit year
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(312, 1, 1)],
-                option=metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_NAIVE_UTC,
             )
             == b'["0312-01-01T00:00:00+00:00"]'
         )
@@ -118,9 +118,9 @@ class TestDatetime:
         datetime.datetime two digit year
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(46, 1, 1)],
-                option=metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_NAIVE_UTC,
             )
             == b'["0046-01-01T00:00:00+00:00"]'
         )
@@ -131,7 +131,7 @@ class TestDatetime:
         datetime.datetime tz with assume UTC uses tz
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -144,7 +144,7 @@ class TestDatetime:
                         tzinfo=tz.gettz("Asia/Shanghai"),
                     ),
                 ],
-                option=metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_NAIVE_UTC,
             )
             == b'["2018-01-01T02:03:04+08:00"]'
         )
@@ -154,7 +154,7 @@ class TestDatetime:
         datetime.datetime.utc
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -177,7 +177,7 @@ class TestDatetime:
         pytz.UTC
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2018, 6, 1, 2, 3, 4, 0, tzinfo=pytz.UTC)]
             )
             == b'["2018-06-01T02:03:04+00:00"]'
@@ -189,7 +189,7 @@ class TestDatetime:
         zoneinfo.ZoneInfo("UTC")
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -209,7 +209,7 @@ class TestDatetime:
     @pytest.mark.skipif(zoneinfo is None, reason="zoneinfo not available")
     def test_datetime_zoneinfo_positive(self):
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -229,7 +229,7 @@ class TestDatetime:
     @pytest.mark.skipif(zoneinfo is None, reason="zoneinfo not available")
     def test_datetime_zoneinfo_negative(self):
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -252,7 +252,7 @@ class TestDatetime:
         datetime.datetime UTC
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2018, 6, 1, 2, 3, 4, 0, tzinfo=pendulum.UTC)],
             )
             == b'["2018-06-01T02:03:04+00:00"]'
@@ -264,7 +264,7 @@ class TestDatetime:
         datetime.datetime positive UTC
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -287,7 +287,7 @@ class TestDatetime:
         datetime.datetime positive UTC
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -310,7 +310,7 @@ class TestDatetime:
         datetime.datetime positive UTC
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -333,7 +333,7 @@ class TestDatetime:
         datetime.datetime negative UTC DST
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -356,7 +356,7 @@ class TestDatetime:
         datetime.datetime negative UTC DST
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -379,7 +379,7 @@ class TestDatetime:
         datetime.datetime negative UTC non-DST
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -402,7 +402,7 @@ class TestDatetime:
         datetime.datetime negative UTC non-DST
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -425,7 +425,7 @@ class TestDatetime:
         datetime.datetime negative UTC non-DST
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -448,7 +448,7 @@ class TestDatetime:
         datetime.datetime UTC offset partial hour
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -471,7 +471,7 @@ class TestDatetime:
         datetime.datetime UTC offset partial hour
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -494,7 +494,7 @@ class TestDatetime:
         datetime.datetime UTC offset partial hour
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2018,
@@ -519,7 +519,7 @@ class TestDatetime:
         https://tools.ietf.org/html/rfc3339#section-5.8
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         1937,
@@ -544,7 +544,7 @@ class TestDatetime:
         https://tools.ietf.org/html/rfc3339#section-5.8
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         1937,
@@ -569,7 +569,7 @@ class TestDatetime:
         https://tools.ietf.org/html/rfc3339#section-5.8
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         1937,
@@ -594,7 +594,7 @@ class TestDatetime:
         https://tools.ietf.org/html/rfc3339#section-5.8
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         1937,
@@ -616,7 +616,7 @@ class TestDatetime:
         datetime.datetime microsecond max
         """
         assert (
-            metorjson.dumps(datetime.datetime(2000, 1, 1, 0, 0, 0, 999999))
+            meteorjson.dumps(datetime.datetime(2000, 1, 1, 0, 0, 0, 999999))
             == b'"2000-01-01T00:00:00.999999"'
         )
 
@@ -625,7 +625,7 @@ class TestDatetime:
         datetime.datetime microsecond min
         """
         assert (
-            metorjson.dumps(datetime.datetime(2000, 1, 1, 0, 0, 0, 1))
+            meteorjson.dumps(datetime.datetime(2000, 1, 1, 0, 0, 0, 1))
             == b'"2000-01-01T00:00:00.000001"'
         )
 
@@ -634,9 +634,9 @@ class TestDatetime:
         datetime.datetime OPT_OMIT_MICROSECONDS
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2000, 1, 1, 2, 3, 4, 123)],
-                option=metorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'["2000-01-01T02:03:04"]'
         )
@@ -646,9 +646,9 @@ class TestDatetime:
         datetime.datetime naive OPT_OMIT_MICROSECONDS
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2000, 1, 1, 2, 3, 4, 123)],
-                option=metorjson.OPT_NAIVE_UTC | metorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_NAIVE_UTC | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'["2000-01-01T02:03:04+00:00"]'
         )
@@ -658,9 +658,9 @@ class TestDatetime:
         datetime.time OPT_OMIT_MICROSECONDS
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.time(2, 3, 4, 123)],
-                option=metorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'["02:03:04"]'
         )
@@ -670,11 +670,11 @@ class TestDatetime:
         datetime.datetime naive OPT_UTC_Z
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2000, 1, 1, 2, 3, 4, 123)],
-                option=metorjson.OPT_NAIVE_UTC
-                | metorjson.OPT_UTC_Z
-                | metorjson.OPT_OMIT_MICROSECONDS,
+                option=meteorjson.OPT_NAIVE_UTC
+                | meteorjson.OPT_UTC_Z
+                | meteorjson.OPT_OMIT_MICROSECONDS,
             )
             == b'["2000-01-01T02:03:04Z"]'
         )
@@ -684,9 +684,9 @@ class TestDatetime:
         datetime.datetime naive OPT_UTC_Z
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2000, 1, 1, 2, 3, 4, 123)],
-                option=metorjson.OPT_NAIVE_UTC | metorjson.OPT_UTC_Z,
+                option=meteorjson.OPT_NAIVE_UTC | meteorjson.OPT_UTC_Z,
             )
             == b'["2000-01-01T02:03:04.000123Z"]'
         )
@@ -696,9 +696,9 @@ class TestDatetime:
         datetime.datetime naive OPT_UTC_Z
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.datetime(2000, 1, 1, 2, 3, 4, 123)],
-                option=metorjson.OPT_UTC_Z,
+                option=meteorjson.OPT_UTC_Z,
             )
             == b'["2000-01-01T02:03:04.000123"]'
         )
@@ -709,7 +709,7 @@ class TestDatetime:
         datetime.datetime naive OPT_UTC_Z
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         2000,
@@ -722,12 +722,12 @@ class TestDatetime:
                         tzinfo=datetime.timezone.utc,
                     ),
                 ],
-                option=metorjson.OPT_UTC_Z,
+                option=meteorjson.OPT_UTC_Z,
             )
             == b'["2000-01-01T00:00:00.000001Z"]'
         )
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [
                     datetime.datetime(
                         1937,
@@ -740,7 +740,7 @@ class TestDatetime:
                         tzinfo=tz.gettz("Europe/Amsterdam"),
                     ),
                 ],
-                option=metorjson.OPT_UTC_Z,
+                option=meteorjson.OPT_UTC_Z,
             )
             in AMSTERDAM_1937_DATETIMES_WITH_Z
         )
@@ -751,7 +751,7 @@ class TestDatetime:
         datetime.datetime parsed by pendulum
         """
         obj = datetime.datetime(2000, 1, 1, 0, 0, 0, 1, tzinfo=datetime.timezone.utc)
-        serialized = metorjson.dumps(obj).decode("utf-8").replace('"', "")
+        serialized = meteorjson.dumps(obj).decode("utf-8").replace('"', "")
         parsed = pendulum.parse(serialized)
         for attr in ("year", "month", "day", "hour", "minute", "second", "microsecond"):
             assert getattr(obj, attr) == getattr(parsed, attr)
@@ -762,14 +762,14 @@ class TestDate:
         """
         datetime.date
         """
-        assert metorjson.dumps([datetime.date(2000, 1, 13)]) == b'["2000-01-13"]'
+        assert meteorjson.dumps([datetime.date(2000, 1, 13)]) == b'["2000-01-13"]'
 
     def test_date_min(self):
         """
         datetime.date MINYEAR
         """
         assert (
-            metorjson.dumps([datetime.date(datetime.MINYEAR, 1, 1)])
+            meteorjson.dumps([datetime.date(datetime.MINYEAR, 1, 1)])
             == b'["0001-01-01"]'
         )
 
@@ -778,7 +778,7 @@ class TestDate:
         datetime.date MAXYEAR
         """
         assert (
-            metorjson.dumps([datetime.date(datetime.MAXYEAR, 12, 31)])
+            meteorjson.dumps([datetime.date(datetime.MAXYEAR, 12, 31)])
             == b'["9999-12-31"]'
         )
 
@@ -787,7 +787,7 @@ class TestDate:
         datetime.date three digit year
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.date(312, 1, 1)],
             )
             == b'["0312-01-01"]'
@@ -798,7 +798,7 @@ class TestDate:
         datetime.date two digit year
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [datetime.date(46, 1, 1)],
             )
             == b'["0046-01-01"]'
@@ -811,17 +811,17 @@ class TestTime:
         datetime.time
         """
         assert (
-            metorjson.dumps([datetime.time(12, 15, 59, 111)]) == b'["12:15:59.000111"]'
+            meteorjson.dumps([datetime.time(12, 15, 59, 111)]) == b'["12:15:59.000111"]'
         )
-        assert metorjson.dumps([datetime.time(12, 15, 59)]) == b'["12:15:59"]'
+        assert meteorjson.dumps([datetime.time(12, 15, 59)]) == b'["12:15:59"]'
 
     @pytest.mark.skipif(zoneinfo is None, reason="zoneinfo not available")
     def test_time_tz(self):
         """
         datetime.time with tzinfo error
         """
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(
                 [
                     datetime.time(
                         12,
@@ -837,35 +837,35 @@ class TestTime:
         """
         datetime.time microsecond max
         """
-        assert metorjson.dumps(datetime.time(0, 0, 0, 999999)) == b'"00:00:00.999999"'
+        assert meteorjson.dumps(datetime.time(0, 0, 0, 999999)) == b'"00:00:00.999999"'
 
     def test_time_microsecond_min(self):
         """
         datetime.time microsecond min
         """
-        assert metorjson.dumps(datetime.time(0, 0, 0, 1)) == b'"00:00:00.000001"'
+        assert meteorjson.dumps(datetime.time(0, 0, 0, 1)) == b'"00:00:00.000001"'
 
 
 class TestDateclassPassthrough:
     def test_passthrough_datetime(self):
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(
                 datetime.datetime(1970, 1, 1),
-                option=metorjson.OPT_PASSTHROUGH_DATETIME,
+                option=meteorjson.OPT_PASSTHROUGH_DATETIME,
             )
 
     def test_passthrough_date(self):
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(
                 datetime.date(1970, 1, 1),
-                option=metorjson.OPT_PASSTHROUGH_DATETIME,
+                option=meteorjson.OPT_PASSTHROUGH_DATETIME,
             )
 
     def test_passthrough_time(self):
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(
                 datetime.time(12, 0, 0),
-                option=metorjson.OPT_PASSTHROUGH_DATETIME,
+                option=meteorjson.OPT_PASSTHROUGH_DATETIME,
             )
 
     def test_passthrough_datetime_default(self):
@@ -873,9 +873,9 @@ class TestDateclassPassthrough:
             return obj.strftime("%a, %d %b %Y %H:%M:%S GMT")
 
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 datetime.datetime(1970, 1, 1),
-                option=metorjson.OPT_PASSTHROUGH_DATETIME,
+                option=meteorjson.OPT_PASSTHROUGH_DATETIME,
                 default=default,
             )
             == b'"Thu, 01 Jan 1970 00:00:00 GMT"'

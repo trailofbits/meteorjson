@@ -11,7 +11,7 @@ use crate::ffi::{
     PyDict_Type, PyErr_Clear, PyErr_NewException, PyExc_TypeError, PyFloat_Type,
     PyImport_ImportModule, PyList_Type, PyLong_Type, PyMapping_GetItemString, PyObject,
     PyObject_GenericGetDict, PyTuple_Type, PyTypeObject, PyUnicode_InternFromString, PyUnicode_New,
-    PyUnicode_Type, metorjson_fragmenttype_new,
+    PyUnicode_Type, meteorjson_fragmenttype_new,
 };
 
 pub(crate) static mut DEFAULT: *mut PyObject = null_mut();
@@ -146,7 +146,7 @@ fn _init_typerefs_impl() -> bool {
         ENUM_TYPE = look_up_type_object(c"enum", c"EnumMeta");
         FIELD_TYPE = look_up_type_object(c"dataclasses", c"_FIELD");
 
-        FRAGMENT_TYPE = metorjson_fragmenttype_new();
+        FRAGMENT_TYPE = meteorjson_fragmenttype_new();
 
         INT_ATTR_STR = PyUnicode_InternFromString(c"int".as_ptr());
         UTCOFFSET_METHOD_STR = PyUnicode_InternFromString(c"utcoffset".as_ptr());
@@ -170,7 +170,7 @@ fn _init_typerefs_impl() -> bool {
             look_up_type_object(c"json", c"JSONDecodeError").cast::<PyObject>();
         debug_assert!(!json_jsondecodeerror.is_null());
         JsonDecodeError = PyErr_NewException(
-            c"metorjson.JSONDecodeError".as_ptr(),
+            c"meteorjson.JSONDecodeError".as_ptr(),
             json_jsondecodeerror,
             null_mut(),
         );

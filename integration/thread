@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from operator import itemgetter
 from threading import get_ident
 
-import metorjson
+import meteorjson
 
 DATA = sorted(
     [
@@ -38,7 +38,8 @@ sys.stdout.flush()
 def test_func(n):
     try:
         assert (
-            sorted(metorjson.loads(metorjson.dumps(DATA)), key=itemgetter("id")) == DATA
+            sorted(meteorjson.loads(meteorjson.dumps(DATA)), key=itemgetter("id"))
+            == DATA
         )
     except Exception:
         traceback.print_exc()

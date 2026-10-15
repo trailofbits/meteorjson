@@ -12,16 +12,16 @@ source $HOME/.cargo/env
 
 cargo fetch --target "${TARGET}" &
 
-${PYTHON} -m pip install maturin -r test/requirements.txt
+uv pip install --python "${PYTHON}" maturin -r test/requirements.txt
 
 ${PYTHON} -m maturin build \
   --release \
   --strip \
-  --features="${METORJSON_FEATURES}" \
+  --features="${METEORJSON_FEATURES}" \
   --interpreter="${PYTHON}" \
   --target="${TARGET}"
 
-${PYTHON} -m pip install target/wheels/metorjson-*
+uv pip install --python "${PYTHON}" target/wheels/meteorjson-*
 
 PYTHONMALLOC="debug" ${PYTHON} -m pytest -vv test
 

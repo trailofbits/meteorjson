@@ -3,7 +3,7 @@
 
 import pytest
 
-import metorjson
+import meteorjson
 
 
 class TestCircular:
@@ -13,8 +13,8 @@ class TestCircular:
         """
         obj = {}  # type: ignore
         obj["obj"] = obj
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj)
 
     def test_circular_dict_sort_keys(self):
         """
@@ -22,8 +22,8 @@ class TestCircular:
         """
         obj = {}  # type: ignore
         obj["obj"] = obj
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj, option=metorjson.OPT_SORT_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj, option=meteorjson.OPT_SORT_KEYS)
 
     def test_circular_dict_non_str_keys(self):
         """
@@ -31,8 +31,8 @@ class TestCircular:
         """
         obj = {}  # type: ignore
         obj["obj"] = obj
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj, option=meteorjson.OPT_NON_STR_KEYS)
 
     def test_circular_list(self):
         """
@@ -40,8 +40,8 @@ class TestCircular:
         """
         obj = []  # type: ignore
         obj.append(obj)  # type: ignore
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj)
 
     def test_circular_nested(self):
         """
@@ -49,8 +49,8 @@ class TestCircular:
         """
         obj = {}  # type: ignore
         obj["list"] = [{"obj": obj}]
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj)
 
     def test_circular_nested_sort_keys(self):
         """
@@ -58,8 +58,8 @@ class TestCircular:
         """
         obj = {}  # type: ignore
         obj["list"] = [{"obj": obj}]
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj, option=metorjson.OPT_SORT_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj, option=meteorjson.OPT_SORT_KEYS)
 
     def test_circular_nested_non_str_keys(self):
         """
@@ -67,5 +67,5 @@ class TestCircular:
         """
         obj = {}  # type: ignore
         obj["list"] = [{"obj": obj}]
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(obj, option=metorjson.OPT_NON_STR_KEYS)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(obj, option=meteorjson.OPT_NON_STR_KEYS)

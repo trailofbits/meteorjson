@@ -11,15 +11,15 @@ from pathlib import Path
 
 from tabulate import tabulate
 
-import metorjson
+import meteorjson
 
 dirname = os.path.join(os.path.dirname(__file__), "..", "data")
 
-LIBRARIES = ["metorjson", "json"]
+LIBRARIES = ["meteorjson", "json"]
 
 
 LIBRARY_FUNC_MAP = {
-    "metorjson": metorjson.loads,
+    "meteorjson": meteorjson.loads,
     "json": json.loads,
 }
 
@@ -55,9 +55,9 @@ def test_passed(libname, fixture):
     passed = []
     loads = LIBRARY_FUNC_MAP[libname]
     try:
-        passed.append(loads(fixture) == metorjson.loads(fixture))
+        passed.append(loads(fixture) == meteorjson.loads(fixture))
         passed.append(
-            loads(fixture.decode("utf-8")) == metorjson.loads(fixture.decode("utf-8")),
+            loads(fixture.decode("utf-8")) == meteorjson.loads(fixture.decode("utf-8")),
         )
     except Exception:
         passed.append(False)

@@ -93,7 +93,7 @@ impl SerializeError {
                 PyStrRef::from_str("str is not valid UTF-8: surrogates not allowed")
             }
             SerializeError::InvalidFragment => {
-                PyStrRef::from_str("metorjson.Fragment's content is not of type bytes or str")
+                PyStrRef::from_str("meteorjson.Fragment's content is not of type bytes or str")
             }
             SerializeError::KeyMustBeStr => PyStrRef::from_str("Dict key must be str"),
             SerializeError::RecursionLimit => PyStrRef::from_str("Recursion limit reached"),

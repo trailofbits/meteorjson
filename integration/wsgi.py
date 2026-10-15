@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from flask import Flask
 
-import metorjson
+import meteorjson
 
 app = Flask(__name__)
 
@@ -18,11 +18,11 @@ def root():
     data = {
         "uuid": uuid4(),
         "updated_at": NOW,
-        "data": [1, 2.2, None, True, False, metorjson.Fragment(b"{}")],
+        "data": [1, 2.2, None, True, False, meteorjson.Fragment(b"{}")],
     }
-    payload = metorjson.dumps(
+    payload = meteorjson.dumps(
         data,
-        option=metorjson.OPT_NAIVE_UTC | metorjson.OPT_OMIT_MICROSECONDS,
+        option=meteorjson.OPT_NAIVE_UTC | meteorjson.OPT_OMIT_MICROSECONDS,
     )
     return app.response_class(
         response=payload,

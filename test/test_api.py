@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-import metorjson
+import meteorjson
 
 SIMPLE_TYPES = (1, 1.0, -1, None, "str", True, False)
 
@@ -24,40 +24,40 @@ class TestApi:
         """
         loads() handles trailing whitespace
         """
-        assert metorjson.loads("{}\n\t ") == {}
+        assert meteorjson.loads("{}\n\t ") == {}
 
     def test_loads_trailing_invalid(self):
         """
         loads() handles trailing invalid
         """
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, "{}\n\t a")
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, "{}\n\t a")
 
     def test_simple_json(self):
         """
         dumps() equivalent to json on simple types
         """
         for obj in SIMPLE_TYPES:
-            assert metorjson.dumps(obj) == json.dumps(obj).encode("utf-8")
+            assert meteorjson.dumps(obj) == json.dumps(obj).encode("utf-8")
 
     def test_simple_round_trip(self):
         """
         dumps(), loads() round trip on simple types
         """
         for obj in SIMPLE_TYPES:
-            assert metorjson.loads(metorjson.dumps(obj)) == obj
+            assert meteorjson.loads(meteorjson.dumps(obj)) == obj
 
     def test_loads_type(self):
         """
         loads() invalid type
         """
         for val in (1, 3.14, [], {}, None):  # type: ignore
-            pytest.raises(metorjson.JSONDecodeError, metorjson.loads, val)  # type: ignore
+            pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, val)  # type: ignore
 
     def test_loads_recursion_partial(self):
         """
         loads() recursion limit partial
         """
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, "[" * (1024 * 1024))
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, "[" * (1024 * 1024))
 
     def test_loads_recursion_valid_limit_array(self):
         """
@@ -65,7 +65,7 @@ class TestApi:
         """
         n = LOADS_RECURSION_LIMIT + 1
         value = b"[" * n + b"]" * n
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_loads_recursion_valid_limit_object(self):
         """
@@ -73,7 +73,7 @@ class TestApi:
         """
         n = LOADS_RECURSION_LIMIT
         value = b'{"key":' * n + b'{"key":true}' + b"}" * n
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_loads_recursion_valid_limit_mixed(self):
         """
@@ -81,7 +81,7 @@ class TestApi:
         """
         n = LOADS_RECURSION_LIMIT
         value = b"".join((b"[", b'{"key":' * n, b'{"key":true}' + b"}" * n, b"]"))
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_loads_recursion_valid_excessive_array(self):
         """
@@ -89,7 +89,7 @@ class TestApi:
         """
         n = 10000000
         value = b"[" * n + b"]" * n
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_loads_recursion_valid_limit_array_pretty(self):
         """
@@ -97,7 +97,7 @@ class TestApi:
         """
         n = LOADS_RECURSION_LIMIT + 1
         value = b"[\n  " * n + b"]" * n
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_loads_recursion_valid_limit_object_pretty(self):
         """
@@ -105,7 +105,7 @@ class TestApi:
         """
         n = LOADS_RECURSION_LIMIT
         value = b'{\n  "key":' * n + b'{"key":true}' + b"}" * n
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_loads_recursion_valid_limit_mixed_pretty(self):
         """
@@ -113,7 +113,7 @@ class TestApi:
         """
         n = LOADS_RECURSION_LIMIT
         value = b'[\n  {"key":' * n + b'{"key":true}' + b"}" * n + b"]"
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_loads_recursion_valid_excessive_array_pretty(self):
         """
@@ -121,66 +121,66 @@ class TestApi:
         """
         n = 10000000
         value = b"[\n  " * n + b"]" * n
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, value)
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, value)
 
     def test_version(self):
         """
         __version__
         """
-        assert re.match(r"^\d+\.\d+(\.\d+)?$", metorjson.__version__)
+        assert re.match(r"^\d+\.\d+(\.\d+)?$", meteorjson.__version__)
 
     def test_valueerror(self):
         """
-        metorjson.JSONDecodeError is a subclass of ValueError
+        meteorjson.JSONDecodeError is a subclass of ValueError
         """
-        pytest.raises(metorjson.JSONDecodeError, metorjson.loads, "{")
-        pytest.raises(ValueError, metorjson.loads, "{")
+        pytest.raises(meteorjson.JSONDecodeError, meteorjson.loads, "{")
+        pytest.raises(ValueError, meteorjson.loads, "{")
 
     def test_optional_none(self):
         """
         dumps() option, default None
         """
-        assert metorjson.dumps([], option=None) == b"[]"
-        assert metorjson.dumps([], default=None) == b"[]"
-        assert metorjson.dumps([], option=None, default=None) == b"[]"
-        assert metorjson.dumps([], None, None) == b"[]"
+        assert meteorjson.dumps([], option=None) == b"[]"
+        assert meteorjson.dumps([], default=None) == b"[]"
+        assert meteorjson.dumps([], option=None, default=None) == b"[]"
+        assert meteorjson.dumps([], None, None) == b"[]"
 
     def test_option_not_int(self):
         """
         dumps() option not int or None
         """
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(True, option=True)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(True, option=True)
 
     def test_option_invalid_int(self):
         """
         dumps() option invalid 64-bit number
         """
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(True, option=9223372036854775809)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(True, option=9223372036854775809)
 
     def test_option_range_low(self):
         """
         dumps() option out of range low
         """
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(True, option=-1)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(True, option=-1)
 
     def test_option_range_high(self):
         """
         dumps() option out of range high
         """
-        with pytest.raises(metorjson.JSONEncodeError):
-            metorjson.dumps(True, option=1 << 12)
+        with pytest.raises(meteorjson.JSONEncodeError):
+            meteorjson.dumps(True, option=1 << 12)
 
     def test_opts_multiple(self):
         """
         dumps() multiple option
         """
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [1, datetime.datetime(2000, 1, 1, 2, 3, 4)],
-                option=metorjson.OPT_STRICT_INTEGER | metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_STRICT_INTEGER | meteorjson.OPT_NAIVE_UTC,
             )
             == b'[1,"2000-01-01T02:03:04+00:00"]'
         )
@@ -190,37 +190,37 @@ class TestApi:
         dumps() positional arg
         """
         with pytest.raises(TypeError):
-            metorjson.dumps(__obj={})  # type: ignore
+            meteorjson.dumps(__obj={})  # type: ignore
         with pytest.raises(TypeError):
-            metorjson.dumps(zxc={})  # type: ignore
+            meteorjson.dumps(zxc={})  # type: ignore
 
     def test_default_unknown_kwarg(self):
         """
         dumps() unknown kwarg
         """
         with pytest.raises(TypeError):
-            metorjson.dumps({}, zxc=default)  # type: ignore
+            meteorjson.dumps({}, zxc=default)  # type: ignore
 
     def test_default_empty_kwarg(self):
         """
         dumps() empty kwarg
         """
-        assert metorjson.dumps(None) == b"null"
+        assert meteorjson.dumps(None) == b"null"
 
     def test_default_twice(self):
         """
         dumps() default twice
         """
         with pytest.raises(TypeError):
-            metorjson.dumps({}, default, default=default)  # type: ignore
+            meteorjson.dumps({}, default, default=default)  # type: ignore
 
     def test_option_twice(self):
         """
         dumps() option twice
         """
         with pytest.raises(TypeError):
-            metorjson.dumps(
-                {}, None, metorjson.OPT_NAIVE_UTC, option=metorjson.OPT_NAIVE_UTC
+            meteorjson.dumps(
+                {}, None, meteorjson.OPT_NAIVE_UTC, option=meteorjson.OPT_NAIVE_UTC
             )  # type: ignore
 
     def test_option_mixed(self):
@@ -233,10 +233,10 @@ class TestApi:
                 return "zxc"
 
         assert (
-            metorjson.dumps(
+            meteorjson.dumps(
                 [Custom(), datetime.datetime(2000, 1, 1, 2, 3, 4)],
                 default,
-                option=metorjson.OPT_NAIVE_UTC,
+                option=meteorjson.OPT_NAIVE_UTC,
             )
             == b'["zxc","2000-01-01T02:03:04+00:00"]'
         )
@@ -246,31 +246,31 @@ class TestApi:
         dumps() valid __text_signature__
         """
         assert (
-            str(inspect.signature(metorjson.dumps))
+            str(inspect.signature(meteorjson.dumps))
             == "(obj, /, default=None, option=None)"
         )
-        inspect.signature(metorjson.dumps).bind("str")
-        inspect.signature(metorjson.dumps).bind("str", default=default, option=1)
-        inspect.signature(metorjson.dumps).bind("str", default=None, option=None)
+        inspect.signature(meteorjson.dumps).bind("str")
+        inspect.signature(meteorjson.dumps).bind("str", default=default, option=1)
+        inspect.signature(meteorjson.dumps).bind("str", default=None, option=None)
 
     def test_loads_signature(self):
         """
         loads() valid __text_signature__
         """
-        assert str(inspect.signature(metorjson.loads)), "(obj == /)"
-        inspect.signature(metorjson.loads).bind("[]")
+        assert str(inspect.signature(meteorjson.loads)), "(obj == /)"
+        inspect.signature(meteorjson.loads).bind("[]")
 
     def test_dumps_module_str(self):
         """
-        metorjson.dumps.__module__ is a str
+        meteorjson.dumps.__module__ is a str
         """
-        assert metorjson.dumps.__module__ == "metorjson"
+        assert meteorjson.dumps.__module__ == "meteorjson"
 
     def test_loads_module_str(self):
         """
-        metorjson.loads.__module__ is a str
+        meteorjson.loads.__module__ is a str
         """
-        assert metorjson.loads.__module__ == "metorjson"
+        assert meteorjson.loads.__module__ == "meteorjson"
 
     def test_bytes_buffer(self):
         """
@@ -279,11 +279,11 @@ class TestApi:
         a = "a" * 900
         b = "b" * 4096
         c = "c" * 4096 * 4096
-        assert metorjson.dumps([a, b, c]) == f'["{a}","{b}","{c}"]'.encode("utf-8")
+        assert meteorjson.dumps([a, b, c]) == f'["{a}","{b}","{c}"]'.encode("utf-8")
 
     def test_bytes_null_terminated(self):
         """
         dumps() PyBytesObject buffer is null-terminated
         """
         # would raise ValueError: invalid literal for int() with base 10: b'1596728892'
-        int(metorjson.dumps(1596728892))
+        int(meteorjson.dumps(1596728892))
