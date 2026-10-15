@@ -22,13 +22,13 @@ def numpy_default(obj):
 
 @pytest.mark.skipif(numpy is None, reason="numpy is not installed")
 class TestNumpy:
-    @pytest.mark.parametrize("option", [0, metorjson.OPT_INDENT_2])
-    @pytest.mark.parametrize("append_newline", [0, metorjson.OPT_APPEND_NEWLINE])
+    @pytest.mark.parametrize("option", [0, meteorjson.OPT_INDENT_2])
+    @pytest.mark.parametrize("append_newline", [0, meteorjson.OPT_APPEND_NEWLINE])
     def test_numpy_array_float64_output_width(self, option, append_newline):
         array = numpy.full(1000, -numpy.finfo(numpy.float64).tiny)
-        result = metorjson.dumps(
+        result = meteorjson.dumps(
             array,
-            option=metorjson.OPT_SERIALIZE_NUMPY | option | append_newline,
+            option=meteorjson.OPT_SERIALIZE_NUMPY | option | append_newline,
         )
         assert json.loads(result) == array.tolist()
         assert result.endswith(b"\n") == bool(append_newline)
@@ -43,12 +43,12 @@ class TestNumpy:
             from pathlib import Path
 
             import numpy
-            import metorjson
+            import meteorjson
 
             array = numpy.full(1_000_000, 1.0, dtype=numpy.float64)
             # Initialize NumPy serializer state before imposing the limit.
-            assert metorjson.dumps(
-                array[:1], option=metorjson.OPT_SERIALIZE_NUMPY
+            assert meteorjson.dumps(
+                array[:1], option=meteorjson.OPT_SERIALIZE_NUMPY
             ) == b"[1.0]"
             old_limit = resource.getrlimit(resource.RLIMIT_AS)
             pages = int(Path("/proc/self/statm").read_text().split()[0])
@@ -59,8 +59,8 @@ class TestNumpy:
             )
             try:
                 try:
-                    metorjson.dumps(array, option=metorjson.OPT_SERIALIZE_NUMPY)
-                except metorjson.JSONEncodeError as exc:
+                    meteorjson.dumps(array, option=meteorjson.OPT_SERIALIZE_NUMPY)
+                except meteorjson.JSONEncodeError as exc:
                     # Allocation failure uses the documented dumps() exception,
                     # with the interpreter's MemoryError kept as the cause.
                     assert "allocation failed" in str(exc), str(exc)
@@ -70,8 +70,8 @@ class TestNumpy:
             finally:
                 resource.setrlimit(resource.RLIMIT_AS, old_limit)
             # The interpreter and serializer remain usable after the error.
-            assert metorjson.dumps(
-                array[:1], option=metorjson.OPT_SERIALIZE_NUMPY
+            assert meteorjson.dumps(
+                array[:1], option=meteorjson.OPT_SERIALIZE_NUMPY
             ) == b"[1.0]"
             """
         )
@@ -85,13 +85,13 @@ class TestNumpy:
         assert result.returncode == 0, result.stdout + result.stderr
 
     @pytest.mark.parametrize("shape", [(2,), (1, 2), (1, 1, 2)])
-    @pytest.mark.parametrize("option", [0, metorjson.OPT_INDENT_2])
+    @pytest.mark.parametrize("option", [0, meteorjson.OPT_INDENT_2])
     def test_numpy_datetime_array_error(self, shape, option):
         array = numpy.array(
             ["2021-01-01", "10000-01-01"], dtype="datetime64[s]"
         ).reshape(shape)
-        with pytest.raises(metorjson.JSONEncodeError, match="unrepresentable"):
-            metorjson.dumps(array, option=metorjson.OPT_SERIALIZE_NUMPY | option)
+        with pytest.raises(meteorjson.JSONEncodeError, match="unrepresentable"):
+            meteorjson.dumps(array, option=meteorjson.OPT_SERIALIZE_NUMPY | option)
 
     def test_numpy_array_d1_uintp(self):
         low = numpy.iinfo(numpy.uintp).min
