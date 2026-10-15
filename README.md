@@ -4,7 +4,7 @@
 > This is a temporary fork to help during the migration.
 > Trail of Bits commits to a six-months maintance window, stopping May 31st 2027.
 
-`meteorjson` is a drop-in fork of [orjson](https://github.com/ijl/orjson) and keeps a `orjson` 3.12.0 API stability guarantee.
+`meteorjson` is a drop-in fork of [orjson](https://github.com/ijl/orjson) and keeps a `orjson` 3.13.0 API stability guarantee.
 
 This is a fast and correct JSON library for Python.
 

@@ -19,7 +19,7 @@ env:
   FORCE_COLOR: "1"
   METEORJSON_BUILD_FREETHREADED: "1"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
-  RUST_TOOLCHAIN: "nightly-2026-08-01"
+  RUST_TOOLCHAIN: "nightly-2026-10-01"
   RUST_TOOLCHAIN_STABLE: "1.95"
   RUSTUP_TERM_PROGRESS_WHEN: "never"
   UNSAFE_PYO3_BUILD_FREE_THREADED: "1"
@@ -111,6 +111,7 @@ jobs:
 
     - run: ./integration/run init
       env:
+        PYTHON_LAZY_IMPORTS: "all"
         PYTHONMALLOC: "debug"
 
     - run: ./integration/run typestubs
@@ -177,7 +178,7 @@ jobs:
             target: x86_64-unknown-linux-gnu
             runner: ubuntu-26.04
             kind: manylinux
-            features: avx512,optimize,no_panic
+            features: avx512,nightly
             cc: clang
             cflags: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
             ldflags: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
@@ -188,7 +189,7 @@ jobs:
             target: aarch64-unknown-linux-gnu
             runner: ubuntu-26.04-arm
             kind: manylinux
-            features: generic_simd,optimize,no_panic
+            features: generic_simd,nightly
             cc: clang
             cflags: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
             ldflags: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
@@ -199,7 +200,7 @@ jobs:
             target: i686-unknown-linux-gnu
             runner: ubuntu-26.04
             kind: manylinux
-            features: no_panic,optimize
+            features: nightly
             cflags: "-Os -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
             rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
@@ -209,7 +210,7 @@ jobs:
             target: armv7-unknown-linux-gnueabihf
             runner: ubuntu-26.04-arm
             kind: manylinux
-            features: no_panic,optimize
+            features: nightly
             cflags: "-Os -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
             rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings -C opt-level=s"
@@ -219,7 +220,7 @@ jobs:
             target: x86_64-unknown-linux-musl
             runner: ubuntu-26.04
             kind: musllinux
-            features: avx512,no_panic,optimize,unwind
+            features: avx512,nightly,unwind
             cflags: "-O2 -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
             rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
@@ -228,7 +229,7 @@ jobs:
             target: aarch64-unknown-linux-musl
             runner: ubuntu-26.04-arm
             kind: musllinux
-            features: generic_simd,no_panic,optimize,unwind
+            features: generic_simd,nightly,unwind
             cflags: "-O2 -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
             rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
@@ -336,7 +337,7 @@ jobs:
         CFLAGS: "-O2 -fstrict-aliasing -fno-plt -mcpu=apple-m1 -mtune=generic"
         LDFLAGS: "-Wl,--as-needed"
         MACOSX_DEPLOYMENT_TARGET: "15.0"
-        METEORJSON_FEATURES: "generic_simd,no_panic,optimize"
+        METEORJSON_FEATURES: "generic_simd,nightly"
         PATH: "${{ github.workspace }}/.venv/bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         PYTHON: "python${{ matrix.python.version }}"
         RUST_TOOLCHAIN: "${{ env.RUST_TOOLCHAIN }}"
@@ -420,7 +421,7 @@ jobs:
         maturin build \
           --release \
           --strip \
-          --features=generic_simd,no_panic,optimize \
+          --features=generic_simd,nightly \
           --interpreter python${{ matrix.python.version }} \
           --target=universal2-apple-darwin
         uv pip install target/wheels/meteorjson*.whl
@@ -459,13 +460,13 @@ jobs:
           { version: '3.11', publish: true },
         ]
         platform: [
-          { arch: "arm64", target: "aarch64-pc-windows-msvc", "runner": "windows-11-vs2026-arm", features: "generic_simd,no_panic,optimize" },
-          { arch: "x64", target: "x86_64-pc-windows-msvc", "runner": "windows-2025-vs2026", features: "avx512,no_panic,optimize" },
-          { arch: "x86", target: "i686-pc-windows-msvc", "runner": "windows-2025-vs2026", features: "no_panic,optimize" },
+          { arch: "arm64", target: "aarch64-pc-windows-msvc", "runner": "windows-11-vs2026-arm", features: "generic_simd,nightly" },
+          { arch: "x64", target: "x86_64-pc-windows-msvc", "runner": "windows-2025-vs2026", features: "avx512,nightly" },
         ]
     env:
       CFLAGS: "-O2"
       LDFLAGS: "-Wl,--as-needed"
+      PYO3_USE_RAW_DYLIB: "0"
       RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
     steps:
 
@@ -536,12 +537,12 @@ jobs:
           { version: '3.10', publish: true },
         ]
         platform: [
-          { arch: "x64", target: "x86_64-pc-windows-msvc", "runner": "windows-2025-vs2026", features: "avx512,no_panic,optimize" },
-          { arch: "x86", target: "i686-pc-windows-msvc", "runner": "windows-2025-vs2026", features: "no_panic,optimize" },
+          { arch: "x64", target: "x86_64-pc-windows-msvc", "runner": "windows-2025-vs2026", features: "avx512,nightly" },
         ]
     env:
       CFLAGS: "-O2"
       LDFLAGS: "-Wl,--as-needed"
+      PYO3_USE_RAW_DYLIB: "0"
       RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
     steps:
 
