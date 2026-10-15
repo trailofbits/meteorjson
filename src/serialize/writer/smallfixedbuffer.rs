@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright ijl (2023-2026)
 
-use crate::serialize::{SerializeError, writer::JsonWriter};
+use crate::serialize::writer::JsonWriter;
 use core::mem::MaybeUninit;
 
 const BUFFER_LENGTH: usize = 64 - core::mem::size_of::<usize>();
@@ -91,14 +91,6 @@ unsafe impl JsonWriter for SmallFixedBuffer {
             );
             self.advance_mut(len);
         }
-    }
-
-    fn reserve(&mut self, _: usize) -> Result<(), SerializeError> {
-        unimplemented!();
-    }
-
-    fn reserve_minimum(&mut self) -> Result<(), SerializeError> {
-        unimplemented!();
     }
 
     #[inline]

@@ -60,8 +60,11 @@ class TestNumpy:
             try:
                 try:
                     metorjson.dumps(array, option=metorjson.OPT_SERIALIZE_NUMPY)
-                except MemoryError:
-                    pass
+                except metorjson.JSONEncodeError as exc:
+                    # Allocation failure uses the documented dumps() exception,
+                    # with the interpreter's MemoryError kept as the cause.
+                    assert "allocation failed" in str(exc), str(exc)
+                    assert isinstance(exc.__cause__, MemoryError), exc.__cause__
                 else:
                     raise AssertionError("expected output allocation to fail")
             finally:

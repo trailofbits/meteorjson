@@ -25,6 +25,33 @@ macro_rules! slice {
     };
 }
 
+// Widest JSON one element of each dtype can produce, passed to
+// `WriteFormatter::reserve_array`. These are taken from the crates that do the
+// formatting rather than restated by hand, so that a dependency bump which
+// widens an output cannot silently invalidate a reservation.
+//
+// `write_float32`/`write_float64` format through a `zmij::Buffer`, and the
+// `write_integer_*` family through `itoap`, whose `MAX_LEN` is a property of the
+// value type. The narrow dtypes widen to u32/i32 before writing, but the value
+// still cannot exceed its own type's digits, so each uses its own `MAX_LEN`.
+const FLOAT_MAX_LEN: usize = core::mem::size_of::<zmij::Buffer>();
+const U64_MAX_LEN: usize = <u64 as itoap::Integer>::MAX_LEN;
+const U32_MAX_LEN: usize = <u32 as itoap::Integer>::MAX_LEN;
+const U16_MAX_LEN: usize = <u16 as itoap::Integer>::MAX_LEN;
+const U8_MAX_LEN: usize = <u8 as itoap::Integer>::MAX_LEN;
+const I64_MAX_LEN: usize = <i64 as itoap::Integer>::MAX_LEN;
+const I32_MAX_LEN: usize = <i32 as itoap::Integer>::MAX_LEN;
+const I16_MAX_LEN: usize = <i16 as itoap::Integer>::MAX_LEN;
+const I8_MAX_LEN: usize = <i8 as itoap::Integer>::MAX_LEN;
+
+/// `put_bool` writes `true` or `false`.
+const BOOL_MAX_LEN: usize = "false".len();
+
+/// `write_numpy_datetime`'s widest output: a quoted RFC 3339 timestamp,
+/// `"YYYY-MM-DDTHH:MM:SS.ffffff+00:00"`, which is 34 bytes. datetime64's range
+/// is years 1678-2262, so the year is always four digits.
+const DATETIME64_MAX_LEN: usize = 40;
+
 pub(crate) enum PyArrayError {
     Malformed,
     NotContiguous,
@@ -285,7 +312,7 @@ impl<'a> NumpyF64Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 24)?;
+        F::reserve_array(buf, self.data.len(), FLOAT_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -314,7 +341,7 @@ impl<'a> NumpyF32Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 24)?;
+        F::reserve_array(buf, self.data.len(), FLOAT_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -343,7 +370,7 @@ impl<'a> NumpyF16Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 24)?;
+        F::reserve_array(buf, self.data.len(), FLOAT_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -372,7 +399,7 @@ impl<'a> NumpyU64Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 20)?;
+        F::reserve_array(buf, self.data.len(), U64_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -401,7 +428,7 @@ impl<'a> NumpyU32Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 10)?;
+        F::reserve_array(buf, self.data.len(), U32_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -430,7 +457,7 @@ impl<'a> NumpyU16Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 5)?;
+        F::reserve_array(buf, self.data.len(), U16_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -459,7 +486,7 @@ impl<'a> NumpyU8Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 3)?;
+        F::reserve_array(buf, self.data.len(), U8_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -488,7 +515,7 @@ impl<'a> NumpyI64Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 20)?;
+        F::reserve_array(buf, self.data.len(), I64_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -517,7 +544,7 @@ impl<'a> NumpyI32Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 11)?;
+        F::reserve_array(buf, self.data.len(), I32_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -546,7 +573,7 @@ impl<'a> NumpyI16Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 6)?;
+        F::reserve_array(buf, self.data.len(), I16_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -575,7 +602,7 @@ impl<'a> NumpyI8Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 4)?;
+        F::reserve_array(buf, self.data.len(), I8_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -604,7 +631,7 @@ impl<'a> NumpyBoolArray<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 5)?;
+        F::reserve_array(buf, self.data.len(), BOOL_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {
@@ -634,7 +661,7 @@ impl<'a> NumpyDatetime64Array<'a> {
     #[cold]
     #[inline(never)]
     pub fn write<F: WriteFormatter>(&self, buf: &mut BytesWriter) -> Result<(), SerializeError> {
-        F::reserve_array(buf, self.data.len(), 40)?;
+        F::reserve_array(buf, self.data.len(), DATETIME64_MAX_LEN)?;
         F::array_open(buf)?;
         let mut repeating = false;
         for &each in self.data.iter().fuse() {

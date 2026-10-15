@@ -11,7 +11,7 @@ use crate::opt::Opt;
 use crate::serialize::{
     error::SerializeError,
     writer::{
-        BytesWriter, JsonWriter, f16_to_f32, write_float32, write_float64, write_integer_i32,
+        BytesWriter, f16_to_f32, write_float32, write_float64, write_integer_i32,
         write_integer_i64, write_integer_u32, write_integer_u64,
     },
 };

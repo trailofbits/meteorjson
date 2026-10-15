@@ -48,11 +48,14 @@ impl BytesWriter {
         Ok(writer)
     }
 
+    // `self.bytes` is null after any of the release paths below, and both
+    // Py_XDECREF and PyMem_Free are no-ops on null, so releasing twice is safe.
     #[cfg(CPython)]
     pub fn abort(&mut self) {
         unsafe {
             crate::ffi::Py_XDECREF(self.bytes.cast::<PyObject>());
         }
+        self.bytes = core::ptr::null_mut();
     }
 
     #[cfg(not(CPython))]
@@ -60,6 +63,7 @@ impl BytesWriter {
         unsafe {
             crate::ffi::PyMem_Free(self.bytes.cast::<core::ffi::c_void>());
         }
+        self.bytes = core::ptr::null_mut();
     }
 
     fn append_and_terminate(&mut self, append: bool) -> Result<(), SerializeError> {
@@ -98,6 +102,7 @@ impl BytesWriter {
             );
             let bytes = NonNull::new(bytes).ok_or(SerializeError::AllocationFailed)?;
             crate::ffi::PyMem_Free(self.bytes.cast::<core::ffi::c_void>());
+            self.bytes = core::ptr::null_mut();
             Ok(bytes)
         }
     }
@@ -192,6 +197,24 @@ impl BytesWriter {
     pub fn put_indent(&mut self) {
         self.put_bytes(b' ', self.indent);
     }
+
+    /// Secures capacity for `len` more bytes, growing the buffer if needed.
+    ///
+    /// Inherent rather than part of `JsonWriter` so that the fixed-size writers
+    /// cannot be asked to grow; see the trait's documentation.
+    #[inline(always)]
+    pub fn reserve(&mut self, len: usize) -> Result<(), SerializeError> {
+        if len >= self.cap.saturating_sub(self.len) {
+            cold_path!();
+            self.grow(self.len.saturating_add(len))?;
+        }
+        Ok(())
+    }
+
+    #[inline]
+    pub fn reserve_minimum(&mut self) -> Result<(), SerializeError> {
+        self.reserve(MINIMUM_RESERVE)
+    }
 }
 
 const INDENT: usize = 2;
@@ -241,19 +264,6 @@ unsafe impl JsonWriter for BytesWriter {
             self.advance_mut(len);
         }
     }
-    #[inline(always)]
-    fn reserve(&mut self, len: usize) -> Result<(), SerializeError> {
-        if len >= self.cap.saturating_sub(self.len) {
-            cold_path!();
-            self.grow(self.len.saturating_add(len))?;
-        }
-        Ok(())
-    }
-
-    #[inline]
-    fn reserve_minimum(&mut self) -> Result<(), SerializeError> {
-        self.reserve(MINIMUM_RESERVE)
-    }
 
     fn quote(&mut self) {
         self.put_u8(b'"');
@@ -280,6 +290,13 @@ unsafe impl JsonWriter for BytesWriter {
 }
 
 pub(crate) trait WriteFormatter {
+    /// Indentation this formatter adds to every item of a container.
+    ///
+    /// `array_open`/`map_open` apply it, but they run *after*
+    /// `reserve_array`/`reserve_map`, so the reservations add it themselves
+    /// rather than reading the not-yet-incremented `writer.indent`.
+    const ITEM_INDENT: usize;
+
     fn array_open(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
     fn array_close(writer: &mut BytesWriter) -> Result<(), SerializeError>;
@@ -292,34 +309,44 @@ pub(crate) trait WriteFormatter {
 
     fn item_separator(writer: &mut BytesWriter) -> Result<(), SerializeError>;
 
-    // Typed arrays pass the maximum JSON output width, excluding separators.
-    // Python containers use an estimate and reserve each value separately.
+    /// Bytes a container of `num_items` items needs, including its own
+    /// delimiters, separators and indentation.
+    ///
+    /// Typed arrays pass the exact maximum JSON width of one item, excluding
+    /// separators, which makes the result a sufficient bound for the whole
+    /// array on its own. Python containers pass an estimate instead and reserve
+    /// each value again as they write it.
+    #[inline]
+    fn container_width(writer: &BytesWriter, num_items: usize, max_item_width: usize) -> usize {
+        // Open/close indent the items one level deeper than the current indent.
+        let indent = writer.indent.saturating_add(Self::ITEM_INDENT);
+        // Per item: its value, the indent it sits at, and a separator.
+        let item_width = max_item_width.saturating_add(indent).saturating_add(4);
+        // Base: the open and close delimiters, each on its own indented line.
+        OVERALLOCATION
+            .saturating_add(indent.saturating_mul(2))
+            .saturating_add(num_items.saturating_mul(item_width))
+    }
+
     #[inline]
     fn reserve_array(
         writer: &mut BytesWriter,
         num_items: usize,
         max_item_width: usize,
     ) -> Result<(), SerializeError> {
-        let item_width = max_item_width
-            .saturating_add(writer.indent)
-            .saturating_add(4);
-        writer.reserve(OVERALLOCATION.saturating_add(num_items.saturating_mul(item_width)))
+        let width = Self::container_width(writer, num_items, max_item_width);
+        writer.reserve(width)
     }
 
+    /// As `reserve_array`, doubled: a map writes a key and a value per item.
     #[inline]
     fn reserve_map(
         writer: &mut BytesWriter,
         num_items: usize,
         max_item_width: usize,
     ) -> Result<(), SerializeError> {
-        let item_width = max_item_width
-            .saturating_add(writer.indent)
-            .saturating_add(4);
-        writer.reserve(
-            OVERALLOCATION
-                .saturating_add(num_items.saturating_mul(item_width))
-                .saturating_mul(2),
-        )
+        let width = Self::container_width(writer, num_items, max_item_width);
+        writer.reserve(width.saturating_mul(2))
     }
 }
 
@@ -327,6 +354,8 @@ pub(crate) trait WriteFormatter {
 pub(crate) struct CompactFormatter;
 
 impl WriteFormatter for CompactFormatter {
+    const ITEM_INDENT: usize = 0;
+
     #[inline]
     fn array_open(writer: &mut BytesWriter) -> Result<(), SerializeError> {
         writer.reserve_minimum()?;
@@ -374,6 +403,8 @@ impl WriteFormatter for CompactFormatter {
 pub(crate) struct IndentFormatter;
 
 impl WriteFormatter for IndentFormatter {
+    const ITEM_INDENT: usize = INDENT;
+
     #[inline]
     fn array_open(writer: &mut BytesWriter) -> Result<(), SerializeError> {
         writer.indent();
