@@ -96,6 +96,10 @@ impl NumpyDatetimeUnit {
                 match uni.as_str() {
                     Some(as_str) => {
                         if as_str.len() < 5 {
+                            unsafe {
+                                Py_DECREF(dtype);
+                                Py_DECREF(descr);
+                            }
                             return Self::NaT;
                         }
                         // unit descriptions are found at
