@@ -3,6 +3,8 @@
 
 import datetime
 import enum
+import subprocess
+import sys
 
 import pytest
 
@@ -58,6 +60,31 @@ class UnspecifiedEnum(enum.Enum):
 
 
 class TestEnum:
+    @pytest.mark.parametrize("as_key", [False, True])
+    def test_value_getter_error_does_not_crash(self, as_key):
+        script = f"""
+from enum import Enum
+import meteorjson
+
+class Item(Enum):
+    VALUE = 1
+
+    @property
+    def value(self):
+        raise ValueError("value unavailable")
+
+member = Item.VALUE
+if {as_key!r}:
+    meteorjson.dumps({{member: 1}}, option=meteorjson.OPT_NON_STR_KEYS)
+else:
+    meteorjson.dumps(member)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode != 0
+        assert "value unavailable" in result.stderr
+
     def test_cannot_subclass(self):
         """
         enum.Enum cannot be subclassed

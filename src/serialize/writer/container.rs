@@ -645,6 +645,11 @@ where
     #[inline(never)]
     fn serialize_enum(&mut self, ptr: *mut pyo3_ffi::PyObject) -> Result<(), SerializeError> {
         let value = unsafe { PyObject_GetAttr(ptr, VALUE_STR) };
+        if value.is_null() {
+            return Err(SerializeError::UnsupportedType(PyStrRef::from_str(
+                "enum value getter failed",
+            )));
+        }
         debug_assert!(unsafe { Py_REFCNT(value) >= 2 });
         self.serialize(value)
     }

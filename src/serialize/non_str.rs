@@ -117,6 +117,11 @@ pub(crate) fn pyobject_to_string(
             ObType::Uuid => non_str_uuid(PyUuidRef::from_ptr_unchecked(key)),
             ObType::Enum => {
                 let value = unsafe { crate::ffi::PyObject_GetAttr(key, VALUE_STR) };
+                if value.is_null() {
+                    return Err(SerializeError::UnsupportedType(PyStrRef::from_str(
+                        "enum value getter failed",
+                    )));
+                }
                 debug_assert!(unsafe { crate::ffi::Py_REFCNT(value) >= 2 });
                 let ret = pyobject_to_string(value, opts);
                 unsafe {
