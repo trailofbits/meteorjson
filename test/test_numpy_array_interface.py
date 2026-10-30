@@ -26,7 +26,9 @@ def _run_regression():
     shape = (ctypes.c_ssize_t * 1)(1)
     strides = (ctypes.c_ssize_t * 1)(1)
     data = ctypes.c_ubyte(7)
-    interface = Interface(2, 1, b"u", 1, 0x201, shape, strides, ctypes.addressof(data), None)
+    interface = Interface(
+        2, 1, b"u", 1, 0x201, shape, strides, ctypes.addressof(data), None
+    )
     new_capsule = ctypes.pythonapi.PyCapsule_New
     new_capsule.argtypes = (ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p)
     new_capsule.restype = ctypes.py_object
@@ -39,8 +41,19 @@ def _run_regression():
 
     numpy = ModuleType("numpy")
     for name in (
-        "half", "float32", "float64", "int8", "int16", "int32", "int64",
-        "uint8", "uint16", "uint32", "uint64", "bool_", "datetime64",
+        "half",
+        "float32",
+        "float64",
+        "int8",
+        "int16",
+        "int32",
+        "int64",
+        "uint8",
+        "uint16",
+        "uint32",
+        "uint64",
+        "bool_",
+        "datetime64",
     ):
         setattr(numpy, name, int)
     numpy.ndarray = Array
@@ -51,7 +64,12 @@ def _run_regression():
 
 
 def test_numpy_array_interface_is_not_decrefed():
-    result = subprocess.run([sys.executable, __file__, "--child"], capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, __file__, "--child"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
