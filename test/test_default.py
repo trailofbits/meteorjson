@@ -2,6 +2,8 @@
 # Copyright ijl (2019-2026), Rami Chowdhury (2020), Marc Mueller (2023), Jack Amadeo (2023)
 
 import datetime
+import os
+import subprocess
 import sys
 import uuid
 
@@ -37,6 +39,23 @@ def default_raises(obj):
 
 
 class TestType:
+    def test_default_clears_list(self):
+        script = """\
+import meteorjson
+items = [object(), 42]
+def default(_):
+    items.clear()
+    return None
+assert meteorjson.dumps(items, default=default) == b'[null]'
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            env={**os.environ, "PYTHONMALLOC": "debug"},
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
+
     def test_default_not_callable(self):
         """
         dumps() default not callable

@@ -31,7 +31,7 @@ impl Iterator for PyListIterator {
 
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
-        if self.idx == self.len() {
+        if self.idx == self.len() || self.idx >= self.ob.len() {
             return None;
         }
         let value = self.ob.get(self.idx);
