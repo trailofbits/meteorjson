@@ -5,6 +5,7 @@ import datetime
 import enum
 import subprocess
 import sys
+import weakref
 
 import pytest
 
@@ -84,6 +85,25 @@ else:
         )
         assert result.returncode != 0
         assert "value unavailable" in result.stderr
+
+    def test_value_getter_result_is_released(self):
+        refs = []
+
+        class Box(list):
+            pass
+
+        class Item(enum.Enum):
+            VALUE = 1
+
+            @property
+            def value(self):
+                result = Box([1])
+                refs.append(weakref.ref(result))
+                return result
+
+        for _ in range(10):
+            assert meteorjson.dumps(Item.VALUE) == b"[1]"
+        assert all(ref() is None for ref in refs)
 
     def test_cannot_subclass(self):
         """
