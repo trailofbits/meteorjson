@@ -56,7 +56,7 @@ def _run_regression():
         "datetime64",
     ):
         setattr(numpy, name, int)
-    numpy.ndarray = Array
+    numpy.__dict__["ndarray"] = Array
     sys.modules["numpy"] = numpy
 
     assert meteorjson.dumps(Array(), option=meteorjson.OPT_SERIALIZE_NUMPY) == b"[7]"
