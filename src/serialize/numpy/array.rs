@@ -4,8 +4,8 @@
 use super::datetime::{datetime_into_error, write_numpy_datetime};
 use super::item::ItemType;
 use crate::ffi::{
-    NPY_ARRAY_C_CONTIGUOUS, NPY_ARRAY_NOTSWAPPED, NumpyDatetimeUnit, Py_DECREF, PyArrayInterface,
-    PyCapsule, PyObject, PyObject_GetAttr,
+    NPY_ARRAY_C_CONTIGUOUS, NPY_ARRAY_NOTSWAPPED, NumpyDatetimeUnit, Py_DECREF, Py_INCREF,
+    PyArrayInterface, PyCapsule, PyObject, PyObject_GetAttr,
 };
 use crate::opt::Opt;
 use crate::serialize::{
@@ -67,6 +67,7 @@ pub(crate) enum PyArrayError {
 // >>> arr.strides
 // (16, 8, 4)
 pub(crate) struct NumpyArray<F> {
+    owner: *mut PyObject,
     array: *mut PyArrayInterface,
     position: Vec<isize>,
     children: Vec<NumpyArray<F>>,
@@ -85,6 +86,7 @@ where
     #[inline(never)]
     #[cfg_attr(feature = "optimize", optimize(size))]
     pub fn new(formatter: F, ptr: *mut PyObject, opts: Opt) -> Result<Self, PyArrayError> {
+        unsafe { Py_INCREF(ptr) };
         let capsule = unsafe { PyObject_GetAttr(ptr, ARRAY_STRUCT_STR) };
         debug_assert!(!capsule.is_null());
         let array = unsafe {
@@ -96,16 +98,19 @@ where
         if unsafe { (*array).two != 2 } {
             unsafe {
                 Py_DECREF(capsule);
+                Py_DECREF(ptr);
             }
             Err(PyArrayError::Malformed)
         } else if unsafe { (*array).flags } & NPY_ARRAY_C_CONTIGUOUS != NPY_ARRAY_C_CONTIGUOUS {
             unsafe {
                 Py_DECREF(capsule);
+                Py_DECREF(ptr);
             }
             Err(PyArrayError::NotContiguous)
         } else if unsafe { (*array).flags } & NPY_ARRAY_NOTSWAPPED != NPY_ARRAY_NOTSWAPPED {
             unsafe {
                 Py_DECREF(capsule);
+                Py_DECREF(ptr);
             }
             Err(PyArrayError::NotNativeEndian)
         } else {
@@ -115,6 +120,7 @@ where
             if num_dimensions == 0 {
                 unsafe {
                     Py_DECREF(capsule);
+                    Py_DECREF(ptr);
                 }
                 return Err(PyArrayError::UnsupportedDataType);
             }
@@ -122,11 +128,13 @@ where
                 None => {
                     unsafe {
                         Py_DECREF(capsule);
+                        Py_DECREF(ptr);
                     }
                     Err(PyArrayError::UnsupportedDataType)
                 }
                 Some(kind) => {
                     let mut pyarray = NumpyArray {
+                        owner: ptr,
                         array: array,
                         position: vec![0; num_dimensions],
                         children: Vec::with_capacity(num_dimensions),
@@ -227,6 +235,7 @@ where
 
     fn child_from_parent(&self, position: Vec<isize>, num_children: usize) -> Self {
         let mut arr = NumpyArray {
+            owner: self.owner,
             array: self.array,
             position: position,
             children: Vec::with_capacity(num_children),
@@ -294,6 +303,7 @@ impl<F> Drop for NumpyArray<F> {
             unsafe {
                 Py_DECREF(self.array.cast::<PyObject>());
                 Py_DECREF(self.capsule.cast::<PyObject>());
+                Py_DECREF(self.owner);
             };
         }
     }

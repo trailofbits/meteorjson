@@ -22,6 +22,68 @@ def numpy_default(obj):
 
 @pytest.mark.skipif(numpy is None, reason="numpy is not installed")
 class TestNumpy:
+    def test_array_exporter_stays_alive_through_serialization(self):
+        code = textwrap.dedent(
+            """
+            import ctypes
+            import sys
+            from types import ModuleType
+
+            import meteorjson
+
+            class Interface(ctypes.Structure):
+                _fields_ = [
+                    ("two", ctypes.c_int), ("nd", ctypes.c_int),
+                    ("typekind", ctypes.c_char), ("itemsize", ctypes.c_int),
+                    ("flags", ctypes.c_int),
+                    ("shape", ctypes.POINTER(ctypes.c_ssize_t)),
+                    ("strides", ctypes.POINTER(ctypes.c_ssize_t)),
+                    ("data", ctypes.c_void_p), ("descr", ctypes.c_void_p),
+                ]
+
+            shape = (ctypes.c_ssize_t * 1)(1)
+            strides = (ctypes.c_ssize_t * 1)(1)
+            interface = Interface(2, 1, b"u", 1, 0x201, shape, strides, None, None)
+            poison = ctypes.c_ubyte(9)
+            new_capsule = ctypes.pythonapi.PyCapsule_New
+            new_capsule.argtypes = (ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p)
+            new_capsule.restype = ctypes.py_object
+            capsule = new_capsule(ctypes.addressof(interface), None, None)
+            items = []
+
+            class Array:
+                def __init__(self):
+                    self.data = ctypes.create_string_buffer(b"\\x07")
+                    interface.data = ctypes.addressof(self.data)
+
+                @property
+                def __array_struct__(self):
+                    items.clear()
+                    return capsule
+
+                def __del__(self):
+                    interface.data = ctypes.addressof(poison)
+
+            numpy = ModuleType("numpy")
+            for name in ("half", "float32", "float64", "int8", "int16", "int32",
+                         "int64", "uint8", "uint16", "uint32", "uint64", "bool_",
+                         "datetime64"):
+                setattr(numpy, name, int)
+            numpy.ndarray = Array
+            sys.modules["numpy"] = numpy
+
+            items.append(Array())
+            result = meteorjson.dumps(items, option=meteorjson.OPT_SERIALIZE_NUMPY)
+            assert result == b"[[7]]", result
+            print("ok")
+            """
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == "ok\n"
+
     @pytest.mark.parametrize("option", [0, meteorjson.OPT_INDENT_2])
     @pytest.mark.parametrize("append_newline", [0, meteorjson.OPT_APPEND_NEWLINE])
     def test_numpy_array_float64_output_width(self, option, append_newline):
