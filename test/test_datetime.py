@@ -2,6 +2,9 @@
 # Copyright ijl (2019-2026)
 
 import datetime
+import os
+import subprocess
+import sys
 
 import pytest
 
@@ -34,6 +37,32 @@ AMSTERDAM_1937_DATETIMES = (
     b'["1937-01-01T12:00:27.000087+00:20"]',  # tzinfo<2022b and an example in RFC 3339
     b'["1937-01-01T12:00:27.000087+00:00"]',  # tzinfo>=2022b
 )
+
+
+def test_timezone_callback_releases_datetime_owner():
+    script = """\
+from datetime import datetime, timedelta, tzinfo
+import meteorjson
+items = []
+class Timezone(tzinfo):
+    def __getattribute__(self, name):
+        if name == 'convert':
+            items.clear()
+        return super().__getattribute__(name)
+    def utcoffset(self, dt):
+        return timedelta(0)
+    def dst(self, dt):
+        return timedelta(0)
+items.append(datetime(2026, 1, 1, tzinfo=Timezone()))
+assert meteorjson.dumps(items) == b'["2026-01-01T00:00:00+00:00"]'
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        env={**os.environ, "PYTHONMALLOC": "debug"},
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 AMSTERDAM_1937_DATETIMES_WITH_Z = (
     b'["1937-01-01T12:00:27.000087+00:20"]',
