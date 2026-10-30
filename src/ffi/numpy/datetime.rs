@@ -144,9 +144,9 @@ impl NumpyDatetimeUnit {
                 }
             }
             Self::Months => {
-                let year = val / 12 + 1970;
-                let month = val % 12 + 1;
-                if !(0..=9999).contains(&year) || !(0..=12).contains(&month) {
+                let year = val.div_euclid(12) + 1970;
+                let month = val.rem_euclid(12) + 1;
+                if !(0..=9999).contains(&year) {
                     cold_path!();
                     return Err(NumpyDateTimeError::Unrepresentable { unit: self, val });
                 } else {
