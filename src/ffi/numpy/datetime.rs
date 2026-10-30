@@ -115,7 +115,7 @@ impl NumpyDatetimeUnit {
                             "fs" => Self::Femtoseconds,
                             "as" => Self::Attoseconds,
                             "generic" => Self::Generic,
-                            _ => unreachable!(),
+                            _ => Self::Generic,
                         };
                         unsafe {
                             Py_DECREF(dtype);
