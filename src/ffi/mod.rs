@@ -104,7 +104,7 @@ pub(crate) use pyo3_ffi::PyErr_Restore;
 pub(crate) use pyo3_ffi::{PyObject_CallMethodNoArgs, PyObject_CallMethodOneArg};
 
 #[cfg(all(CPython, not(Py_GIL_DISABLED)))]
-pub(crate) use buffer::PyMemoryView_GET_BUFFER;
+pub(crate) use buffer::{PyMemoryView_GET_BUFFER, PyMemoryView_IsReleased};
 
 #[cfg(not(feature = "inline_str"))]
 pub(crate) use pyo3_ffi::{PyUnicode_DATA, PyUnicode_KIND};
