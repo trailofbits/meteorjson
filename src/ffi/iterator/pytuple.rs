@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright ijl (2026)
 
-use crate::ffi::{BorrowedPyRef, PyTupleRef};
+use crate::ffi::{BorrowedPyRef, Py_DECREF, Py_INCREF, PyTupleRef};
 use core::iter::FusedIterator;
 
 pub(crate) struct PyTupleIterator {
@@ -14,6 +14,7 @@ impl PyTupleIterator {
     #[inline]
     pub fn from_tuple(ob: PyTupleRef) -> Self {
         let len = ob.len();
+        unsafe { Py_INCREF(ob.as_ptr()) };
         Self {
             ob: ob,
             idx: 0,
@@ -23,6 +24,12 @@ impl PyTupleIterator {
     #[inline]
     pub const fn len(&self) -> usize {
         self.len
+    }
+}
+
+impl Drop for PyTupleIterator {
+    fn drop(&mut self) {
+        unsafe { Py_DECREF(self.ob.as_ptr()) };
     }
 }
 
