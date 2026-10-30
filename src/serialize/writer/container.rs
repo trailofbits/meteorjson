@@ -131,6 +131,10 @@ where
 
     #[inline(always)]
     fn serialize_tuple(&mut self, ob: PyTupleRef) -> Result<(), SerializeError> {
+        if self.recursion == 254 {
+            cold_path!();
+            return Err(SerializeError::RecursionLimit);
+        }
         if ob.len() == 0 {
             self.writer.reserve_minimum()?;
             self.writer.put_slice(b"[]");
