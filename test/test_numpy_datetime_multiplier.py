@@ -20,7 +20,9 @@ for value in (np.array([0], dtype="datetime64[2D]"), np.datetime64(0, "2D")):
     else:
         raise AssertionError("expected an unsupported-unit error")
 """
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-c", code], check=False, capture_output=True, text=True
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
