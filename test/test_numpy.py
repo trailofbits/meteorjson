@@ -20,6 +20,36 @@ def numpy_default(obj):
     raise TypeError
 
 
+def test_cached_numpy_type_stays_alive_after_export_removed():
+    code = """\
+import gc
+import sys
+import weakref
+from types import ModuleType
+import meteorjson
+
+fake = ModuleType('numpy')
+for name in ('half', 'float32', 'float64', 'int8', 'int16', 'int32',
+             'int64', 'uint8', 'uint16', 'uint32', 'uint64', 'bool_',
+             'datetime64'):
+    setattr(fake, name, int)
+cached = type('CachedArray', (), {'__slots__': ()})
+weak = weakref.ref(cached)
+fake.ndarray = cached
+sys.modules['numpy'] = fake
+try:
+    meteorjson.dumps(object(), option=meteorjson.OPT_SERIALIZE_NUMPY)
+except TypeError:
+    pass
+del fake.ndarray
+del cached
+gc.collect()
+assert weak() is not None
+"""
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True)
+    assert result.returncode == 0, result.stderr
+
+
 @pytest.mark.skipif(numpy is None, reason="numpy is not installed")
 class TestNumpy:
     @pytest.mark.parametrize("option", [0, meteorjson.OPT_INDENT_2])
