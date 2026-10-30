@@ -41,12 +41,15 @@ impl Iterator for PyDictIterator {
         }
 
         unsafe {
-            crate::ffi::PyDict_Next(
+            if crate::ffi::PyDict_Next(
                 self.ob.as_ptr(),
                 &raw mut self.pos,
                 &raw mut self.next_key,
                 &raw mut self.next_value,
-            );
+            ) == 0
+            {
+                return None;
+            }
         }
 
         self.idx += 1;
