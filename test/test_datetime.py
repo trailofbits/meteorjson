@@ -64,6 +64,7 @@ assert meteorjson.dumps(items) == b'["2026-01-01T00:00:00+00:00"]'
     )
     assert result.returncode == 0, result.stderr
 
+
 AMSTERDAM_1937_DATETIMES_WITH_Z = (
     b'["1937-01-01T12:00:27.000087+00:20"]',
     b'["1937-01-01T12:00:27.000087Z"]',
