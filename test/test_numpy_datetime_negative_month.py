@@ -16,7 +16,9 @@ for month in ("1969-12", "1969-11"):
     array = np.array([month], dtype="datetime64[M]")
     assert meteorjson.dumps(array, option=option) == b"[" + expected + b"]"
 """
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-c", code], check=False, capture_output=True, text=True
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
