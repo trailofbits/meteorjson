@@ -41,7 +41,7 @@ class TestSerializeRecursion:
             meteorjson.dumps(root)
 
     def test_dumps_tuple_recursion_limit(self):
-        value = "x"
+        value: object = "x"
         for _ in range(512):
             value = (value,)
         with pytest.raises(meteorjson.JSONEncodeError, match="Recursion limit reached"):
