@@ -2,6 +2,8 @@
 # Copyright ijl (2019-2026)
 
 import abc
+import subprocess
+import sys
 import uuid
 from dataclasses import InitVar, asdict, dataclass, field
 from enum import Enum
@@ -115,6 +117,25 @@ class ConcreteAbc(AbstractBase):
 
 
 class TestDataclass:
+    def test_slotted_property_error_does_not_crash(self):
+        script = """
+from dataclasses import dataclass
+import meteorjson
+
+@dataclass(slots=True)
+class Item:
+    value: int = 7
+
+item = Item()
+Item.value = property(lambda self: (_ for _ in ()).throw(AttributeError("getter failed")))
+meteorjson.dumps(item)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode != 0
+        assert "getter failed" in result.stderr
+
     def test_dataclass(self):
         """
         dumps() dataclass

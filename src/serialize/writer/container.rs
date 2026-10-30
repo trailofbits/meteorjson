@@ -448,6 +448,11 @@ where
             }
 
             let value = unsafe { PyObject_GetAttr(ptr, attr.as_ptr()) };
+            if value.is_null() {
+                return Err(SerializeError::UnsupportedType(PyStrRef::from_str(
+                    "dataclass field getter failed",
+                )));
+            }
             debug_assert!(unsafe { Py_REFCNT(value) >= 2 });
             unsafe {
                 Py_DECREF(value);
