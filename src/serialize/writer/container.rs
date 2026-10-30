@@ -412,13 +412,17 @@ where
         &mut self,
         ptr: *mut pyo3_ffi::PyObject,
     ) -> Result<(), SerializeError> {
-        let fields =
-            unsafe { PyDictRef::from_ptr_unchecked(PyObject_GetAttr(ptr, DATACLASS_FIELDS_STR)) };
-        unsafe {
-            Py_DECREF(fields.as_ptr());
+        struct FieldsOwner(PyDictRef);
+        impl Drop for FieldsOwner {
+            fn drop(&mut self) {
+                unsafe { Py_DECREF(self.0.as_ptr()) };
+            }
         }
 
-        let map_iter = PyDictIterator::from_dict(fields).fuse();
+        let fields = FieldsOwner(unsafe {
+            PyDictRef::from_ptr_unchecked(PyObject_GetAttr(ptr, DATACLASS_FIELDS_STR))
+        });
+        let map_iter = PyDictIterator::from_dict(fields.0.clone()).fuse();
         if map_iter.len() == 0 {
             cold_path!();
             self.writer.put_slice(b"{}");

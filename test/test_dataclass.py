@@ -2,6 +2,8 @@
 # Copyright ijl (2019-2026)
 
 import abc
+import subprocess
+import sys
 import uuid
 from dataclasses import InitVar, asdict, dataclass, field
 from enum import Enum
@@ -115,6 +117,35 @@ class ConcreteAbc(AbstractBase):
 
 
 class TestDataclass:
+    def test_slotted_fields_dict_stays_alive(self):
+        script = """
+import dataclasses
+import meteorjson
+
+@dataclasses.dataclass(slots=True)
+class Item:
+    a: int
+    b: int
+
+second = Item.__dataclass_fields__["b"]
+poison = []
+
+class Drop:
+    @property
+    def _field_type(self):
+        del Item.__dataclass_fields__
+        poison.append({"x": second, "a": second})
+        return dataclasses._FIELD
+
+Item.__dataclass_fields__ = {"a": Drop(), "b": second}
+print(meteorjson.dumps(Item(1, 2)), flush=True)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == 'b\'{"a":1,"b":2}\'\n'
+
     def test_dataclass(self):
         """
         dumps() dataclass
