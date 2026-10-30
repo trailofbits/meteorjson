@@ -2,6 +2,8 @@
 # Copyright ijl (2019-2026)
 
 import abc
+import subprocess
+import sys
 import uuid
 from dataclasses import InitVar, asdict, dataclass, field
 from enum import Enum
@@ -115,6 +117,52 @@ class ConcreteAbc(AbstractBase):
 
 
 class TestDataclass:
+    def test_slotted_field_name_stays_alive(self):
+        script = """
+import dataclasses
+import weakref
+import meteorjson
+
+class Key(str):
+    pass
+
+fields = {}
+seen = []
+sentinel = object()
+
+@dataclasses.dataclass(slots=True)
+class Item:
+    value: int = 42
+
+    def __getattr__(self, name):
+        if name.startswith("field_"):
+            fields.clear()
+            return sentinel
+        raise AttributeError(name)
+
+Item.__dataclass_fields__ = fields
+key = Key("field_" + "x" * 200)
+weak = weakref.ref(key)
+field = dataclasses.field()
+field._field_type = dataclasses._FIELD
+fields[key] = field
+del key
+
+def default(_):
+    seen.append(weak() is not None)
+    return 42
+
+result = meteorjson.dumps(Item(), default=default)
+assert seen == [True], seen
+assert result == b'{"field_' + b"x" * 200 + b'":42}'
+print("ok", flush=True)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == "ok\n"
+
     def test_dataclass(self):
         """
         dumps() dataclass
