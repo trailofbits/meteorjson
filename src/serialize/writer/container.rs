@@ -591,10 +591,11 @@ where
 
     #[cold]
     #[inline(never)]
-    fn serialize_uuid(&mut self, ob: PyUuidRef) {
+    fn serialize_uuid(&mut self, ob: PyUuidRef) -> Result<(), SerializeError> {
         self.writer.quote();
-        write_uuid(ob, &mut self.writer);
+        write_uuid(ob, &mut self.writer)?;
         self.writer.quote();
+        Ok(())
     }
 
     #[inline(never)]
@@ -710,7 +711,7 @@ where
             ObType::Datetime => {
                 self.serialize_datetime(unsafe { PyDateTimeRef::from_ptr_unchecked(ptr) })?;
             }
-            ObType::Uuid => self.serialize_uuid(unsafe { PyUuidRef::from_ptr_unchecked(ptr) }),
+            ObType::Uuid => self.serialize_uuid(unsafe { PyUuidRef::from_ptr_unchecked(ptr) })?,
             ObType::Date => self.serialize_date(unsafe { PyDateRef::from_ptr_unchecked(ptr) })?,
             ObType::Time => self.serialize_time(unsafe { PyTimeRef::from_ptr_unchecked(ptr) })?,
             ObType::StrSubclass => {

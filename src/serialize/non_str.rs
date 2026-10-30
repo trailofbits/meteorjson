@@ -56,10 +56,9 @@ fn non_str_time(key: PyTimeRef, opts: crate::opt::Opt) -> Result<String, Seriali
     Ok(buf.to_string())
 }
 
-#[allow(clippy::unnecessary_wraps)]
 fn non_str_uuid(key: PyUuidRef) -> Result<String, SerializeError> {
     let mut buf = SmallFixedBuffer::new();
-    write_uuid(key, &mut buf);
+    write_uuid(key, &mut buf)?;
     Ok(buf.to_string())
 }
 
