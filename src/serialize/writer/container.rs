@@ -296,10 +296,11 @@ where
 
     #[inline(never)]
     fn serialize_dict_sorted(&mut self, dict: PyDictRef) -> Result<(), SerializeError> {
+        let dict_ptr = dict.as_ptr();
         let map_iter = PyDictIterator::from_dict(dict).fuse();
         let mut items: Vec<(&str, *mut crate::ffi::PyObject)> = Vec::with_capacity(map_iter.len());
+        let mut needs_snapshot = false;
         for (key, value) in map_iter {
-            // key
             match PyStrRef::from_ptr(key.as_ptr())
                 .map_err(|_| {
                     cold_path!();
@@ -311,16 +312,26 @@ where
                     cold_path!();
                     return Err(SerializeError::InvalidStr);
                 }
-                Some(uni) => {
-                    items.push((uni, value.as_ptr()));
-                }
+                Some(uni) => items.push((uni, value.as_ptr())),
             }
+            needs_snapshot |= !matches!(
+                pyobject_to_obtype_likely(PyTypeRef::from_pyobject(value.as_ptr())),
+                Some(ObType::Str | ObType::Int | ObType::Bool | ObType::None | ObType::Float)
+            );
         }
-
+        let snapshot = if needs_snapshot {
+            let copy = unsafe { pyo3_ffi::PyDict_Copy(dict_ptr) };
+            if copy.is_null() {
+                return Err(SerializeError::AllocationFailed);
+            }
+            copy
+        } else {
+            core::ptr::null_mut()
+        };
         sort_dict_items(&mut items);
-
-        self.serialize_str_value_items(&items)?;
-        Ok(())
+        let result = self.serialize_str_value_items(&items);
+        unsafe { pyo3_ffi::Py_XDECREF(snapshot) };
+        result
     }
 
     #[inline(never)]
