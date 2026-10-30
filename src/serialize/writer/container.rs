@@ -25,10 +25,10 @@ use crate::opt::{
 use core::ptr::NonNull;
 
 use crate::ffi::{
-    BorrowedPyRef, Py_DECREF, Py_REFCNT, PyBoolRef, PyDateRef, PyDateTimeRef, PyDictIterator,
-    PyDictRef, PyErr_Clear, PyFloatRef, PyFragmentRef, PyIntRef, PyListIterator, PyListRef,
-    PyObject_GetAttr, PyObject_Type, PyStrRef, PyStrSubclassRef, PyTimeRef, PyTupleIterator,
-    PyTupleRef, PyTypeRef, PyUuidRef, PyVectorcall_NARGS,
+    BorrowedPyRef, Py_DECREF, Py_INCREF, Py_REFCNT, PyBoolRef, PyDateRef, PyDateTimeRef,
+    PyDictIterator, PyDictRef, PyErr_Clear, PyFloatRef, PyFragmentRef, PyIntRef, PyListIterator,
+    PyListRef, PyObject_GetAttr, PyObject_Type, PyStrRef, PyStrSubclassRef, PyTimeRef,
+    PyTupleIterator, PyTupleRef, PyTypeRef, PyUuidRef, PyVectorcall_NARGS,
 };
 
 // A bulk estimate; each value reserves its own output before writing.
@@ -475,6 +475,7 @@ where
                     return Err(SerializeError::DefaultRecursionLimit);
                 }
                 self.default_calls += 1;
+                unsafe { Py_INCREF(ptr) };
                 #[allow(clippy::cast_sign_loss)]
                 let nargs = unsafe { PyVectorcall_NARGS(1) as usize };
                 let default_obj = unsafe {
@@ -485,7 +486,7 @@ where
                         core::ptr::null_mut(),
                     )
                 };
-                if default_obj.is_null() {
+                let result = if default_obj.is_null() {
                     cold_path!();
                     Err(SerializeError::UnsupportedType(
                         format_default_unserializable(ptr),
@@ -497,7 +498,9 @@ where
                     }
                     self.default_calls -= 1;
                     res
-                }
+                };
+                unsafe { Py_DECREF(ptr) };
+                result
             }
             None => Err(SerializeError::UnsupportedType(
                 format_default_unserializable(ptr),
