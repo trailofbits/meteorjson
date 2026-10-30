@@ -25,10 +25,10 @@ use crate::opt::{
 use core::ptr::NonNull;
 
 use crate::ffi::{
-    BorrowedPyRef, Py_DECREF, Py_REFCNT, PyBoolRef, PyDateRef, PyDateTimeRef, PyDictIterator,
-    PyDictRef, PyErr_Clear, PyFloatRef, PyFragmentRef, PyIntRef, PyListIterator, PyListRef,
-    PyObject_GetAttr, PyObject_Type, PyStrRef, PyStrSubclassRef, PyTimeRef, PyTupleIterator,
-    PyTupleRef, PyTypeRef, PyUuidRef, PyVectorcall_NARGS,
+    BorrowedPyRef, OwnedPyRef, Py_DECREF, Py_REFCNT, PyBoolRef, PyDateRef, PyDateTimeRef,
+    PyDictIterator, PyDictRef, PyErr_Clear, PyFloatRef, PyFragmentRef, PyIntRef, PyListIterator,
+    PyListRef, PyObject_GetAttr, PyObject_Type, PyStrRef, PyStrSubclassRef, PyTimeRef,
+    PyTupleIterator, PyTupleRef, PyTypeRef, PyUuidRef, PyVectorcall_NARGS,
 };
 
 // A bulk estimate; each value reserves its own output before writing.
@@ -651,6 +651,9 @@ where
 
     #[inline(always)]
     pub fn serialize(&mut self, ptr: *mut pyo3_ffi::PyObject) -> Result<(), SerializeError> {
+        // SAFETY: The caller supplies a live borrowed reference. Pin it before
+        // dispatch can invoke Python code that releases another owner.
+        let _owned = unsafe { OwnedPyRef::from_borrowed_ptr(ptr) };
         // Guard every value, including future type-dispatch arms.
         self.writer.reserve_minimum()?;
         match pyobject_to_obtype_likely(PyTypeRef::from_pyobject(ptr)) {

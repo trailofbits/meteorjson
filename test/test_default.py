@@ -2,6 +2,8 @@
 # Copyright ijl (2019-2026), Rami Chowdhury (2020), Marc Mueller (2023), Jack Amadeo (2023)
 
 import datetime
+import os
+import subprocess
 import sys
 import uuid
 
@@ -37,6 +39,30 @@ def default_raises(obj):
 
 
 class TestType:
+    @pytest.mark.parametrize("container", ["tuple", "list"])
+    def test_default_releases_container_owner(self, container):
+        code = f"""
+import meteorjson
+
+owner = [{container}((object(), int("12345678901234567890")))]
+
+def default(_):
+    owner.clear()
+    return None
+
+print(meteorjson.dumps(owner, default=default), flush=True)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+            env={**os.environ, "PYTHONMALLOC": "debug"},
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert result.stdout == "b'[[null,12345678901234567890]]'\n"
+
     def test_default_not_callable(self):
         """
         dumps() default not callable

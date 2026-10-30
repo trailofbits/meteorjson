@@ -9,6 +9,7 @@ pub(crate) mod compat;
 mod fragment;
 mod iterator;
 mod numpy;
+mod owned;
 mod pyboolref;
 #[cfg(all(CPython, not(Py_GIL_DISABLED)))]
 mod pybytearrayref;
@@ -44,6 +45,7 @@ pub(crate) use {
     bytes::{PyBytes_AS_STRING, PyBytes_GET_SIZE, PyBytesObject},
     fragment::{Fragment, meteorjson_fragmenttype_new},
     iterator::{PyDictIterator, PyListIterator, PyTupleIterator},
+    owned::OwnedPyRef,
     pyboolref::PyBoolRef,
     pybytesref::{PyBytesRef, PyBytesRefError},
     pydateref::PyDateRef,
