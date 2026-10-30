@@ -147,6 +147,7 @@ fn _init_typerefs_impl() -> bool {
         FIELD_TYPE = look_up_type_object(c"dataclasses", c"_FIELD");
 
         FRAGMENT_TYPE = meteorjson_fragmenttype_new();
+        Py_INCREF(FRAGMENT_TYPE.cast::<PyObject>());
 
         INT_ATTR_STR = PyUnicode_InternFromString(c"int".as_ptr());
         UTCOFFSET_METHOD_STR = PyUnicode_InternFromString(c"utcoffset".as_ptr());
