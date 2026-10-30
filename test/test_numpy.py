@@ -46,7 +46,9 @@ del cached
 gc.collect()
 assert weak() is not None
 """
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True)
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, check=False
+    )
     assert result.returncode == 0, result.stderr
 
 
