@@ -2,6 +2,8 @@
 # Copyright ijl (2019-2026)
 
 import abc
+import subprocess
+import sys
 import uuid
 from dataclasses import InitVar, asdict, dataclass, field
 from enum import Enum
@@ -115,6 +117,32 @@ class ConcreteAbc(AbstractBase):
 
 
 class TestDataclass:
+    def test_slotted_field_callback_can_release_instance_owner(self):
+        script = """
+import dataclasses
+import meteorjson
+
+@dataclasses.dataclass(slots=True)
+class Item:
+    value: int = 42
+
+owner = [Item()]
+
+class Field:
+    @property
+    def _field_type(self):
+        owner.clear()
+        return dataclasses._FIELD
+
+Item.__dataclass_fields__ = {"value": Field()}
+print(meteorjson.dumps(owner), flush=True)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == "b'[{\"value\":42}]'\n"
+
     def test_dataclass(self):
         """
         dumps() dataclass

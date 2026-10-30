@@ -25,10 +25,10 @@ use crate::opt::{
 use core::ptr::NonNull;
 
 use crate::ffi::{
-    BorrowedPyRef, Py_DECREF, Py_REFCNT, PyBoolRef, PyDateRef, PyDateTimeRef, PyDictIterator,
-    PyDictRef, PyErr_Clear, PyFloatRef, PyFragmentRef, PyIntRef, PyListIterator, PyListRef,
-    PyObject_GetAttr, PyObject_Type, PyStrRef, PyStrSubclassRef, PyTimeRef, PyTupleIterator,
-    PyTupleRef, PyTypeRef, PyUuidRef, PyVectorcall_NARGS,
+    BorrowedPyRef, Py_DECREF, Py_INCREF, Py_REFCNT, PyBoolRef, PyDateRef, PyDateTimeRef,
+    PyDictIterator, PyDictRef, PyErr_Clear, PyFloatRef, PyFragmentRef, PyIntRef, PyListIterator,
+    PyListRef, PyObject_GetAttr, PyObject_Type, PyStrRef, PyStrSubclassRef, PyTimeRef,
+    PyTupleIterator, PyTupleRef, PyTypeRef, PyUuidRef, PyVectorcall_NARGS,
 };
 
 // A bulk estimate; each value reserves its own output before writing.
@@ -412,6 +412,15 @@ where
         &mut self,
         ptr: *mut pyo3_ffi::PyObject,
     ) -> Result<(), SerializeError> {
+        struct InstanceOwner(*mut pyo3_ffi::PyObject);
+        impl Drop for InstanceOwner {
+            fn drop(&mut self) {
+                unsafe { Py_DECREF(self.0) };
+            }
+        }
+
+        unsafe { Py_INCREF(ptr) };
+        let _instance = InstanceOwner(ptr);
         let fields =
             unsafe { PyDictRef::from_ptr_unchecked(PyObject_GetAttr(ptr, DATACLASS_FIELDS_STR)) };
         unsafe {
