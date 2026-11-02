@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.13.0 - 2026-08-17
+
+### Added
+
+- Serialize the new Python 3.15 built-in type `frozendict` identically to
+`dict` (PEP 814).
+
+
 ## 3.12.0 - 2026-08-14
 
 ### Changed
