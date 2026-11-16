@@ -32,8 +32,11 @@ fn reverse_pydict_incref(key: *mut pyo3_ffi::PyObject, value: *mut pyo3_ffi::PyO
 
 #[cfg(Py_GIL_DISABLED)]
 #[inline]
-fn reverse_pydict_incref(_: *mut pyo3_ffi::PyObject, value: *mut pyo3_ffi::PyObject) {
-    unsafe { crate::ffi::Py_DECREF(value) }
+fn reverse_pydict_incref(key: *mut pyo3_ffi::PyObject, value: *mut pyo3_ffi::PyObject) {
+    unsafe {
+        crate::ffi::Py_DECREF(key);
+        crate::ffi::Py_DECREF(value);
+    }
 }
 
 #[cfg(not(Py_3_12))]
