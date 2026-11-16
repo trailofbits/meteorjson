@@ -1,5 +1,32 @@
 # Changelog
 
+## 3.13.0 - 2026-11-17
+
+First release of `meteorjson`, Trail of Bits' temporary fork of `orjson`.
+
+### Changed
+
+- Rename the Python package and import from `orjson` to `meteorjson`. To migrate, replace the dependency and update imports.
+- Modernize CI and wheel builds.
+
+### Added
+
+- Add a Security policy.
+
+### Fixed
+
+- Fix insufficient output buffer reservations when serializing NumPy arrays,
+including floating-point values whose JSON representation exceeds their binary
+size, which could cause out-of-bounds writes.
+- Check output size arithmetic and handle output allocation failures during
+serialization. Allocation failures raise `JSONEncodeError` with the underlying
+`MemoryError` preserved as the cause.
+- Propagate serialization errors from nested NumPy arrays instead of ignoring
+them, including errors for unrepresentable `datetime64` values.
+
+
+_The changelog below records upstream orjson releases before the fork._
+
 ## 3.12.0 - 2026-08-14
 
 ### Changed
