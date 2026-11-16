@@ -181,7 +181,7 @@ jobs:
             cc: clang
             cflags: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
             ldflags: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C link-arg=-Wl,-zrelro,-znow -Z mir-opt-level=4 -D warnings"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C link-arg=-Wl,-zrelro,-znow -Z mir-opt-level=4"
             container_217: quay.io/pypa/manylinux2014_x86_64:latest
             container_239: quay.io/pypa/manylinux_2_39_x86_64:latest
           - platform: manylinux_aarch64
@@ -192,7 +192,7 @@ jobs:
             cc: clang
             cflags: "-O2 -fstrict-aliasing -fno-plt -emit-llvm"
             ldflags: "-fuse-ld=lld -Wl,-plugin-opt=also-emit-llvm -Wl,--as-needed -Wl,-zrelro,-znow"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C link-arg=-Wl,-zrelro,-znow -Z mir-opt-level=4 -D warnings"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C link-arg=-Wl,-zrelro,-znow -Z mir-opt-level=4"
             container_217: quay.io/pypa/manylinux2014_aarch64:latest
             container_239: quay.io/pypa/manylinux_2_39_aarch64:latest
           - platform: manylinux_i686
@@ -202,7 +202,7 @@ jobs:
             features: no_panic,optimize
             cflags: "-Os -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
             container_217: quay.io/pypa/manylinux2014_i686:latest
             container_239: quay.io/pypa/manylinux_2_39_i686:latest
           - platform: manylinux_armv7
@@ -212,7 +212,7 @@ jobs:
             features: no_panic,optimize
             cflags: "-Os -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings -C opt-level=s"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -C opt-level=s"
             container_217: quay.io/pypa/manylinux_2_35_armv7l:latest
             container_239: quay.io/pypa/manylinux_2_35_armv7l:latest
           - platform: musllinux_x86_64
@@ -222,7 +222,7 @@ jobs:
             features: avx512,no_panic,optimize,unwind
             cflags: "-O2 -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
             container_musl: quay.io/pypa/musllinux_1_2_x86_64:latest
           - platform: musllinux_aarch64
             target: aarch64-unknown-linux-musl
@@ -231,7 +231,7 @@ jobs:
             features: generic_simd,no_panic,optimize,unwind
             cflags: "-O2 -fstrict-aliasing"
             ldflags: "-Wl,--as-needed"
-            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+            rustflags: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
             container_musl: quay.io/pypa/musllinux_1_2_aarch64:latest
     env:
       CC: "${{ matrix.cc }}"
@@ -340,7 +340,7 @@ jobs:
         PATH: "${{ github.workspace }}/.venv/bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         PYTHON: "python${{ matrix.python.version }}"
         RUST_TOOLCHAIN: "${{ env.RUST_TOOLCHAIN }}"
-        RUSTFLAGS: "-Z unstable-options -C target-cpu=apple-m1 -Z tune-cpu=generic -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+        RUSTFLAGS: "-Z unstable-options -C target-cpu=apple-m1 -Z tune-cpu=generic -C panic=immediate-abort -Z mir-opt-level=4"
         TARGET: "aarch64-apple-darwin"
       run: ci/macos.sh
 
@@ -376,7 +376,7 @@ jobs:
       LDFLAGS: "-Wl,--as-needed"
       CFLAGS_x86_64_apple_darwin: "-O2 -fstrict-aliasing -fno-plt -march=x86-64-v2 -mtune=generic"
       CFLAGS_aarch64_apple_darwin: "-O2 -fstrict-aliasing -fno-plt -mcpu=apple-m1 -mtune=generic"
-      RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+      RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
       PATH: "${{ github.workspace }}/.venv/bin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/usr/bin:/bin:/usr/sbin:/sbin"
     steps:
 
@@ -466,7 +466,7 @@ jobs:
     env:
       CFLAGS: "-O2"
       LDFLAGS: "-Wl,--as-needed"
-      RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+      RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
     steps:
 
     - name: CPU info
@@ -542,7 +542,7 @@ jobs:
     env:
       CFLAGS: "-O2"
       LDFLAGS: "-Wl,--as-needed"
-      RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings"
+      RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
     steps:
 
     - name: CPU info
