@@ -174,7 +174,7 @@ fn deserialize_tape(val: *mut yyjson_val) -> NonNull<crate::ffi::PyObject> {
             let len = unsafe_yyjson_get_len(val);
             let pyval = PyListRef::with_capacity(len);
             if len > 0 {
-                populate_yy_array(pyval.clone(), val);
+                populate_yy_array(pyval.clone(), val, 0);
             }
             pyval.as_non_null_ptr()
         }
@@ -182,7 +182,7 @@ fn deserialize_tape(val: *mut yyjson_val) -> NonNull<crate::ffi::PyObject> {
             let len = unsafe_yyjson_get_len(val);
             let pyval = PyDictRef::with_capacity(len);
             if len > 0 {
-                populate_yy_object(pyval.clone(), val);
+                populate_yy_object(pyval.clone(), val, 0);
             }
             pyval.as_non_null_ptr()
         }
@@ -190,7 +190,11 @@ fn deserialize_tape(val: *mut yyjson_val) -> NonNull<crate::ffi::PyObject> {
 }
 
 #[inline(never)]
-fn populate_yy_array(mut list: PyListRef, elem: *mut yyjson_val) {
+fn populate_yy_array(mut list: PyListRef, elem: *mut yyjson_val, depth: usize) {
+    if depth == 32 {
+        populate_yy_iterative(Frame::array(list, elem));
+        return;
+    }
     unsafe {
         let len = unsafe_yyjson_get_len(elem);
         assume!(len >= 1);
@@ -214,7 +218,7 @@ fn populate_yy_array(mut list: PyListRef, elem: *mut yyjson_val) {
                     let pyval = PyListRef::with_capacity(len);
                     list.set(i, pyval.as_ptr());
                     if len > 0 {
-                        populate_yy_array(pyval, val);
+                        populate_yy_array(pyval, val, depth + 1);
                     }
                 }
                 ElementType::Object => {
@@ -222,7 +226,7 @@ fn populate_yy_array(mut list: PyListRef, elem: *mut yyjson_val) {
                     let pyval = PyDictRef::with_capacity(len);
                     list.set(i, pyval.as_ptr());
                     if len > 0 {
-                        populate_yy_object(pyval.clone(), val);
+                        populate_yy_object(pyval.clone(), val, depth + 1);
                     }
                 }
             }
@@ -231,7 +235,11 @@ fn populate_yy_array(mut list: PyListRef, elem: *mut yyjson_val) {
 }
 
 #[inline(never)]
-fn populate_yy_object(mut dict: PyDictRef, elem: *mut yyjson_val) {
+fn populate_yy_object(mut dict: PyDictRef, elem: *mut yyjson_val, depth: usize) {
+    if depth == 32 {
+        populate_yy_iterative(Frame::object(dict, elem));
+        return;
+    }
     unsafe {
         let list_len = unsafe_yyjson_get_len(elem);
         assume!(list_len >= 1);
@@ -263,7 +271,7 @@ fn populate_yy_object(mut dict: PyDictRef, elem: *mut yyjson_val) {
                     let pyval = PyListRef::with_capacity(len);
                     dict.set(pykey, pyval.as_ptr());
                     if len > 0 {
-                        populate_yy_array(pyval, val);
+                        populate_yy_array(pyval, val, depth + 1);
                     }
                 }
                 ElementType::Object => {
@@ -272,10 +280,135 @@ fn populate_yy_object(mut dict: PyDictRef, elem: *mut yyjson_val) {
                     let pyval = PyDictRef::with_capacity(len);
                     dict.set(pykey, pyval.as_ptr());
                     if len > 0 {
-                        populate_yy_object(pyval.clone(), val);
+                        populate_yy_object(pyval.clone(), val, depth + 1);
                     }
                 }
             }
+        }
+    }
+}
+
+enum Frame {
+    Array {
+        list: PyListRef,
+        next: *mut yyjson_val,
+        index: usize,
+        len: usize,
+    },
+    Object {
+        dict: PyDictRef,
+        next_key: *mut yyjson_val,
+        next_val: *mut yyjson_val,
+        index: usize,
+        len: usize,
+    },
+}
+
+impl Frame {
+    fn array(list: PyListRef, elem: *mut yyjson_val) -> Self {
+        Self::Array {
+            list,
+            next: unsafe_yyjson_get_first(elem),
+            index: 0,
+            len: unsafe_yyjson_get_len(elem),
+        }
+    }
+
+    fn object(dict: PyDictRef, elem: *mut yyjson_val) -> Self {
+        let next_key = unsafe_yyjson_get_first(elem);
+        Self::Object {
+            dict,
+            next_key,
+            next_val: unsafe { next_key.add(1) },
+            index: 0,
+            len: unsafe_yyjson_get_len(elem),
+        }
+    }
+
+    fn is_done(&self) -> bool {
+        match self {
+            Self::Array { index, len, .. } | Self::Object { index, len, .. } => index == len,
+        }
+    }
+}
+
+fn iterative_value(val: *mut yyjson_val) -> (NonNull<crate::ffi::PyObject>, Option<Frame>) {
+    match ElementType::from_tag(val) {
+        ElementType::Array => {
+            let len = unsafe_yyjson_get_len(val);
+            let list = PyListRef::with_capacity(len);
+            let child = (len > 0).then(|| Frame::array(list.clone(), val));
+            (list.as_non_null_ptr(), child)
+        }
+        ElementType::Object => {
+            let len = unsafe_yyjson_get_len(val);
+            let dict = PyDictRef::with_capacity(len);
+            let child = (len > 0).then(|| Frame::object(dict.clone(), val));
+            (dict.as_non_null_ptr(), child)
+        }
+        _ => (deserialize_tape(val), None),
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn populate_yy_iterative(root: Frame) {
+    let mut stack = vec![root];
+    while !stack.is_empty() {
+        if stack.last().unwrap().is_done() {
+            stack.pop();
+            continue;
+        }
+        let child = match stack.last_mut().unwrap() {
+            Frame::Array {
+                list, next, index, ..
+            } => {
+                let val = *next;
+                *next = if matches!(
+                    ElementType::from_tag(val),
+                    ElementType::Array | ElementType::Object
+                ) {
+                    unsafe_yyjson_get_next_container(val)
+                } else {
+                    unsafe_yyjson_get_next_non_container(val)
+                };
+                let (pyval, child) = iterative_value(val);
+                list.set(*index, pyval.as_ptr());
+                *index += 1;
+                child
+            }
+            Frame::Object {
+                dict,
+                next_key,
+                next_val,
+                index,
+                ..
+            } => {
+                let val = *next_val;
+                let pykey = unsafe {
+                    let key_str = str_from_slice!(
+                        (**next_key).uni.str_.cast::<u8>(),
+                        unsafe_yyjson_get_len(*next_key)
+                    );
+                    get_unicode_key(key_str)
+                };
+                *next_key = if matches!(
+                    ElementType::from_tag(val),
+                    ElementType::Array | ElementType::Object
+                ) {
+                    unsafe_yyjson_get_next_container(val)
+                } else {
+                    unsafe_yyjson_get_next_non_container(val)
+                };
+                *next_val = unsafe { (*next_key).add(1) };
+                let (pyval, child) = iterative_value(val);
+                dict.set(pykey, pyval.as_ptr());
+                *index += 1;
+                child
+            }
+        };
+        if let Some(child) = child {
+            stack.push(child);
         }
     }
 }

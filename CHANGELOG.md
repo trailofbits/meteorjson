@@ -12,6 +12,8 @@ First release of `meteorjson`, Trail of Bits' temporary fork of `orjson`.
 ### Added
 
 - Add a Security policy.
+- Serialize the new Python 3.15 built-in type `frozendict` identically to
+`dict` (PEP 814).
 
 ### Fixed
 

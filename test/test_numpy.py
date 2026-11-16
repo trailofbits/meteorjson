@@ -2,10 +2,12 @@
 # Copyright ijl (2020-2026), Ben Sully (2021), Nazar Kostetskyi (2022), Aviram Hassan (2020-2021), Marco Ribeiro (2020), Eric Jolibois (2021)
 # mypy: ignore-errors
 
+import gc
 import json
 import subprocess
 import sys
 import textwrap
+import tracemalloc
 
 import pytest
 
@@ -20,8 +22,58 @@ def numpy_default(obj):
     raise TypeError
 
 
+def test_cached_numpy_type_stays_alive_after_export_removed():
+    code = """\
+import gc
+import sys
+import weakref
+from types import ModuleType
+import meteorjson
+
+fake = ModuleType('numpy')
+for name in ('half', 'float32', 'float64', 'int8', 'int16', 'int32',
+             'int64', 'uint8', 'uint16', 'uint32', 'uint64', 'bool_',
+             'datetime64'):
+    setattr(fake, name, int)
+cached = type('CachedArray', (), {'__slots__': ()})
+weak = weakref.ref(cached)
+fake.ndarray = cached
+sys.modules['numpy'] = fake
+try:
+    meteorjson.dumps(object(), option=meteorjson.OPT_SERIALIZE_NUMPY)
+except TypeError:
+    pass
+del fake.ndarray
+del cached
+gc.collect()
+assert weak() is not None
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, check=False
+    )
+    assert result.returncode == 0, result.stderr
+
+
 @pytest.mark.skipif(numpy is None, reason="numpy is not installed")
 class TestNumpy:
+    def test_generic_datetime64_failure_does_not_leak(self):
+        array = numpy.empty(1, dtype="datetime64")
+        for _ in range(50):
+            with pytest.raises(TypeError):
+                meteorjson.dumps(array, option=meteorjson.OPT_SERIALIZE_NUMPY)
+
+        gc.collect()
+        tracemalloc.start()
+        before = tracemalloc.get_traced_memory()[0]
+        try:
+            for _ in range(2_000):
+                with pytest.raises(TypeError):
+                    meteorjson.dumps(array, option=meteorjson.OPT_SERIALIZE_NUMPY)
+            gc.collect()
+            assert tracemalloc.get_traced_memory()[0] - before < 50_000
+        finally:
+            tracemalloc.stop()
+
     @pytest.mark.parametrize("option", [0, meteorjson.OPT_INDENT_2])
     @pytest.mark.parametrize("append_newline", [0, meteorjson.OPT_APPEND_NEWLINE])
     def test_numpy_array_float64_output_width(self, option, append_newline):

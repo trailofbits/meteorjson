@@ -2,6 +2,8 @@
 # Copyright ijl (2019-2026)
 
 import abc
+import subprocess
+import sys
 import uuid
 from dataclasses import InitVar, asdict, dataclass, field
 from enum import Enum
@@ -115,6 +117,47 @@ class ConcreteAbc(AbstractBase):
 
 
 class TestDataclass:
+    def test_slotted_fresh_getter_result_stays_alive(self):
+        script = """
+from dataclasses import dataclass
+import meteorjson
+
+@dataclass(slots=True)
+class Item:
+    value: int = 0
+
+    def __getattribute__(self, name):
+        if name == "value":
+            return int("12345678901234567890")
+        return object.__getattribute__(self, name)
+
+print(meteorjson.dumps(Item()), flush=True)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == "b'{\"value\":12345678901234567890}'\n"
+
+    def test_slotted_property_error_does_not_crash(self):
+        script = """
+from dataclasses import dataclass
+import meteorjson
+
+@dataclass(slots=True)
+class Item:
+    value: int = 7
+
+item = Item()
+Item.value = property(lambda self: (_ for _ in ()).throw(AttributeError("getter failed")))
+meteorjson.dumps(item)
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode != 0
+        assert "getter failed" in result.stderr
+
     def test_dataclass(self):
         """
         dumps() dataclass

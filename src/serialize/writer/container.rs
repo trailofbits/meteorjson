@@ -131,6 +131,10 @@ where
 
     #[inline(always)]
     fn serialize_tuple(&mut self, ob: PyTupleRef) -> Result<(), SerializeError> {
+        if self.recursion == 254 {
+            cold_path!();
+            return Err(SerializeError::RecursionLimit);
+        }
         if ob.len() == 0 {
             self.writer.reserve_minimum()?;
             self.writer.put_slice(b"[]");
@@ -447,18 +451,21 @@ where
                 continue;
             }
 
-            let value = unsafe { PyObject_GetAttr(ptr, attr.as_ptr()) };
-            debug_assert!(unsafe { Py_REFCNT(value) >= 2 });
-            unsafe {
-                Py_DECREF(value);
-            }
-
             if repeating {
                 F::item_separator(&mut self.writer)?;
             } else {
                 repeating = true;
             }
-            self.serialize_pair(key_as_str, value)?;
+            let value = unsafe { PyObject_GetAttr(ptr, attr.as_ptr()) };
+            if value.is_null() {
+                return Err(SerializeError::UnsupportedType(PyStrRef::from_str(
+                    "dataclass field getter failed",
+                )));
+            }
+            debug_assert!(unsafe { Py_REFCNT(value) >= 1 });
+            let result = self.serialize_pair(key_as_str, value);
+            unsafe { Py_DECREF(value) };
+            result?;
         }
 
         F::map_close(&mut self.writer)?;
@@ -591,10 +598,11 @@ where
 
     #[cold]
     #[inline(never)]
-    fn serialize_uuid(&mut self, ob: PyUuidRef) {
+    fn serialize_uuid(&mut self, ob: PyUuidRef) -> Result<(), SerializeError> {
         self.writer.quote();
-        write_uuid(ob, &mut self.writer);
+        write_uuid(ob, &mut self.writer)?;
         self.writer.quote();
+        Ok(())
     }
 
     #[inline(never)]
@@ -645,8 +653,15 @@ where
     #[inline(never)]
     fn serialize_enum(&mut self, ptr: *mut pyo3_ffi::PyObject) -> Result<(), SerializeError> {
         let value = unsafe { PyObject_GetAttr(ptr, VALUE_STR) };
-        debug_assert!(unsafe { Py_REFCNT(value) >= 2 });
-        self.serialize(value)
+        if value.is_null() {
+            return Err(SerializeError::UnsupportedType(PyStrRef::from_str(
+                "enum value getter failed",
+            )));
+        }
+        debug_assert!(unsafe { Py_REFCNT(value) >= 1 });
+        let result = self.serialize(value);
+        unsafe { Py_DECREF(value) };
+        result
     }
 
     #[inline(always)]
@@ -710,7 +725,7 @@ where
             ObType::Datetime => {
                 self.serialize_datetime(unsafe { PyDateTimeRef::from_ptr_unchecked(ptr) })?;
             }
-            ObType::Uuid => self.serialize_uuid(unsafe { PyUuidRef::from_ptr_unchecked(ptr) }),
+            ObType::Uuid => self.serialize_uuid(unsafe { PyUuidRef::from_ptr_unchecked(ptr) })?,
             ObType::Date => self.serialize_date(unsafe { PyDateRef::from_ptr_unchecked(ptr) })?,
             ObType::Time => self.serialize_time(unsafe { PyTimeRef::from_ptr_unchecked(ptr) })?,
             ObType::StrSubclass => {

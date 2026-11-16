@@ -17,7 +17,10 @@ impl CachedKey {
     pub const fn new(ptr: PyStrRef) -> CachedKey {
         CachedKey { ptr: ptr }
     }
-    pub fn get(&mut self) -> PyStrRef {
+    pub fn get(&mut self, key_str: &str) -> PyStrRef {
+        if self.ptr.as_str() != Some(key_str) {
+            return PyStrRef::from_str_with_hash(key_str);
+        }
         let ptr = self.ptr.as_ptr();
         unsafe {
             Py_INCREF(ptr);

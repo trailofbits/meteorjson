@@ -5,7 +5,9 @@ use crate::typeref::{
     CONVERT_METHOD_STR, DST_STR, NORMALIZE_METHOD_STR, UTCOFFSET_METHOD_STR, ZONEINFO_TYPE,
 };
 
-use crate::ffi::{PyObject_CallMethodNoArgs, PyObject_CallMethodOneArg, PyObject_HasAttr};
+use crate::ffi::{
+    Py_DECREF, Py_INCREF, PyObject_CallMethodNoArgs, PyObject_CallMethodOneArg, PyObject_HasAttr,
+};
 
 #[derive(Default)]
 pub(crate) struct Offset {
@@ -166,7 +168,8 @@ impl PyDateTimeRef {
         if !self.has_tz() {
             Some(Offset::default())
         } else {
-            unsafe {
+            unsafe { Py_INCREF(self.ptr.as_ptr()) };
+            let result = unsafe {
                 let tzinfo = self.tzinfo();
                 if core::ptr::eq(crate::ffi::PyObject_Type(tzinfo), ZONEINFO_TYPE) {
                     // zoneinfo
@@ -181,7 +184,9 @@ impl PyDateTimeRef {
                 } else {
                     self.slow_offset(tzinfo)
                 }
-            }
+            };
+            unsafe { Py_DECREF(self.ptr.as_ptr()) };
+            result
         }
     }
 

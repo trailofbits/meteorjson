@@ -14,6 +14,9 @@ use crate::ffi::{
     PyUnicode_Type, meteorjson_fragmenttype_new,
 };
 
+#[cfg(Py_3_15)]
+use crate::ffi::{PyDict_New, PyFrozenDict_New, PyObject_Type};
+
 pub(crate) static mut DEFAULT: *mut PyObject = null_mut();
 pub(crate) static mut OPTION: *mut PyObject = null_mut();
 
@@ -31,6 +34,8 @@ pub(crate) static mut FLOAT_TYPE: *mut PyTypeObject = null_mut();
 pub(crate) static mut LIST_TYPE: *mut PyTypeObject = null_mut();
 pub(crate) static mut DICT_TYPE: *mut PyTypeObject = null_mut();
 pub(crate) static mut DATETIME_TYPE: *mut PyTypeObject = null_mut();
+#[cfg(Py_3_15)]
+pub(crate) static mut FROZENDICT_TYPE: *mut PyTypeObject = null_mut();
 pub(crate) static mut UUID_TYPE: *mut PyTypeObject = null_mut();
 pub(crate) static mut TUPLE_TYPE: *mut PyTypeObject = null_mut();
 pub(crate) static mut DATE_TYPE: *mut PyTypeObject = null_mut();
@@ -140,6 +145,12 @@ fn _init_typerefs_impl() -> bool {
         INT_TYPE = &raw mut PyLong_Type;
         FLOAT_TYPE = &raw mut PyFloat_Type;
 
+        #[cfg(Py_3_15)]
+        {
+            // PyFrozenDict_Type link error on Windows as of v3.15.0rc1 and pyo3 0.29
+            FROZENDICT_TYPE = PyObject_Type(PyFrozenDict_New(PyDict_New(0)));
+        }
+
         look_up_datetime();
 
         UUID_TYPE = look_up_type_object(c"uuid", c"UUID");
@@ -147,6 +158,7 @@ fn _init_typerefs_impl() -> bool {
         FIELD_TYPE = look_up_type_object(c"dataclasses", c"_FIELD");
 
         FRAGMENT_TYPE = meteorjson_fragmenttype_new();
+        Py_INCREF(FRAGMENT_TYPE.cast::<PyObject>());
 
         INT_ATTR_STR = PyUnicode_InternFromString(c"int".as_ptr());
         UTCOFFSET_METHOD_STR = PyUnicode_InternFromString(c"utcoffset".as_ptr());
@@ -207,7 +219,6 @@ unsafe fn look_up_numpy_type(
 ) -> *mut PyTypeObject {
     unsafe {
         let ptr = PyMapping_GetItemString(numpy_module_dict, np_type.as_ptr());
-        Py_XDECREF(ptr);
         ptr.cast::<PyTypeObject>()
     }
 }

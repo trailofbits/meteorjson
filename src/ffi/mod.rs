@@ -104,7 +104,7 @@ pub(crate) use pyo3_ffi::PyErr_Restore;
 pub(crate) use pyo3_ffi::{PyObject_CallMethodNoArgs, PyObject_CallMethodOneArg};
 
 #[cfg(all(CPython, not(Py_GIL_DISABLED)))]
-pub(crate) use buffer::PyMemoryView_GET_BUFFER;
+pub(crate) use buffer::{PyMemoryView_GET_BUFFER, PyMemoryView_IsReleased};
 
 #[cfg(not(feature = "inline_str"))]
 pub(crate) use pyo3_ffi::{PyUnicode_DATA, PyUnicode_KIND};
@@ -131,3 +131,7 @@ pub(crate) use pyo3_ffi::PyModule_Add;
 #[cfg(Py_3_13)]
 #[allow(unused_imports)]
 pub(crate) use pyo3_ffi::{Py_MOD_GIL_NOT_USED, Py_MOD_GIL_USED, Py_mod_gil};
+
+#[cfg(Py_3_15)]
+#[allow(unused_imports)]
+pub(crate) use pyo3_ffi::PyFrozenDict_New;

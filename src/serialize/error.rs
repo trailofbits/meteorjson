@@ -28,6 +28,7 @@ pub(crate) enum SerializeError {
     NumpyUnsupportedDatatype,
     NumpyUnsupportedDatetimeUnit(PyStrRef),
     UnsupportedType(PyStrRef),
+    UuidInvalid,
 }
 
 impl SerializeError {
@@ -36,7 +37,9 @@ impl SerializeError {
             // CPython raises MemoryError before returning the failure that
             // produces AllocationFailed; keep it as the cause rather than
             // replacing it, so the reason for the failure survives.
-            SerializeError::UnsupportedType(_) | SerializeError::AllocationFailed => true,
+            SerializeError::UnsupportedType(_)
+            | SerializeError::AllocationFailed
+            | SerializeError::UuidInvalid => true,
             SerializeError::OutputTooLarge
             | SerializeError::ArgsMissingPositional
             | SerializeError::ArgsMultipleDefault
@@ -118,6 +121,7 @@ impl SerializeError {
             }
             SerializeError::NumpyUnsupportedDatetimeUnit(msg) => *msg,
             SerializeError::UnsupportedType(msg) => *msg,
+            SerializeError::UuidInvalid => PyStrRef::from_str("UUID int attribute is invalid"),
         }
     }
 }

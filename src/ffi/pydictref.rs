@@ -23,9 +23,7 @@ impl PartialEq for PyDictRef {
 #[inline]
 fn reverse_pydict_incref(key: *mut pyo3_ffi::PyObject, value: *mut pyo3_ffi::PyObject) {
     unsafe {
-        if crate::ffi::_Py_IsImmortal(key) == 0 {
-            (*key).ob_refcnt.ob_refcnt -= 1;
-        }
+        crate::ffi::Py_DECREF(key);
         if crate::ffi::_Py_IsImmortal(value) == 0 {
             (*value).ob_refcnt.ob_refcnt -= 1;
         }
@@ -42,7 +40,7 @@ fn reverse_pydict_incref(_: *mut pyo3_ffi::PyObject, value: *mut pyo3_ffi::PyObj
 #[inline]
 fn reverse_pydict_incref(key: *mut pyo3_ffi::PyObject, value: *mut pyo3_ffi::PyObject) {
     unsafe {
-        (*key).ob_refcnt -= 1;
+        crate::ffi::Py_DECREF(key);
         (*value).ob_refcnt -= 1;
     }
 }
@@ -79,6 +77,16 @@ impl PyDictRef {
     pub(crate) unsafe fn from_ptr_unchecked(ptr: *mut pyo3_ffi::PyObject) -> Self {
         unsafe {
             debug_assert!(!ptr.is_null());
+            #[cfg(Py_3_15)]
+            debug_assert!(
+                crate::ffi::PyObject_Type(ptr) == crate::typeref::DICT_TYPE
+                    || crate::ffi::PyObject_Type(ptr) == crate::typeref::FROZENDICT_TYPE
+                    || is_subclass_by_flag!(
+                        PyType_GetFlags(crate::ffi::PyObject_Type(ptr)),
+                        Py_TPFLAGS_DICT_SUBCLASS
+                    )
+            );
+            #[cfg(not(Py_3_15))]
             debug_assert!(
                 crate::ffi::PyObject_Type(ptr) == crate::typeref::DICT_TYPE
                     || is_subclass_by_flag!(

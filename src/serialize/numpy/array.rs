@@ -292,7 +292,6 @@ impl<F> Drop for NumpyArray<F> {
     fn drop(&mut self) {
         if self.depth == 0 {
             unsafe {
-                Py_DECREF(self.array.cast::<PyObject>());
                 Py_DECREF(self.capsule.cast::<PyObject>());
             };
         }
