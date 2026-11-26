@@ -47,7 +47,7 @@ associative-cache = { version = "3", default-features = false }
 bytecount = { version = "^0.6.7", default-features = false, features = ["runtime-dispatch-simd"] }
 encoding_rs = { version = "0.8", default-features = false }
 itoap = { version = "1", default-features = false, features = ["std", "simd"] }
-jiff-core = { version = "0.1", default-features = false }
+jiff-core = { version = "1.0", default-features = false }
 once_cell = { version = "1", default-features = false, features = ["alloc", "race"] }
 pyo3-ffi = { version = "0.30", default-features = false }
 simdutf8 = { version = "0.1", default-features = false, features = ["std", "public_imp", "aarch64_neon"] }
