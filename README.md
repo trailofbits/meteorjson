@@ -32,6 +32,8 @@ The package name for this fork is `meteorjson`.
 uv add meteorjson
 ```
 
+With pip, run `python -m pip install meteorjson`.
+
 In `requirements.in` or `requirements.txt` format, specify:
 
 ```txt
@@ -52,6 +54,22 @@ dependencies = ["meteorjson>=3.12,<4"]
 1. Remove the dependency from `orjson` to `meteorjson` in your dependency file.
 2. Replace all imports of `orjson` to `meteorjson`.
 
+Install the compatibility extra to make existing `orjson` imports use
+`meteorjson`, including imports inside your dependencies.
+
+```sh
+uv add 'meteorjson[orjson]'
+```
+
+With pip, run `python -m pip install "meteorjson[orjson]"`.
+
+To keep uv from installing upstream `orjson` through dependencies, add this to
+your application's root `pyproject.toml` and run `uv sync`.
+
+```toml
+[tool.uv]
+exclude-dependencies = ["orjson"]
+```
 
 ### Quickstart
 

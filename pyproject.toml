@@ -29,8 +29,18 @@ license = "MPL-2.0 AND (Apache-2.0 OR MIT)"
 
 [project.urls]
 source = "https://github.com/trailofbits/meteorjson"
-documentation = "https://github.com/trailofbits/meteorjson"
+documentation = "https://github.com/trailofbits/meteorjson/blob/main/README.md"
 changelog = "https://github.com/trailofbits/meteorjson/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+orjson = ["meteorjson-orjson~=0.1.0"]
+
+[tool.uv.workspace]
+members = ["orjson-compat"]
+
+[tool.uv.sources]
+meteorjson = { workspace = true }
+meteorjson-orjson = { workspace = true }
 
 [build-system]
 build-backend = "maturin"
@@ -46,6 +56,9 @@ include = [
     { format = "sdist", path = "Cargo.lock" },
     { format = "sdist", path = "include/cargo/**/*" },
     { format = "sdist", path = "include/yyjson/**/*" },
+    { format = "sdist", path = "orjson-compat/pyproject.toml" },
+    { format = "sdist", path = "orjson-compat/_meteorjson_orjson/**/*.py" },
+    { format = "sdist", path = "orjson-compat/startup/**/*" },
 ]
 
 [tool.ruff]

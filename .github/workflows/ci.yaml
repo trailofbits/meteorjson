@@ -96,3 +96,53 @@ jobs:
       - run: ./integration/run
         env:
           PYTHONMALLOC: "debug"
+
+      - name: Test orjson imports and type stubs
+        run: |
+          build_python="$(command -v python)"
+          uv build orjson-compat --out-dir target/wheels --python "$build_python"
+          uv venv --python "$build_python" "$RUNNER_TEMP/orjson-compat"
+          venv_python="$RUNNER_TEMP/orjson-compat/bin/python"
+          uv pip install --python "$venv_python" --no-index --find-links target/wheels 'meteorjson[orjson]'
+          "$venv_python" - <<'PY'
+          import sys
+          from importlib import import_module
+
+          assert "meteorjson" not in sys.modules
+          extension = import_module("orjson.orjson")
+
+          import orjson
+
+          assert orjson is sys.modules["meteorjson"]
+          assert extension is orjson.orjson is sys.modules["meteorjson.meteorjson"]
+          PY
+          typestubs="$RUNNER_TEMP/orjson_typestubs.py"
+          cat > "$typestubs" <<'PY'
+          from typing import assert_type
+
+          import orjson
+          from orjson.orjson import dumps as extension_dumps
+
+          import meteorjson
+
+          assert_type(orjson.dumps({"ok": True}, option=orjson.OPT_INDENT_2), bytes)
+          assert_type(extension_dumps({"ok": True}), bytes)
+          assert_type(orjson.Fragment(b"{}"), meteorjson.Fragment)
+          assert_type(orjson.__version__, str)
+          PY
+          uv tool run ty@1.0.0 check --python "$venv_python" --python-version 3.14 "$typestubs"
+          uv pip install --python "$venv_python" 'fastapi[all]==0.115.12'
+          "$venv_python" - <<'PY'
+          import sys
+          from importlib import import_module
+          from importlib.metadata import version
+
+          assert "meteorjson" not in sys.modules
+          from fastapi import responses
+
+          assert version("orjson")
+          assert responses.orjson is sys.modules["meteorjson"]
+          assert import_module("orjson.orjson") is sys.modules["meteorjson.meteorjson"]
+          assert responses.ORJSONResponse({"ok": True}).body == b'{"ok":true}'
+          PY
+          uv tool run ty@1.0.0 check --python "$venv_python" --python-version 3.14 "$typestubs"
