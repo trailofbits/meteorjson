@@ -211,10 +211,9 @@ jobs:
             container: quay.io/pypa/manylinux2014_aarch64:latest
             container_315: quay.io/pypa/manylinux_2_28_aarch64:latest
           - platform: manylinux_i686
-            target: i686-unknown-linux-gnu
+            # Use the native i686 toolchain and libatomic from the build image.
             runner: ubuntu-26.04
             docker_platform: linux/386
-            docker_options: --network host
             manylinux: "2_17"
             manylinux_315: "2_28"
             features: no_panic,optimize
@@ -278,7 +277,6 @@ jobs:
           manylinux: "${{ startsWith(matrix.python, '3.15') && matrix.manylinux_315 || matrix.manylinux }}"
           container: "${{ startsWith(matrix.python, '3.15') && matrix.container_315 || matrix.container }}"
           docker-options: >-
-            ${{ matrix.docker_options }}
             -e METEORJSON_BUILD_FREETHREADED
             -e UNSAFE_PYO3_BUILD_FREE_THREADED
             -e UNSAFE_PYO3_SKIP_VERSION_CHECK
@@ -289,8 +287,9 @@ jobs:
             --interpreter=/opt/python/${{ matrix.abi }}/bin/python
             --out=dist
           before-script-linux: |
-            if [ "${CC:-}" = clang ] && ! command -v clang >/dev/null; then
-              manylinux-install-clang
+            if [ "${CC:-}" = clang ]; then
+              # Match the Rust nightly's LLVM version for linker-plugin LTO.
+              manylinux-install-clang -v v22.1.8.1
             fi
             mkdir -p .cargo
             cp ci/config.toml .cargo/config.toml
@@ -496,6 +495,7 @@ jobs:
     env:
       CFLAGS: "-O2"
       LDFLAGS: "-Wl,--as-needed"
+      PYO3_USE_RAW_DYLIB: "0"
       RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
     steps:
 
@@ -578,6 +578,7 @@ jobs:
     env:
       CFLAGS: "-O2"
       LDFLAGS: "-Wl,--as-needed"
+      PYO3_USE_RAW_DYLIB: "0"
       RUSTFLAGS: "-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4"
     steps:
 

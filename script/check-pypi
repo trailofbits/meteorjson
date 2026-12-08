@@ -3,6 +3,7 @@
 # Copyright ijl (2025-2026)
 
 import sys
+from collections import Counter
 from pathlib import Path
 
 import tomllib
@@ -58,7 +59,14 @@ ABIS = (
 )
 
 
-wheels_matrix = set()
+def normalize_wheel_name(name):
+    # Wheel platform tags can appear in any order in the filename.
+    name_and_abi, separator, platform_tags = name.removesuffix(".whl").rpartition("-")
+    platforms = ".".join(sorted(platform_tags.split(".")))
+    return f"{name_and_abi}{separator}{platforms}.whl"
+
+
+wheels_expected = Counter()
 
 for abi in ABIS:
     tags = []
@@ -77,15 +85,10 @@ for abi in ABIS:
         tags.extend(MANYLINUX_2_28)
 
     for tag in tags:
-        # meteorjson-3.10.15-cp310-cp310-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl
-        wheels_matrix.add(f"{prefix}-{abi}-{tag}.whl")
+        wheels_expected[normalize_wheel_name(f"{prefix}-{abi}-{tag}.whl")] += 1
 
-wheels_unique = set()
-
-wheels_expected = wheels_matrix | wheels_unique
-
-wheels_queued = set(
-    str(each).replace(f"{dist}/", "") for each in Path(dist).glob("*.whl")
+wheels_queued = Counter(
+    normalize_wheel_name(wheel.name) for wheel in Path(dist).glob("*.whl")
 )
 
 exit_code = 0
@@ -104,11 +107,11 @@ if wheels_expected == wheels_queued:
 else:
     exit_code = 1
 
-    missing = "\n".join(sorted(wheels_expected - wheels_queued))
+    missing = "\n".join(sorted((wheels_expected - wheels_queued).elements()))
     if missing:
         print(f"Missing wheels:\n{missing}\n")
 
-    additional = "\n".join(sorted(wheels_queued - wheels_expected))
+    additional = "\n".join(sorted((wheels_queued - wheels_expected).elements()))
     if additional:
         print(f"Unexpected wheels:\n{additional}\n")
 
