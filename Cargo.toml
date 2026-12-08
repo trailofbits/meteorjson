@@ -16,7 +16,7 @@ include = [
     "LICENSE-APACHE",
     "LICENSE-MIT",
     "LICENSE-MPL-2.0",
-    "pyproject.toml",
+    "/pyproject.toml",
     "README.md",
     "METEORJSON.md",
     "src",

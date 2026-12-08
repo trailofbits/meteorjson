@@ -56,9 +56,6 @@ include = [
     { format = "sdist", path = "Cargo.lock" },
     { format = "sdist", path = "include/cargo/**/*" },
     { format = "sdist", path = "include/yyjson/**/*" },
-    { format = "sdist", path = "orjson-compat/pyproject.toml" },
-    { format = "sdist", path = "orjson-compat/_meteorjson_orjson/**/*.py" },
-    { format = "sdist", path = "orjson-compat/startup/**/*" },
 ]
 
 [tool.ruff]
