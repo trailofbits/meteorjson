@@ -64,9 +64,9 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: "0.12.23"
+        version: "0.13.13"
         python-version: "3.14"
         activate-environment: true
         no-project: true
@@ -212,7 +212,8 @@ jobs:
             container_315: quay.io/pypa/manylinux_2_28_aarch64:latest
           - platform: manylinux_i686
             # Use the native i686 toolchain and libatomic from the build image.
-            runner: ubuntu-26.04
+            # Ubuntu 26.04 runners currently break networking in 32-bit Docker containers.
+            runner: ubuntu-24.04
             docker_platform: linux/386
             manylinux: "2_17"
             manylinux_315: "2_28"
@@ -296,9 +297,9 @@ jobs:
 
       - name: Set up test environment
         if: matrix.platform == 'manylinux_x86_64' || matrix.platform == 'manylinux_aarch64'
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.12.23"
+          version: "0.13.13"
           python-version: "${{ matrix.python }}"
           activate-environment: true
           no-project: true
@@ -348,9 +349,9 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: "0.12.23"
+        version: "0.13.13"
         python-version: "${{ matrix.python.version }}"
         activate-environment: true
         no-project: true
@@ -413,9 +414,9 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: "0.12.23"
+        version: "0.13.13"
         python-version: "${{ matrix.python.version }}"
         activate-environment: true
         no-project: true
@@ -513,9 +514,9 @@ jobs:
         python-version: "${{ matrix.python.version }}"
         architecture: "${{ matrix.platform.arch }}"
 
-    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: "0.12.23"
+        version: "0.13.13"
 
     # from maturin
     - shell: pwsh
@@ -596,9 +597,9 @@ jobs:
         python-version: "${{ matrix.python.version }}"
         architecture: "${{ matrix.platform.arch }}"
 
-    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: "0.12.23"
+        version: "0.13.13"
 
     # from maturin
     - shell: pwsh
@@ -668,9 +669,9 @@ jobs:
           name: orjson_compat
           path: dist-orjson-compat/
 
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.12.23"
+          version: "0.13.13"
           python-version: "3.14"
           activate-environment: true
           no-project: true

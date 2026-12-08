@@ -8,7 +8,7 @@ dependencies = ["meteorjson>=3.12,<4"]
 
 [build-system]
 build-backend = "uv_build"
-requires = ["uv_build>=0.12.23,<0.13"]
+requires = ["uv_build>=0.13.13,<0.14"]
 
 [tool.uv.build-backend]
 module-name = "_meteorjson_orjson"
