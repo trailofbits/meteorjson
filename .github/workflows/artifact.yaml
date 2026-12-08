@@ -60,6 +60,10 @@ jobs:
       fail-fast: false
     steps:
 
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
     - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         version: "0.12.23"
@@ -71,10 +75,6 @@ jobs:
       run: |
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain "${RUST_TOOLCHAIN_STABLE}" -y
         rustup default "${RUST_TOOLCHAIN_STABLE}"
-
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
 
     - name: Cargo.toml and pyproject.toml version must match
       run: ./script/check-version
@@ -175,7 +175,7 @@ jobs:
           - python: "3.15"
             abi: cp315-cp315
           - python: "3.15t"
-            abi: cp315t-cp315t
+            abi: cp315-cp315t
           - python: "3.14"
             abi: cp314-cp314
           - python: "3.13"
@@ -214,6 +214,7 @@ jobs:
             target: i686-unknown-linux-gnu
             runner: ubuntu-26.04
             docker_platform: linux/386
+            docker_options: --network host
             manylinux: "2_17"
             manylinux_315: "2_28"
             features: no_panic,optimize
@@ -277,6 +278,7 @@ jobs:
           manylinux: "${{ startsWith(matrix.python, '3.15') && matrix.manylinux_315 || matrix.manylinux }}"
           container: "${{ startsWith(matrix.python, '3.15') && matrix.container_315 || matrix.container }}"
           docker-options: >-
+            ${{ matrix.docker_options }}
             -e METEORJSON_BUILD_FREETHREADED
             -e UNSAFE_PYO3_BUILD_FREE_THREADED
             -e UNSAFE_PYO3_SKIP_VERSION_CHECK
@@ -288,11 +290,7 @@ jobs:
             --out=dist
           before-script-linux: |
             if [ "${CC:-}" = clang ] && ! command -v clang >/dev/null; then
-              if command -v dnf >/dev/null; then
-                dnf install -y clang lld
-              elif command -v yum >/dev/null; then
-                yum install -y clang lld
-              fi
+              manylinux-install-clang
             fi
             mkdir -p .cargo
             cp ci/config.toml .cargo/config.toml
@@ -477,6 +475,9 @@ jobs:
     name: "windows_${{ matrix.platform.arch }}_python${{ matrix.python.version }}"
     runs-on: ${{ matrix.platform.runner }}
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
     strategy:
       fail-fast: false
       matrix:
@@ -528,18 +529,21 @@ jobs:
       run: |
         cargo fetch --target "${{ matrix.platform.target }}" &
 
-        uv pip install --python python.exe --upgrade maturin wheel
-        uv pip install --python python.exe -r test\requirements.txt
+        $python = Join-Path $env:pythonLocation 'python.exe'
+        uv pip install --python $python --upgrade maturin wheel -r test\requirements.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
         mkdir .cargo
         cp ci\config.toml .cargo\config.toml
 
     - name: maturin
       run: |
-        maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        uv pip install --python python.exe meteorjson --no-index --find-links target\wheels
+        $python = Join-Path $env:pythonLocation 'python.exe'
+        & $python -m maturin build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}" --interpreter $python
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        uv pip install --python $python meteorjson --no-index --find-links target\wheels
 
-    - run: python.exe -m pytest -s -rxX -v test
+    - run: '& (Join-Path $env:pythonLocation "python.exe") -m pytest -s -rxX -v test'
       env:
         PYTHONMALLOC: "debug"
 
@@ -558,6 +562,9 @@ jobs:
     name: "windows_${{ matrix.platform.arch }}_python${{ matrix.python.version }}"
     runs-on: ${{ matrix.platform.runner }}
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
     strategy:
       fail-fast: false
       matrix:
@@ -604,18 +611,21 @@ jobs:
       run: |
         cargo fetch --target "${{ matrix.platform.target }}" &
 
-        uv pip install --python python.exe --upgrade maturin wheel
-        uv pip install --python python.exe -r test\requirements.txt
+        $python = Join-Path $env:pythonLocation 'python.exe'
+        uv pip install --python $python --upgrade maturin wheel -r test\requirements.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
         mkdir .cargo
         cp ci\config.toml .cargo\config.toml
 
     - name: maturin
       run: |
-        maturin.exe build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}"
-        uv pip install --python python.exe meteorjson --no-index --find-links target\wheels
+        $python = Join-Path $env:pythonLocation 'python.exe'
+        & $python -m maturin build --release --strip --features="${{ matrix.platform.features }}" --target="${{ matrix.platform.target }}" --interpreter $python
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        uv pip install --python $python meteorjson --no-index --find-links target\wheels
 
-    - run: python.exe -m pytest -s -rxX -v test
+    - run: '& (Join-Path $env:pythonLocation "python.exe") -m pytest -s -rxX -v test'
       env:
         PYTHONMALLOC: "debug"
 
