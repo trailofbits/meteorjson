@@ -15,17 +15,15 @@ pyproject_version = pyproject_doc["project"]["version"]
 prefix = f"meteorjson-{pyproject_version}"
 
 MANYLINUX_2_17 = [
-    "manylinux2014_armv7l.manylinux_2_17_armv7l",
     "manylinux2014_i686.manylinux_2_17_i686",
     "manylinux_2_17_aarch64.manylinux2014_aarch64",
     "manylinux_2_17_x86_64.manylinux2014_x86_64",
 ]
 
-MANYLINUX_2_39 = [
-    "manylinux_2_39_aarch64",
-    "manylinux_2_39_armv7l",
-    "manylinux_2_39_i686",
-    "manylinux_2_39_x86_64",
+MANYLINUX_2_28 = [
+    "manylinux_2_28_aarch64",
+    "manylinux_2_28_i686",
+    "manylinux_2_28_x86_64",
 ]
 
 MACOS_ARM64 = [
@@ -67,6 +65,7 @@ for abi in ABIS:
     tags.extend(MACOS_UNIVERSAL2)
     tags.extend(MUSLLINUX)
     tags.extend(WIN_AMD64_I686)
+    tags.append("manylinux_2_35_armv7l")
 
     if abi > "cp310-cp310":
         tags.extend(MACOS_ARM64)
@@ -75,7 +74,7 @@ for abi in ABIS:
     if abi < "cp315-cp315":
         tags.extend(MANYLINUX_2_17)
     else:
-        tags.extend(MANYLINUX_2_39)
+        tags.extend(MANYLINUX_2_28)
 
     for tag in tags:
         # meteorjson-3.10.15-cp310-cp310-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl
