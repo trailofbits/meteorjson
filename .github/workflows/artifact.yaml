@@ -127,19 +127,6 @@ jobs:
         if-no-files-found: "error"
         compression-level: 0
 
-    - name: Build orjson compatibility distributions
-      run: uv build orjson-compat --out-dir dist-orjson-compat --python "$(command -v python)"
-
-    - name: Store orjson compatibility distributions
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: orjson_compat
-        path: dist-orjson-compat
-        overwrite: true
-        retention-days: 1
-        if-no-files-found: "error"
-        compression-level: 0
-
   linux:
     name: "${{ matrix.platform }}_python${{ matrix.python }}"
     runs-on: "${{ matrix.runner }}"
@@ -664,11 +651,6 @@ jobs:
           path: dist/
           pattern: meteorjson_*
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: orjson_compat
-          path: dist-orjson-compat/
-
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13"
@@ -678,46 +660,46 @@ jobs:
 
       - run: ./script/check-pypi dist
 
-      - name: Test extra from release wheels
-        run: |
-          uv pip install --no-index --only-binary :all: --find-links dist --find-links dist-orjson-compat 'meteorjson[orjson]'
-          python - <<'PY'
-          import sys
-          from importlib import import_module
-
-          extension = import_module("orjson.orjson")
-          assert sys.modules["orjson"] is sys.modules["meteorjson"]
-          assert extension is sys.modules["meteorjson.meteorjson"]
-          PY
-
-  pypi_orjson_compat:
-    name: Publish meteorjson-orjson to PyPI
+  wait_orjson_compat:
+    name: Wait for meteorjson-orjson on PyPI
     if: needs.publish_gate.outputs.on_main == 'true'
     needs: [publish_gate, check_release]
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    environment:
-      name: PyPI
-      url: https://pypi.org/p/meteorjson-orjson
-    permissions:
-      id-token: write
+    timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: orjson_compat
-          path: dist/
+          persist-credentials: false
 
-      - name: Publish distribution to PyPI
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
-        with:
-          attestations: true
-          packages-dir: dist
-          skip-existing: true
-          verbose: true
+      - name: Wait for companion version
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import time
+          import tomllib
+          from pathlib import Path
+          from urllib.error import HTTPError, URLError
+          from urllib.request import urlopen
+
+          version = tomllib.loads(Path("orjson-compat/pyproject.toml").read_text())["project"]["version"]
+          url = f"https://pypi.org/pypi/meteorjson-orjson/{version}/json"
+          for attempt in range(60):
+              try:
+                  with urlopen(url, timeout=10) as response:
+                      if response.status == 200:
+                          print(f"meteorjson-orjson {version} is available on PyPI")
+                          break
+              except (HTTPError, URLError):
+                  pass
+              print(f"Waiting for meteorjson-orjson {version} ({attempt + 1}/60)", flush=True)
+              time.sleep(10)
+          else:
+              raise SystemExit(f"meteorjson-orjson {version} was not published to PyPI")
+          PY
 
   pypi:
     name: Publish meteorjson to PyPI
-    needs: pypi_orjson_compat
+    needs: wait_orjson_compat
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment:
