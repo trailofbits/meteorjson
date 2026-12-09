@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.13.0 - 2026-11-17
+## 3.13.0 - 2026-12-09
 
 First release of `meteorjson`, Trail of Bits' temporary fork of `orjson`.
 
@@ -8,10 +8,13 @@ First release of `meteorjson`, Trail of Bits' temporary fork of `orjson`.
 
 - Rename the Python package and import from `orjson` to `meteorjson`. To migrate, replace the dependency and update imports.
 - Modernize CI and wheel builds.
+- Parse deeply nested JSON iteratively.
 
 ### Added
 
 - Add a Security policy.
+- Add opt-in `orjson` import compatibility through the `meteorjson[orjson]`
+extra, including imports from dependencies.
 - Serialize the new Python 3.15 built-in type `frozendict` identically to
 `dict` (PEP 814).
 
@@ -25,6 +28,13 @@ serialization. Allocation failures raise `JSONEncodeError` with the underlying
 `MemoryError` preserved as the cause.
 - Propagate serialization errors from nested NumPy arrays instead of ignoring
 them, including errors for unrepresentable `datetime64` values.
+- Preserve distinct object keys with colliding hashes during deserialization.
+- Fix a parsed dictionary key reference leak on free-threaded Python.
+- Fix reference lifetime errors when handling dataclasses, Enums, datetime
+callbacks, and NumPy values.
+- Apply the recursion limit to tuple serialization.
+- Fix zero-padding of `datetime.time` microseconds and serialization of NumPy
+months before 1970.
 
 
 _The changelog below records upstream orjson releases before the fork._
