@@ -152,7 +152,11 @@ def test_large_string_at_vector_boundaries(tail_size):
 
 
 @pytest.mark.parametrize("offset", [0, 127, 128, 255, 256, (1 << 20) + 2])
-@pytest.mark.parametrize("insert", ['"', "\\", "\x00", "☃"])
+@pytest.mark.parametrize(
+    "insert",
+    ['"' * 320, "\\" * 320, "\x00" * 64, "☃"],
+    ids=["quotes", "backslashes", "control-bytes", "utf8"],
+)
 def test_large_string_in_container(offset, insert):
     text = "a" * ((1 << 20) + 3)
     value = {
