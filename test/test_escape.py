@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright ijl (2025)
 
+import json
+
+import pytest
+
 import meteorjson
 
 
@@ -125,3 +129,25 @@ def test_backslash():
 
 def test_quote():
     assert meteorjson.dumps('"') == b'"\\""'
+
+
+@pytest.mark.parametrize(
+    "size", [(1 << 20) - 1, 1 << 20, (1 << 20) + 1, (1 << 20) + 31]
+)
+def test_large_unescaped_string(size):
+    value = {"media": "a" * size}
+    expected = json.dumps(value, separators=(",", ":")).encode() + b"\n"
+    assert meteorjson.dumps(value, option=meteorjson.OPT_APPEND_NEWLINE) == expected
+
+
+@pytest.mark.parametrize("offset", [0, 127, 128, 255, 256, (1 << 20) + 2])
+@pytest.mark.parametrize("insert", ['"', "\\", "\x00", "☃"])
+def test_large_string_in_container(offset, insert):
+    text = "a" * ((1 << 20) + 3)
+    value = {
+        "prefix": 123,
+        "media": [text[:offset] + insert + text[offset:]],
+        "suffix": 42,
+    }
+    expected = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+    assert meteorjson.dumps(value) == expected

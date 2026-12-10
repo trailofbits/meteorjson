@@ -211,6 +211,31 @@ impl BytesWriter {
         Ok(())
     }
 
+    #[inline(always)]
+    pub fn write_escaped_str(&mut self, value: &str) -> Result<(), SerializeError> {
+        let len = value.len();
+        let max_escaped_reservation = len.saturating_mul(8).saturating_add(32);
+        // Check size and capacity first so most strings skip the escape scan.
+        if len < 1024 * 1024
+            || len <= self.cap
+            || self.len.saturating_add(max_escaped_reservation) >= MAX_CAPACITY
+            || value.as_bytes().chunks(256).any(|block| {
+                // Check every byte in this block so the compiler can vectorize the scan.
+                block.iter().copied().fold(false, |found, byte| {
+                    found | (byte < 0x20) | (byte == b'"') | (byte == b'\\')
+                })
+            })
+        {
+            self.reserve(max_escaped_reservation)?;
+        } else {
+            // Allow space for quotes, the formatter's final vector store, and delimiters.
+            self.resize(self.len + len + 2 * MINIMUM_RESERVE)?;
+        }
+
+        self.len += super::format_escaped_str(self, value);
+        Ok(())
+    }
+
     #[inline]
     pub fn reserve_minimum(&mut self) -> Result<(), SerializeError> {
         self.reserve(MINIMUM_RESERVE)

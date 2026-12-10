@@ -12,7 +12,7 @@ use crate::serialize::{
     obtype::{pyobject_to_obtype_likely, pyobject_to_obtype_unlikely},
     state::SerializerState,
     uuid::write_uuid,
-    writer::{BytesWriter, JsonWriter, WriteFormatter, format_escaped_str},
+    writer::{BytesWriter, JsonWriter, WriteFormatter},
 };
 use crate::typeref::{
     DATACLASS_FIELDS_STR, DICT_STR, FIELD_TYPE, FIELD_TYPE_STR, SLOTS_STR, TRUE, VALUE_STR,
@@ -124,7 +124,7 @@ where
         key: &str,
         value: *mut pyo3_ffi::PyObject,
     ) -> Result<(), SerializeError> {
-        self.write_escaped_str(key)?;
+        self.writer.write_escaped_str(key)?;
         F::map_key_value_separator(&mut self.writer)?;
         self.serialize(value)
     }
@@ -399,7 +399,7 @@ where
                     } else {
                         repeating = true;
                     }
-                    self.write_escaped_str(uni)?;
+                    self.writer.write_escaped_str(uni)?;
                 }
             }
             F::map_key_value_separator(&mut self.writer)?;
@@ -546,7 +546,7 @@ where
         {
             match ob.as_str() {
                 Some(uni) => {
-                    self.write_escaped_str(uni)?;
+                    self.writer.write_escaped_str(uni)?;
                     Ok(())
                 }
                 None => {
@@ -563,7 +563,7 @@ where
         {
             match ob.as_str() {
                 Some(uni) => {
-                    self.write_escaped_str(uni)?;
+                    self.writer.write_escaped_str(uni)?;
                     Ok(())
                 }
                 None => {
@@ -572,17 +572,6 @@ where
                 }
             }
         }
-    }
-
-    #[inline(always)]
-    fn write_escaped_str(&mut self, val: &str) -> Result<(), SerializeError> {
-        unsafe {
-            self.writer
-                .reserve(val.len().saturating_mul(8).saturating_add(32))?;
-            let written = format_escaped_str(&mut self.writer, val);
-            self.writer.advance_mut(written);
-        }
-        Ok(())
     }
 
     #[inline(always)]
