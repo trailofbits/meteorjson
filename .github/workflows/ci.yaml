@@ -108,7 +108,7 @@ jobs:
           uv build orjson-compat --out-dir target/wheels --python "$build_python"
           uv venv --python "$build_python" "$RUNNER_TEMP/orjson-compat"
           venv_python="$RUNNER_TEMP/orjson-compat/bin/python"
-          uv pip install --python "$venv_python" --no-index --find-links target/wheels 'meteorjson[orjson]'
+          uv pip install --python "$venv_python" --no-cache --no-index --find-links target/wheels 'meteorjson[orjson]'
           "$venv_python" - <<'PY'
           import sys
           from importlib import import_module
@@ -191,7 +191,7 @@ jobs:
           METEORJSON_BUILD_FREETHREADED: "1"
         run: |
           maturin build --locked --profile=dev --interpreter=python
-          uv pip install --no-index --find-links target/wheels meteorjson
+          uv pip install --no-cache --no-index target/wheels/meteorjson-*.whl
 
       - name: Verify ordinary JSON round trips without enabling the GIL
         run: |

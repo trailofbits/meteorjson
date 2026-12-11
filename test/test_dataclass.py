@@ -135,6 +135,18 @@ class TestDataclass:
         gc.collect()
         assert all(ref() is None for ref in refs)
 
+    def test_dataclass_lookup_releases_type_dict(self):
+        @dataclass
+        class RequestRecord:
+            n: int
+
+        record = RequestRecord(7)
+        # Measure the backing dict that PyType_GetDict returns.
+        (namespace,) = gc.get_referents(RequestRecord.__dict__)
+        before = sys.getrefcount(namespace)
+        assert meteorjson.dumps(record) == b'{"n":7}'
+        assert sys.getrefcount(namespace) == before
+
     def test_slotted_fresh_getter_result_stays_alive(self):
         script = """
 from dataclasses import dataclass
