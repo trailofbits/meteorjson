@@ -127,16 +127,20 @@ assert calls == [expected_call], calls
 
 def test_timezone_normalize_releases_callback_results():
     offset = datetime.timedelta(minutes=45)
-
-    class FixedZone(datetime.tzinfo):
-        def utcoffset(self, value):
-            return offset
-
-    normalized = datetime.datetime(2024, 1, 1, tzinfo=FixedZone())
+    normalized = datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone(offset))
 
     class NormalizingZone(datetime.tzinfo):
         def normalize(self, value):
             return normalized
+
+        def utcoffset(self, value):
+            raise AssertionError("expected utcoffset on the normalized datetime")
+
+        def dst(self, value):
+            return None
+
+        def tzname(self, value):
+            return None
 
     value = datetime.datetime(2024, 1, 1, tzinfo=NormalizingZone())
     before = (sys.getrefcount(normalized), sys.getrefcount(offset))
