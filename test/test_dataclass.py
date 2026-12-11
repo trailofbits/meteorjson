@@ -2,10 +2,12 @@
 # Copyright ijl (2019-2026)
 
 import abc
+import gc
 import subprocess
 import sys
 import uuid
-from dataclasses import InitVar, asdict, dataclass, field
+import weakref
+from dataclasses import InitVar, asdict, dataclass, field, make_dataclass
 from enum import Enum
 from typing import ClassVar, Optional
 
@@ -117,6 +119,22 @@ class ConcreteAbc(AbstractBase):
 
 
 class TestDataclass:
+    def test_transient_dataclass_type_is_collected(self):
+        def serialize_transient():
+            cls = make_dataclass(
+                "RequestRecord",
+                [("n", int)],
+                namespace={"metadata": bytearray(16_384)},
+            )
+            ref = weakref.ref(cls)
+            assert meteorjson.dumps(cls(7)) == b'{"n":7}'
+            return ref
+
+        refs = [serialize_transient() for _ in range(120)]
+        gc.collect()
+        gc.collect()
+        assert all(ref() is None for ref in refs)
+
     def test_slotted_fresh_getter_result_stays_alive(self):
         script = """
 from dataclasses import dataclass
