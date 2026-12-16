@@ -230,7 +230,7 @@ meteorjson.dumps(item)
         setattr(value, "", 2)
         assert meteorjson.dumps(value) == b'{"x":1,"":2}'
 
-        value._private = 3
+        vars(value)["_private"] = 3
         assert meteorjson.dumps(value) == b'{"x":1,"":2}'
 
         only_empty = EmptyDataclass()
