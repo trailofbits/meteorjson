@@ -137,18 +137,19 @@ where
                             align_of::<u64>()
                         }
                     };
-                    // An empty view does not form a typed slice, even if its
-                    // pointer is unaligned or null.
-                    let shape = unsafe {
-                        core::slice::from_raw_parts((*array).shape.cast_const(), num_dimensions)
-                    };
-                    let has_elements = !shape.contains(&0);
                     let data = unsafe { (*array).data };
-                    if has_elements && (data.is_null() || (data as usize) % alignment != 0) {
-                        unsafe {
-                            Py_DECREF(capsule);
+                    if data.is_null() || (data as usize) % alignment != 0 {
+                        // An empty view does not form a typed slice, even if its
+                        // pointer is unaligned or null.
+                        let shape = unsafe {
+                            core::slice::from_raw_parts((*array).shape.cast_const(), num_dimensions)
+                        };
+                        if !shape.contains(&0) {
+                            unsafe {
+                                Py_DECREF(capsule);
+                            }
+                            return Err(PyArrayError::NotAligned);
                         }
-                        return Err(PyArrayError::NotAligned);
                     }
                     let mut pyarray = NumpyArray {
                         array: array,
