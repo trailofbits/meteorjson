@@ -416,12 +416,36 @@ where
         &mut self,
         ptr: *mut pyo3_ffi::PyObject,
     ) -> Result<(), SerializeError> {
-        let fields =
-            unsafe { PyDictRef::from_ptr_unchecked(PyObject_GetAttr(ptr, DATACLASS_FIELDS_STR)) };
-        unsafe {
-            Py_DECREF(fields.as_ptr());
+        let fields_ptr = unsafe { PyObject_GetAttr(ptr, DATACLASS_FIELDS_STR) };
+        if fields_ptr.is_null() {
+            return Err(SerializeError::UnsupportedType(PyStrRef::from_str(
+                "dataclass fields getter failed",
+            )));
+        }
+        let is_dict = unsafe { pyo3_ffi::PyDict_Check(fields_ptr) != 0 };
+        #[cfg(Py_3_15)]
+        let is_dict =
+            is_dict || unsafe { PyObject_Type(fields_ptr) == crate::typeref::FROZENDICT_TYPE };
+        if !is_dict {
+            unsafe { Py_DECREF(fields_ptr) };
+            return Err(SerializeError::UnsupportedType(PyStrRef::from_str(
+                "dataclass fields metadata is not a dict",
+            )));
         }
 
+        let fields = unsafe { PyDictRef::from_ptr_unchecked(fields_ptr) };
+        let result = self.serialize_dataclass_fields(ptr, fields);
+        unsafe { Py_DECREF(fields_ptr) };
+        result
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn serialize_dataclass_fields(
+        &mut self,
+        ptr: *mut pyo3_ffi::PyObject,
+        fields: PyDictRef,
+    ) -> Result<(), SerializeError> {
         let map_iter = PyDictIterator::from_dict(fields).fuse();
         if map_iter.len() == 0 {
             cold_path!();

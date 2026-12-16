@@ -188,6 +188,61 @@ meteorjson.dumps(item)
         assert result.returncode != 0
         assert "getter failed" in result.stderr
 
+    @pytest.mark.parametrize("mode", ("raise", "wrong_type"))
+    def test_slotted_dataclass_fields_getter_error_is_catchable(self, mode):
+        script = """
+from dataclasses import dataclass
+import meteorjson
+
+@dataclass(slots=True)
+class Item:
+    value: int = 7
+
+    def __getattribute__(self, name):
+        if name == "__dataclass_fields__":
+            if MODE == "raise":
+                raise ValueError("fields getter failed")
+            return ()
+        return object.__getattribute__(self, name)
+
+try:
+    meteorjson.dumps(Item())
+except meteorjson.JSONEncodeError as error:
+    if MODE == "raise":
+        assert isinstance(error.__cause__, ValueError)
+    else:
+        assert error.__cause__ is None
+else:
+    raise AssertionError("invalid dataclass metadata was accepted")
+""".replace("MODE", repr(mode))
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stderr
+
+    @pytest.mark.skipif(sys.version_info < (3, 15), reason="requires frozendict")
+    def test_slotted_dataclass_frozendict_fields_getter(self):
+        script = """
+from dataclasses import dataclass
+from builtins import frozendict
+import meteorjson
+
+@dataclass(slots=True)
+class Item:
+    value: int = 7
+
+    def __getattribute__(self, name):
+        if name == "__dataclass_fields__":
+            return frozendict(object.__getattribute__(self, name))
+        return object.__getattribute__(self, name)
+
+assert meteorjson.dumps(Item()) == b'{"value":7}'
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stderr
+
     def test_dataclass(self):
         """
         dumps() dataclass
