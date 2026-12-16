@@ -56,6 +56,52 @@ assert weak() is not None
 
 @pytest.mark.skipif(numpy is None, reason="numpy is not installed")
 class TestNumpy:
+    def test_unaligned_array_rejected_without_process_loss(self):
+        # A panic in the native serializer must not terminate the test runner.
+        code = textwrap.dedent(
+            """\
+            import meteorjson
+            import numpy
+
+            for dtype in (
+                "float16", "float32", "float64",
+                "int16", "int32", "int64",
+                "uint16", "uint32", "uint64", "datetime64[D]",
+            ):
+                storage = b"x" + numpy.array([1, 2], dtype=dtype).tobytes()
+                for shape in ((2,), (1, 2)):
+                    array = numpy.frombuffer(storage, dtype=dtype, offset=1).reshape(shape)
+                    assert array.flags.c_contiguous and not array.flags.aligned
+                    assert not array.flags.writeable
+                    try:
+                        meteorjson.dumps(array, option=meteorjson.OPT_SERIALIZE_NUMPY)
+                    except meteorjson.JSONEncodeError as error:
+                        assert "not aligned" in str(error), (dtype, shape, error)
+                    else:
+                        raise AssertionError((dtype, shape, "unaligned array accepted"))
+
+                    expected = meteorjson.dumps(array.tolist())
+                    actual = meteorjson.dumps(
+                        array,
+                        option=meteorjson.OPT_SERIALIZE_NUMPY,
+                        default=lambda value: value.tolist(),
+                    )
+                    assert actual == expected, (dtype, shape, actual, expected)
+
+            base = numpy.zeros(2, dtype="int64")
+            for shape in ((0,), (0, 2), (2, 0), (1, 0, 2)):
+                empty = numpy.ndarray(shape, dtype="int64", buffer=base, offset=1)
+                assert empty.flags.c_contiguous and empty.ctypes.data % 8 != 0
+                assert meteorjson.dumps(
+                    empty, option=meteorjson.OPT_SERIALIZE_NUMPY
+                ) == meteorjson.dumps(empty.tolist())
+            """
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+
     def test_generic_datetime64_failure_does_not_leak(self):
         array = numpy.empty(1, dtype="datetime64")
         for _ in range(50):

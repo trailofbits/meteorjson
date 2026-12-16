@@ -18,6 +18,7 @@ use crate::serialize::{
 use crate::typeref::ARRAY_STRUCT_STR;
 use crate::util::isize_to_usize;
 use core::ffi::c_void;
+use core::mem::align_of;
 
 macro_rules! slice {
     ($ptr:expr, $size:expr) => {
@@ -55,6 +56,7 @@ const DATETIME64_MAX_LEN: usize = 40;
 pub(crate) enum PyArrayError {
     Malformed,
     NotContiguous,
+    NotAligned,
     NotNativeEndian,
     UnsupportedDataType,
 }
@@ -126,6 +128,28 @@ where
                     Err(PyArrayError::UnsupportedDataType)
                 }
                 Some(kind) => {
+                    // A C-contiguous array can still have an unaligned data pointer.
+                    let alignment = match kind {
+                        ItemType::BOOL | ItemType::U8 | ItemType::I8 => align_of::<u8>(),
+                        ItemType::F16 | ItemType::U16 | ItemType::I16 => align_of::<u16>(),
+                        ItemType::F32 | ItemType::U32 | ItemType::I32 => align_of::<u32>(),
+                        ItemType::F64 | ItemType::U64 | ItemType::I64 | ItemType::DATETIME64(_) => {
+                            align_of::<u64>()
+                        }
+                    };
+                    // An empty view does not form a typed slice, even if its
+                    // pointer is unaligned or null.
+                    let shape = unsafe {
+                        core::slice::from_raw_parts((*array).shape.cast_const(), num_dimensions)
+                    };
+                    let has_elements = !shape.contains(&0);
+                    let data = unsafe { (*array).data };
+                    if has_elements && (data.is_null() || (data as usize) % alignment != 0) {
+                        unsafe {
+                            Py_DECREF(capsule);
+                        }
+                        return Err(PyArrayError::NotAligned);
+                    }
                     let mut pyarray = NumpyArray {
                         array: array,
                         position: vec![0; num_dimensions],

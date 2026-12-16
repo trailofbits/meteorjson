@@ -521,12 +521,13 @@ where
         match NumpyArray::new(self.formatter.clone(), ptr, self.state.opts()) {
             Ok(serializer) => serializer.write(&mut self.writer),
             Err(PyArrayError::Malformed) => Err(SerializeError::NumpyMalformed),
-            Err(PyArrayError::NotContiguous | PyArrayError::UnsupportedDataType)
-                if self.default.is_some() =>
-            {
-                self.serialize_unknown(ptr)
-            }
+            Err(
+                PyArrayError::NotContiguous
+                | PyArrayError::NotAligned
+                | PyArrayError::UnsupportedDataType,
+            ) if self.default.is_some() => self.serialize_unknown(ptr),
             Err(PyArrayError::NotContiguous) => Err(SerializeError::NumpyNotCContiguous),
+            Err(PyArrayError::NotAligned) => Err(SerializeError::NumpyNotAligned),
             Err(PyArrayError::NotNativeEndian) => Err(SerializeError::NumpyNotNativeEndian),
             Err(PyArrayError::UnsupportedDataType) => Err(SerializeError::NumpyUnsupportedDatatype),
         }
