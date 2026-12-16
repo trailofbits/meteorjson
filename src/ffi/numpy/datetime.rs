@@ -137,9 +137,15 @@ impl NumpyDatetimeUnit {
     #[cold]
     #[cfg_attr(feature = "optimize", optimize(size))]
     pub fn datetime(self, val: i64, opts: Opt) -> Result<NumpyDatetime64Repr, NumpyDateTimeError> {
+        macro_rules! checked {
+            ($value:expr) => {
+                $value.ok_or(NumpyDateTimeError::Unrepresentable { unit: self, val })?
+            };
+        }
+
         let datetime = match self {
             Self::Years => {
-                let year = val + 1970;
+                let year = checked!(val.checked_add(1970));
                 if !(0..=9999).contains(&year) {
                     cold_path!();
                     return Err(NumpyDateTimeError::Unrepresentable { unit: self, val });
@@ -148,7 +154,7 @@ impl NumpyDatetimeUnit {
                 }
             }
             Self::Months => {
-                let year = val.div_euclid(12) + 1970;
+                let year = checked!(val.div_euclid(12).checked_add(1970));
                 let month = val.rem_euclid(12) + 1;
                 if !(0..=9999).contains(&year) {
                     cold_path!();
@@ -158,11 +164,27 @@ impl NumpyDatetimeUnit {
                 }
             }
             Self::Weeks => {
-                to_jiff_datetime!(Timestamp::from_second(val * 7 * 24 * 60 * 60), self, val)
+                to_jiff_datetime!(
+                    Timestamp::from_second(checked!(val.checked_mul(7 * 24 * 60 * 60))),
+                    self,
+                    val
+                )
             }
-            Self::Days => to_jiff_datetime!(Timestamp::from_second(val * 24 * 60 * 60), self, val),
-            Self::Hours => to_jiff_datetime!(Timestamp::from_second(val * 60 * 60), self, val),
-            Self::Minutes => to_jiff_datetime!(Timestamp::from_second(val * 60), self, val),
+            Self::Days => to_jiff_datetime!(
+                Timestamp::from_second(checked!(val.checked_mul(24 * 60 * 60))),
+                self,
+                val
+            ),
+            Self::Hours => to_jiff_datetime!(
+                Timestamp::from_second(checked!(val.checked_mul(60 * 60))),
+                self,
+                val
+            ),
+            Self::Minutes => to_jiff_datetime!(
+                Timestamp::from_second(checked!(val.checked_mul(60))),
+                self,
+                val
+            ),
             Self::Seconds => to_jiff_datetime!(Timestamp::from_second(val), self, val),
             Self::Milliseconds => to_jiff_datetime!(Timestamp::from_millisecond(val), self, val),
             Self::Microseconds => to_jiff_datetime!(Timestamp::from_microsecond(val), self, val),
