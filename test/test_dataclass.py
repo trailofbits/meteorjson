@@ -221,6 +221,22 @@ meteorjson.dumps(item)
         """
         assert meteorjson.dumps(EmptyDataclass()) == b"{}"
 
+    def test_dataclass_empty_attribute_name(self):
+        @dataclass
+        class Record:
+            x: int = 1
+
+        value = Record()
+        setattr(value, "", 2)
+        assert meteorjson.dumps(value) == b'{"x":1,"":2}'
+
+        value._private = 3
+        assert meteorjson.dumps(value) == b'{"x":1,"":2}'
+
+        only_empty = EmptyDataclass()
+        setattr(only_empty, "", 2)
+        assert meteorjson.dumps(only_empty) == b'{"":2}'
+
     def test_dataclass_empty_slots(self):
         """
         dumps() no attributes slots

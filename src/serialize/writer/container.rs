@@ -389,8 +389,8 @@ where
                     return Err(SerializeError::InvalidStr);
                 }
                 Some(uni) => {
-                    // can't have dataclass member name of empty str
-                    if *uni.as_bytes().first().unwrap() == b'_' {
+                    // Skip private attributes, but allow an empty dictionary key.
+                    if uni.as_bytes().first() == Some(&b'_') {
                         continue;
                     }
 
