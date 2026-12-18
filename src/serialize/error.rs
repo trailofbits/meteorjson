@@ -24,6 +24,7 @@ pub(crate) enum SerializeError {
     DictKeyInvalidType,
     NumpyMalformed,
     NumpyNotCContiguous,
+    NumpyNotAligned,
     NumpyNotNativeEndian,
     NumpyUnsupportedDatatype,
     NumpyUnsupportedDatetimeUnit(PyStrRef),
@@ -58,6 +59,7 @@ impl SerializeError {
             | SerializeError::DictKeyInvalidType
             | SerializeError::NumpyMalformed
             | SerializeError::NumpyNotCContiguous
+            | SerializeError::NumpyNotAligned
             | SerializeError::NumpyNotNativeEndian
             | SerializeError::NumpyUnsupportedDatatype
             | SerializeError::NumpyUnsupportedDatetimeUnit(_) => false,
@@ -112,6 +114,9 @@ impl SerializeError {
             SerializeError::NumpyNotCContiguous => PyStrRef::from_str(
                 "numpy array is not C contiguous; use ndarray.tolist() in default",
             ),
+            SerializeError::NumpyNotAligned => {
+                PyStrRef::from_str("numpy array data is not aligned")
+            }
             SerializeError::NumpyNotNativeEndian => {
                 PyStrRef::from_str("numpy array is not native-endianness")
             }
