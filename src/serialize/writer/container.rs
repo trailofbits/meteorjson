@@ -389,8 +389,7 @@ where
                     return Err(SerializeError::InvalidStr);
                 }
                 Some(uni) => {
-                    // Skip private attributes, but allow an empty dictionary key.
-                    if uni.as_bytes().first() == Some(&b'_') {
+                    if uni.starts_with('_') {
                         continue;
                     }
 
@@ -447,7 +446,7 @@ where
                 Some(uni) => uni,
                 None => return Err(SerializeError::InvalidStr),
             };
-            if key_as_str.as_bytes()[0] == b'_' {
+            if key_as_str.starts_with('_') {
                 continue;
             }
 
