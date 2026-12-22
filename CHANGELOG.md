@@ -23,6 +23,11 @@ extra, including imports from dependencies.
 - Fix insufficient output buffer reservations when serializing NumPy arrays,
 including floating-point values whose JSON representation exceeds their binary
 size, which could cause out-of-bounds writes.
+- Document the compact serializer writer-bounds hardening: capacity is
+  reserved before writing each value and container delimiter. See
+  [commit e2e1324](https://github.com/trailofbits/meteorjson/commit/e2e1324b947dcf69c029aa740130680f0aca592d), which is relevant to the
+  serialization paths described by [GHSA-gxwc-9pfr-x84p](https://github.com/advisories/GHSA-gxwc-9pfr-x84p) and
+  [GHSA-x24x-6cph-g679](https://github.com/advisories/GHSA-x24x-6cph-g679).
 - Check output size arithmetic and handle output allocation failures during
 serialization. Allocation failures raise `JSONEncodeError` with the underlying
 `MemoryError` preserved as the cause.
