@@ -39,6 +39,44 @@ AMSTERDAM_1937_DATETIMES = (
 )
 
 
+@pytest.mark.parametrize(
+    ("offset", "expected_offset"),
+    [
+        (datetime.timedelta(hours=5, minutes=59, seconds=29), "+05:59"),
+        (datetime.timedelta(hours=5, minutes=59, seconds=30), "+06:00"),
+        (datetime.timedelta(hours=5, minutes=59, seconds=59), "+06:00"),
+        (datetime.timedelta(hours=-5, minutes=-59, seconds=-29), "-05:59"),
+        (datetime.timedelta(hours=-5, minutes=-59, seconds=-30), "-06:00"),
+        (datetime.timedelta(minutes=59, seconds=30), "+01:00"),
+        (datetime.timedelta(hours=5, minutes=58, seconds=30), "+05:59"),
+        (datetime.timedelta(hours=23, minutes=59, seconds=29), "+23:59"),
+        (datetime.timedelta(hours=23, minutes=59, seconds=30), "+23:59"),
+        (datetime.timedelta(hours=23, minutes=59, seconds=59), "+23:59"),
+        (datetime.timedelta(hours=-23, minutes=-59, seconds=-30), "-23:59"),
+        (datetime.timedelta(hours=5, minutes=30), "+05:30"),
+    ],
+)
+def test_datetime_timezone_offset_minute_carry(offset, expected_offset):
+    value = datetime.datetime(2020, 1, 1, 12, 0, 0, tzinfo=datetime.timezone(offset))
+    assert meteorjson.dumps(value) == f'"2020-01-01T12:00:00{expected_offset}"'.encode()
+
+
+def test_datetime_timezone_offset_minute_carry_key():
+    value = datetime.datetime(
+        2020,
+        1,
+        1,
+        12,
+        0,
+        0,
+        tzinfo=datetime.timezone(datetime.timedelta(hours=5, minutes=59, seconds=30)),
+    )
+    assert (
+        meteorjson.dumps({value: 1}, option=meteorjson.OPT_NON_STR_KEYS)
+        == b'{"2020-01-01T12:00:00+06:00":1}'
+    )
+
+
 def test_timezone_callback_releases_datetime_owner():
     script = """\
 from datetime import datetime, timedelta, tzinfo
