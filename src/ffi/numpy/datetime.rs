@@ -60,6 +60,7 @@ impl NumpyDatetimeUnit {
 
 #[derive(Clone, Copy)]
 pub(crate) enum NumpyDateTimeError {
+    NotATime,
     UnsupportedUnit(NumpyDatetimeUnit),
     Unrepresentable { unit: NumpyDatetimeUnit, val: i64 },
 }
@@ -150,6 +151,13 @@ impl NumpyDatetimeUnit {
     #[cold]
     #[cfg_attr(feature = "optimize", optimize(size))]
     pub fn datetime(self, val: i64, opts: Opt) -> Result<NumpyDatetime64Repr, NumpyDateTimeError> {
+        // NumPy stores NaT as the minimum i64 whatever the unit. It is within
+        // range as nanoseconds, so the conversions below cannot be relied on
+        // to reject it.
+        if val == i64::MIN {
+            cold_path!();
+            return Err(NumpyDateTimeError::NotATime);
+        }
         let datetime = match self {
             Self::Years => {
                 let year = val + 1970;
