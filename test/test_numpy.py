@@ -1285,12 +1285,18 @@ class TestNumpy:
             == b'"2021-01-01T00:00:00"'
         )
 
-    def test_numpy_datetime_nat(self):
-        obj = numpy.datetime64("NaT", "Y")
-        with pytest.raises(meteorjson.JSONEncodeError):
-            meteorjson.dumps(obj, option=meteorjson.OPT_SERIALIZE_NUMPY)
-        with pytest.raises(meteorjson.JSONEncodeError):
-            meteorjson.dumps([obj], option=meteorjson.OPT_SERIALIZE_NUMPY)
+    @pytest.mark.parametrize(
+        "unit", ("Y", "M", "W", "D", "h", "m", "s", "ms", "us", "ns")
+    )
+    def test_numpy_datetime_nat(self, unit):
+        obj = numpy.datetime64("NaT", unit)
+        array = numpy.array(["2021-01-01", "NaT"], dtype=f"datetime64[{unit}]")
+        for value in (obj, [obj], array):
+            with pytest.raises(
+                meteorjson.JSONEncodeError,
+                match=r"unrepresentable numpy\.datetime64: NaT",
+            ):
+                meteorjson.dumps(value, option=meteorjson.OPT_SERIALIZE_NUMPY)
 
     def test_numpy_repeated(self):
         data = numpy.array([[[1, 2], [3, 4], [5, 6], [7, 8]]], numpy.int64)  # type: ignore

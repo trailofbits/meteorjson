@@ -10,6 +10,7 @@ use crate::serialize::{
 
 pub(crate) fn datetime_into_error(val: NumpyDateTimeError) -> SerializeError {
     let err = match val {
+        NumpyDateTimeError::NotATime => String::from("unrepresentable numpy.datetime64: NaT"),
         NumpyDateTimeError::UnsupportedUnit(unit) => {
             let mut msg = String::from("unsupported numpy.datetime64 unit: ");
             msg.push_str(unit.as_str());
